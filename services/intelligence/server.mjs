@@ -1,13 +1,13 @@
 import http from 'node:http';
-import { URL } from 'node:url';
+import { pathToFileURL } from 'node:url';
+import { IntelligenceError } from './src/common/errors.mjs';
+import { clean } from './src/common/text.mjs';
+import { config } from './src/config/env.mjs';
+import { ollamaClient } from './src/llm/ollama-client.mjs';
+import { buildQueries } from './src/research/planner.mjs';
+import { searx, searxHealth } from './src/research/searxng.mjs';
 
-const PORT = Number(process.env.PORT ?? 3100);
-const HOST = process.env.HOST ?? '127.0.0.1';
-const SEARXNG_URL = process.env.SEARXNG_URL ?? 'http://localhost:8080';
-const OLLAMA_URL = process.env.OLLAMA_URL ?? 'http://localhost:11434';
-const OLLAMA_MODEL = process.env.OLLAMA_MODEL ?? 'qwen2.5:7b';
 const MAX_BODY_BYTES = 1_000_000;
-const KINDS = new Set(['FUNDING', 'FESTIVAL', 'MARKET', 'INDUSTRY_CONTACT', 'LOCATION']);
 
 function json(res, status, payload) {
   res.writeHead(status, {
@@ -23,119 +23,25 @@ async function readJson(req) {
   for await (const chunk of req) {
     size += chunk.length;
     if (size > MAX_BODY_BYTES) {
-      const error = new Error('body_too_large');
-      error.statusCode = 413;
-      throw error;
+      throw new IntelligenceError('body_too_large', 'body_too_large', 413);
     }
     chunks.push(chunk);
   }
   if (!chunks.length) return {};
   try {
-    return JSON.parse(Buffer.concat(chunks).toString('utf8'));
+    const body = JSON.parse(Buffer.concat(chunks).toString('utf8'));
+    if (!body || typeof body !== 'object' || Array.isArray(body)) throw new Error();
+    return body;
   } catch {
-    const error = new Error('invalid_json');
-    error.statusCode = 400;
-    throw error;
+    throw new IntelligenceError('invalid_json', 'invalid_json', 400);
   }
-}
-
-function clean(value, limit = 500) {
-  return String(value ?? '').replace(/\s+/g, ' ').trim().slice(0, limit);
-}
-
-function validateKind(kind) {
-  if (!KINDS.has(kind)) {
-    const error = new Error('invalid_kind');
-    error.statusCode = 400;
-    throw error;
-  }
-}
-
-function validateProject(project) {
-  if (!project || typeof project !== 'object' || !clean(project.country) || !clean(project.format)) {
-    const error = new Error('invalid_project');
-    error.statusCode = 400;
-    throw error;
-  }
-}
-
-function buildQueries(project, kind) {
-  validateProject(project);
-  validateKind(kind);
-  const base = [
-    project.country,
-    project.format,
-    project.stage,
-    ...(Array.isArray(project.themes) ? project.themes : []),
-  ].filter(Boolean).join(' ');
-  const term = {
-    FUNDING: 'film fund grant appel à projets cinéma',
-    FESTIVAL: 'festival film call for entries',
-    MARKET: 'film market pitching lab',
-    INDUSTRY_CONTACT: 'producteur société de production cinéma',
-    LOCATION: 'lieu tournage film permit autorisation',
-  }[kind];
-  return [
-    clean(`${term} ${base}`),
-    clean(`${term} ${project.country} francophonie ${project.stage ?? ''}`),
-  ];
-}
-
-async function probe(url, timeout = 1800) {
-  try {
-    const response = await fetch(url, { signal: AbortSignal.timeout(timeout) });
-    return { reachable: response.ok, status: response.status };
-  } catch (error) {
-    return { reachable: false, error: clean(error?.message ?? error, 160) };
-  }
-}
-
-async function dependencyHealth() {
-  const [searxng, ollama] = await Promise.all([
-    probe(new URL('/search?q=health&format=json', SEARXNG_URL)),
-    probe(new URL('/api/tags', OLLAMA_URL)),
-  ]);
-  return { searxng, ollama };
-}
-
-async function searx(query) {
-  const url = new URL('/search', SEARXNG_URL);
-  url.searchParams.set('q', query);
-  url.searchParams.set('format', 'json');
-  url.searchParams.set('language', 'fr');
-  const response = await fetch(url, {
-    headers: { accept: 'application/json' },
-    signal: AbortSignal.timeout(10_000),
-  });
-  if (!response.ok) throw new Error(`SearXNG ${response.status}`);
-  const body = await response.json();
-  return (body.results ?? []).slice(0, 8).flatMap((item) => {
-    if (!item?.url || !/^https?:\/\//i.test(item.url)) return [];
-    return [{
-      title: clean(item.title),
-      url: item.url,
-      content: clean(item.content),
-      engine: clean(item.engine, 80),
-    }];
-  });
-}
-
-async function ollama(prompt) {
-  const response = await fetch(new URL('/api/generate', OLLAMA_URL), {
-    method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ model: OLLAMA_MODEL, prompt, stream: false }),
-    signal: AbortSignal.timeout(30_000),
-  });
-  if (!response.ok) throw new Error(`Ollama ${response.status}`);
-  return clean((await response.json()).response, 6000);
 }
 
 function deterministicExplanation(match) {
   const reasons = Array.isArray(match?.reasons) ? match.reasons.slice(0, 3) : [];
   const warnings = Array.isArray(match?.warnings) ? match.warnings.slice(0, 2) : [];
   const name = clean(match?.opportunity?.name || 'Cette opportunité', 160);
-  const score = Number.isFinite(Number(match?.score)) ? Number(match.score) : null;
+  const score = match?.score != null && Number.isFinite(Number(match.score)) ? Number(match.score) : null;
   const parts = [
     score === null ? name : `${name} obtient un score de compatibilité de ${score}%.`,
     reasons.length ? `Points favorables : ${reasons.join(' ; ')}.` : '',
@@ -164,88 +70,97 @@ function deterministicChat(body) {
   return `Je n’ai pas assez de données vérifiées pour répondre précisément sur « ${clean(body?.question, 180)} ». Le projet actif est ${clean(project?.title || 'sans titre')} ; ajoutez ou recherchez des opportunités avant de demander une recommandation.`;
 }
 
-const server = http.createServer(async (req, res) => {
-  try {
-    const url = new URL(req.url, 'http://localhost');
+export function createServer({ localModel = ollamaClient, search = searx, searchHealth = searxHealth } = {}) {
+  return http.createServer(handleRequest);
 
-    if (req.method === 'GET' && url.pathname === '/health') {
-      const dependencies = await dependencyHealth();
-      return json(res, 200, {
-        status: dependencies.searxng.reachable && dependencies.ollama.reachable ? 'ok' : 'degraded',
-        service: 'cine-intelligence',
-        model: OLLAMA_MODEL,
-        dependencies,
-      });
-    }
+  async function handleRequest(req, res) {
+    try {
+      const url = new URL(req.url, 'http://localhost');
 
-    if (req.method === 'POST' && url.pathname === '/research/plan') {
-      const body = await readJson(req);
-      return json(res, 200, {
-        queries: buildQueries(body.project, body.kind),
-        policy: { officialSourcesFirst: true, modelDecidesEligibility: false },
-      });
-    }
+      if (req.method === 'GET' && url.pathname === '/health') {
+        const [searxng, ollama] = await Promise.all([searchHealth(), localModel.health()]);
+        const dependencies = { searxng, ollama };
+        return json(res, 200, {
+          status: searxng.reachable && ollama.reachable && ollama.modelInstalled ? 'ok' : 'degraded',
+          service: 'cine-intelligence',
+          model: localModel.model,
+          dependencies,
+        });
+      }
 
-    if (req.method === 'POST' && url.pathname === '/research/discover') {
-      const body = await readJson(req);
-      const queries = buildQueries(body.project, body.kind);
-      const results = [];
-      const warnings = [];
-      for (const query of queries) {
+      if (req.method === 'POST' && url.pathname === '/research/plan') {
+        const body = await readJson(req);
+        return json(res, 200, {
+          queries: buildQueries(body.project, body.kind),
+          policy: { officialSourcesFirst: true, modelDecidesEligibility: false },
+        });
+      }
+
+      if (req.method === 'POST' && url.pathname === '/research/discover') {
+        const body = await readJson(req);
+        const queries = buildQueries(body.project, body.kind);
+        const results = [];
+        const warnings = [];
+        for (const query of queries) {
+          try {
+            results.push(...await search(query));
+          } catch (error) {
+            warnings.push(error?.code === 'SEARCH_UNAVAILABLE' ? error.message : 'SearXNG unavailable');
+          }
+        }
+        const unique = [...new Map(results.map((item) => [item.url, item])).values()];
+        return json(res, 200, {
+          queries,
+          results: unique.slice(0, 15),
+          warnings,
+          providerAvailable: warnings.length < queries.length,
+        });
+      }
+
+      if (req.method === 'POST' && url.pathname === '/local/explain') {
+        const body = await readJson(req);
+        const fallback = deterministicExplanation(body);
         try {
-          results.push(...await searx(query));
-        } catch (error) {
-          warnings.push(clean(error?.message ?? error, 200));
+          const prompt = `Explique brièvement ce match audiovisuel en français, uniquement avec les faits fournis. Ne complète aucune information manquante. Données: ${JSON.stringify(body).slice(0, 10000)}`;
+          return json(res, 200, { text: clean(await localModel.generate(prompt), 6000), mode: 'local-llm' });
+        } catch {
+          return json(res, 200, { text: fallback, mode: 'deterministic-fallback' });
         }
       }
-      const unique = [...new Map(results.map((item) => [item.url, item])).values()];
-      return json(res, 200, {
-        queries,
-        results: unique.slice(0, 15),
-        warnings,
-        providerAvailable: warnings.length < queries.length,
+
+      if (req.method === 'POST' && url.pathname === '/local/chat') {
+        const body = await readJson(req);
+        if (!clean(body.question)) {
+          return json(res, 400, { error: 'question_required' });
+        }
+        const fallback = deterministicChat(body);
+        try {
+          const prompt = [
+            'Tu es le copilote local d’un projet audiovisuel.',
+            'Réponds en français, brièvement et uniquement à partir des données fournies.',
+            'Ne jamais inventer une éligibilité, un montant, un partenaire, une date ou un règlement.',
+            `Question: ${clean(body.question, 1200)}`,
+            `Projet et opportunités: ${JSON.stringify({ project: body.project, matches: body.matches }).slice(0, 18000)}`,
+          ].join('\n');
+          return json(res, 200, { text: clean(await localModel.generate(prompt), 6000), mode: 'local-llm' });
+        } catch {
+          return json(res, 200, { text: fallback, mode: 'deterministic-fallback' });
+        }
+      }
+
+      return json(res, 404, { error: 'not_found' });
+    } catch (error) {
+      const status = Number(error?.statusCode) || 500;
+      return json(res, status, {
+        error: status >= 500 ? 'internal_error' : clean(error?.message ?? error, 120),
+        message: status >= 500 ? 'Internal service error.' : clean(error?.message ?? error, 300),
       });
     }
-
-    if (req.method === 'POST' && url.pathname === '/local/explain') {
-      const body = await readJson(req);
-      const fallback = deterministicExplanation(body);
-      try {
-        const prompt = `Explique brièvement ce match audiovisuel en français, uniquement avec les faits fournis. Ne complète aucune information manquante. Données: ${JSON.stringify(body).slice(0, 10000)}`;
-        return json(res, 200, { text: await ollama(prompt), mode: 'local-llm' });
-      } catch {
-        return json(res, 200, { text: fallback, mode: 'deterministic-fallback' });
-      }
-    }
-
-    if (req.method === 'POST' && url.pathname === '/local/chat') {
-      const body = await readJson(req);
-      if (!clean(body.question)) {
-        return json(res, 400, { error: 'question_required' });
-      }
-      const fallback = deterministicChat(body);
-      try {
-        const prompt = [
-          'Tu es le copilote local d’un projet audiovisuel.',
-          'Réponds en français, brièvement et uniquement à partir des données fournies.',
-          'Ne jamais inventer une éligibilité, un montant, un partenaire, une date ou un règlement.',
-          `Question: ${clean(body.question, 1200)}`,
-          `Projet et opportunités: ${JSON.stringify({ project: body.project, matches: body.matches }).slice(0, 18000)}`,
-        ].join('\n');
-        return json(res, 200, { text: await ollama(prompt), mode: 'local-llm' });
-      } catch {
-        return json(res, 200, { text: fallback, mode: 'deterministic-fallback' });
-      }
-    }
-
-    return json(res, 404, { error: 'not_found' });
-  } catch (error) {
-    const status = Number(error?.statusCode) || 500;
-    return json(res, status, {
-      error: status >= 500 ? 'internal_error' : clean(error?.message ?? error, 120),
-      message: clean(error?.message ?? error, 300),
-    });
   }
-});
+}
 
-server.listen(PORT, HOST, () => console.log(`cine-intelligence listening on http://${HOST}:${PORT}`));
+if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {
+  const server = createServer().listen(config.port, config.host, () => {
+    console.log(`cine-intelligence listening on http://${config.host}:${server.address().port}`);
+  });
+}
