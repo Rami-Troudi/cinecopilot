@@ -36,9 +36,10 @@ export function createOllamaClient({
     return new URL(path, url);
   }
 
-  async function request(path, payload, timeoutMs) {
+  async function request(path, payload, timeoutMs, parentSignal) {
     const url = endpoint(path);
-    const signal = AbortSignal.timeout(timeoutMs);
+    const deadline = AbortSignal.timeout(timeoutMs);
+    const signal = parentSignal ? AbortSignal.any([deadline, parentSignal]) : deadline;
     try {
       return await fetchImpl(url, {
         redirect: 'error',
@@ -50,12 +51,13 @@ export function createOllamaClient({
         }),
       });
     } catch {
+      if (parentSignal?.aborted) throw new IntelligenceError('ANALYSIS_TIMEOUT', 'Funding analysis was cancelled or timed out.', 504);
       throw unavailable(signal.aborted ? 'Ollama timed out.' : undefined);
     }
   }
 
-  async function generate(path, payload, timeoutMs, readContent) {
-    const response = await request(path, payload, timeoutMs);
+  async function generate(path, payload, timeoutMs, readContent, signal) {
+    const response = await request(path, payload, timeoutMs, signal);
     if (!response.ok) {
       await response.body?.cancel().catch(() => {});
       throw unavailable(response.status === 404 ? 'The Ollama model is not installed.' : undefined);
@@ -64,6 +66,7 @@ export function createOllamaClient({
     try {
       body = await response.json();
     } catch (error) {
+      if (signal?.aborted) throw new IntelligenceError('ANALYSIS_TIMEOUT', 'Funding analysis was cancelled or timed out.', 504);
       if (error.name !== 'SyntaxError') throw unavailable('Could not read the Ollama response.');
     }
     const content = readContent(body);
@@ -79,13 +82,13 @@ export function createOllamaClient({
     generate(prompt) {
       return generate('/api/generate', { prompt }, 30_000, (body) => body?.response);
     },
-    chatStructured(messages, format) {
+    chatStructured(messages, format, { signal } = {}) {
       return generate('/api/chat', {
         messages,
         format,
         think: false,
         options: { temperature: 0, num_ctx: 16_384, num_predict: 4_096 },
-      }, 90_000, (body) => body?.message?.content);
+      }, 90_000, (body) => body?.message?.content, signal);
     },
     async health() {
       let response;

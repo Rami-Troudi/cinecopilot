@@ -6,6 +6,8 @@ import { config } from './src/config/env.mjs';
 import { ollamaClient } from './src/llm/ollama-client.mjs';
 import { buildQueries } from './src/research/planner.mjs';
 import { searx, searxHealth } from './src/research/searxng.mjs';
+import { createFundingWorkflow } from './src/funding/funding-workflow.mjs';
+import { createFundingExtractor } from './src/funding/extract-funding.mjs';
 
 const MAX_BODY_BYTES = 1_000_000;
 
@@ -70,7 +72,13 @@ function deterministicChat(body) {
   return `Je n’ai pas assez de données vérifiées pour répondre précisément sur « ${clean(body?.question, 180)} ». Le projet actif est ${clean(project?.title || 'sans titre')} ; ajoutez ou recherchez des opportunités avant de demander une recommandation.`;
 }
 
-export function createServer({ localModel = ollamaClient, search = searx, searchHealth = searxHealth } = {}) {
+export function createServer({
+  localModel = ollamaClient,
+  search = searx,
+  searchHealth = searxHealth,
+  analyzeFunding = createFundingWorkflow({ search, extract: createFundingExtractor(localModel) }),
+} = {}) {
+  let analyzing = false;
   return http.createServer(handleRequest);
 
   async function handleRequest(req, res) {
@@ -115,6 +123,29 @@ export function createServer({ localModel = ollamaClient, search = searx, search
           warnings,
           providerAvailable: warnings.length < queries.length,
         });
+      }
+
+      if (req.method === 'POST' && url.pathname === '/research/funding/analyze') {
+        const body = await readJson(req);
+        if (analyzing) return json(res, 429, { error: 'ANALYSIS_BUSY' });
+        analyzing = true;
+        const controller = new AbortController();
+        const cancel = () => controller.abort();
+        res.once('close', cancel);
+        try {
+          const result = await analyzeFunding(body, { signal: controller.signal });
+          if (!res.destroyed) return json(res, 200, result);
+          return;
+        } catch (error) {
+          if (!res.destroyed && error?.code === 'INVALID_PROJECT') {
+            return json(res, 400, { error: error.code, message: error.message });
+          }
+          if (!res.destroyed) throw error;
+          return;
+        } finally {
+          res.removeListener('close', cancel);
+          analyzing = false;
+        }
       }
 
       if (req.method === 'POST' && url.pathname === '/local/explain') {

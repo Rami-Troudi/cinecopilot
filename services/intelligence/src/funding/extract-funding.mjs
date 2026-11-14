@@ -9,7 +9,7 @@ const jsonSchema = z.toJSONSchema(fundingFactsSchema, { io: 'input' });
 const maxTextBytes = 10_000;
 
 export function createFundingExtractor(client = ollamaClient) {
-  return async function extractFundingFacts(sourceText, sourceMetadata) {
+  return async function extractFundingFacts(sourceText, sourceMetadata, options) {
     if (typeof sourceText !== 'string' || !sourceText.trim() ||
         Buffer.byteLength(sourceText, 'utf8') > maxTextBytes) {
       throw new IntelligenceError('SOURCE_UNREADABLE', 'Expected nonempty funding source text up to 10000 UTF-8 bytes.', 422);
@@ -28,7 +28,7 @@ export function createFundingExtractor(client = ollamaClient) {
       output = await client.chatStructured([
         { role: 'system', content: systemPrompt },
         { role: 'user', content: sourceText },
-      ], jsonSchema);
+      ], jsonSchema, options);
     } catch (error) {
       if (error instanceof IntelligenceError && error.code === 'MODEL_RESPONSE_INVALID') {
         throw new IntelligenceError('EXTRACTION_INVALID', error.message, 502);

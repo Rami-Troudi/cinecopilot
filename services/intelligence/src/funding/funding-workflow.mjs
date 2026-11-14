@@ -1,0 +1,312 @@
+import { randomUUID } from 'node:crypto';
+import { z } from 'zod';
+import { IntelligenceError } from '../common/errors.mjs';
+import { config } from '../config/env.mjs';
+import { fundingSources } from '../config/funding-sources.mjs';
+import { buildQueries } from '../research/planner.mjs';
+import { searx } from '../research/searxng.mjs';
+import { canonicalUrl } from '../research/url-policy.mjs';
+import { collectDocument } from '../research/web-collector.mjs';
+import { getCallStatus } from './call-status.mjs';
+import { evidenceChunks, excerptSection } from './evidence-chunks.mjs';
+import { extractFundingFacts } from './extract-funding.mjs';
+import { fundingFactsSchema } from './funding-schema.mjs';
+
+const inputSchema = z.strictObject({
+  project: z.object({
+    country: z.string().trim().min(1).max(120),
+    format: z.string().trim().min(1).max(40),
+    stage: z.string().trim().max(40).optional(),
+  }),
+  options: z.strictObject({ collectOnly: z.boolean().optional() }).optional(),
+});
+
+const temporalFields = new Set(['cycle', 'openDate', 'deadline', 'deadlineTimezone']);
+const fields = Object.keys(fundingFactsSchema.shape);
+const urlFields = new Set(['officialUrl', 'rulesUrl', 'applicationUrl']);
+
+function errorFor(error, code) {
+  return error instanceof IntelligenceError ?
+    { code: error.code, message: error.message } :
+    { code, message: 'The funding step could not be completed.' };
+}
+
+function compareKey(value) {
+  if (Array.isArray(value)) return JSON.stringify([...new Set(value.map(compareKey))].sort());
+  if (typeof value === 'string') return value.normalize('NFC').toLowerCase().replace(/\s+/gu, ' ').trim();
+  return JSON.stringify(value);
+}
+
+function comparableUrl(fact) {
+  try {
+    return fact.excerpt.includes(fact.value) && Boolean(canonicalUrl(fact.value));
+  } catch {
+    return false;
+  }
+}
+
+function summarize(group, now, demo) {
+  const facts = {};
+  const evidence = Object.fromEntries(fields.map((field) => [field, []]));
+  for (const [field, observation] of group.observations) {
+    const entries = evidence[field];
+    if (!entries.some((item) => item.sourceUrl === observation.sourceUrl && item.page === observation.page &&
+        item.excerpt === observation.excerpt && compareKey(item.value) === compareKey(observation.value))) {
+      entries.push(observation);
+    }
+  }
+  const conflicts = [];
+  for (const field of fields) {
+    const alternatives = new Set(evidence[field].map(({ value }) => compareKey(value)));
+    if (alternatives.size > 1) conflicts.push(field);
+    facts[field] = alternatives.size === 1 ? evidence[field][0].value : null;
+  }
+
+  if (!facts.name && !evidence.name.length) return null;
+  if (group.requiresFormatEvidence && !evidence.allowedFormats.length) return null;
+  const ambiguousDates = conflicts.some((field) => temporalFields.has(field)) || group.incomplete;
+  const datesShareSource = evidence.openDate.some((open) =>
+    evidence.deadline.some((close) => close.sourceUrl === open.sourceUrl));
+  const callStatus = ambiguousDates || (facts.openDate && !datesShareSource) ?
+    'UNKNOWN' : getCallStatus(facts, now);
+  return {
+    programKey: group.key,
+    sourceRegistryId: group.source.id,
+    registeredOrganization: group.source.organization,
+    sourceQuality: demo ? 'DEMO' : 'OFFICIAL',
+    officialProgramUrl: group.pageUrl,
+    demo,
+    evidenceStatus: conflicts.length ? 'CONFLICT' : 'EXCERPTS_MATCHED',
+    extractionCoverage: group.incomplete ? 'PARTIAL' : 'PROCESSED',
+    callStatus,
+    eligibilityStatus: 'NEEDS_REVIEW',
+    facts,
+    evidence,
+    conflicts,
+  };
+}
+
+export function createFundingWorkflow({
+  registry = fundingSources,
+  search = searx,
+  collect = collectDocument,
+  extract = extractFundingFacts,
+  clock = () => new Date(),
+  demo = false,
+  maxDocuments = config.fundingMaxDocuments,
+  maxChunks = 5,
+  maxRunMs = config.fundingMaxRunMs,
+} = {}) {
+  return async function analyze(raw, { signal } = {}) {
+    const input = inputSchema.safeParse(raw);
+    if (!input.success) throw new IntelligenceError('INVALID_PROJECT', 'Invalid funding analysis request.', 400);
+    const { project, options } = input.data;
+    const collectOnly = options?.collectOnly === true;
+    const timeLimit = AbortSignal.timeout(maxRunMs);
+    const runSignal = signal ? AbortSignal.any([signal, timeLimit]) : timeLimit;
+    const warnings = [];
+    const discovered = new Map();
+    const discovery = [];
+    const queue = [];
+    const queued = new Set();
+    const documents = [];
+    const groups = new Map();
+    const identities = new Set();
+
+    function add(rawUrl, source, depth, parentProgramId = null, discoveryPath = { kind: 'REGISTRY' }) {
+      let url;
+      try {
+        url = canonicalUrl(rawUrl);
+      } catch {
+        return false;
+      }
+      const role = source.classify(url) ?? (
+        source.relatedDocument?.(url, parentProgramId) ? { programId: parentProgramId, directory: false } : null
+      );
+      if (!role) return false;
+      const key = [source.id, role.programId, url.href].join('|');
+      if (!queued.has(key)) {
+        queued.add(key);
+        queue.push({ url: url.href, source, ...role, depth, discoveryPath });
+      }
+      return true;
+    }
+
+    for (const source of registry) for (const url of source.entries) add(url, source, 0);
+
+    const searches = await Promise.allSettled(buildQueries(project, 'FUNDING').map((query) => search(query, runSignal)));
+    for (const outcome of searches) {
+      if (outcome.status === 'rejected') {
+        if (!warnings.some(({ code }) => code === 'SEARCH_UNAVAILABLE')) {
+          warnings.push({ code: 'SEARCH_UNAVAILABLE', message: 'SearXNG discovery failed for one or more queries.' });
+        }
+        continue;
+      }
+      for (const result of outcome.value) {
+        let url;
+        try {
+          url = canonicalUrl(result.url);
+        } catch {
+          continue;
+        }
+        if (discovered.has(url.href)) continue;
+        const source = registry.find((entry) => entry.classify(url));
+        discovered.set(url.href, source ?? null);
+        discovery.push({ url: url.href, title: result.title, sourceRegistryId: source?.id ?? null,
+          status: source ? 'REGISTERED' : 'PENDING_SOURCE_REVIEW' });
+      }
+    }
+
+    // Known search hits share the budget with official links. Preserve an initial slot for each registry entry.
+    let addedSearchHits = 0;
+    for (const [url, source] of discovered) {
+      if (addedSearchHits >= 2) break;
+      const before = queue.length;
+      if (source) add(url, source, 0, null, { kind: 'SEARXNG' });
+      if (queue.length > before) addedSearchHits++;
+    }
+
+    for (let index = 0; index < queue.length && index < maxDocuments && !runSignal.aborted; index++) {
+      const item = queue[index];
+      const { source, programId, directory } = item;
+      const groupKey = programId ? source.id + ':' + programId : null;
+      const group = groupKey && (groups.get(groupKey) ?? {
+        key: groupKey, source, observations: [], pending: [], pageUrl: null, incomplete: false,
+        requiresFormatEvidence: item.requiresFormatEvidence,
+      });
+      if (group) groups.set(groupKey, group);
+      const report = { requestedUrl: item.url, sourceRegistryId: source.id, programKey: groupKey, directory,
+        sourceQuality: demo ? 'DEMO' : 'OFFICIAL', discoveryPath: item.discoveryPath, demo };
+      documents.push(report);
+      try {
+        const document = await collect(item.url, (url) => {
+          const redirect = source.classify(url);
+          return redirect ? redirect.programId === programId && redirect.directory === directory :
+            !directory && Boolean(source.relatedDocument?.(url, programId));
+        }, runSignal);
+        const { sections, links, ...metadata } = document;
+        Object.assign(report, metadata, { status: 'COLLECTED', extractionStatus: 'NOT_REQUESTED' });
+        const hashKey = source.id + '|' + programId + '|sha:' + document.sha256;
+        const urlKey = source.id + '|' + programId + '|url:' + document.finalUrl;
+        if (identities.has(hashKey) || identities.has(urlKey)) {
+          report.status = 'DUPLICATE';
+          continue;
+        }
+        identities.add(hashKey);
+        identities.add(urlKey);
+        if (group && !directory && !group.pageUrl && document.contentType !== 'application/pdf') {
+          group.pageUrl = document.finalUrl;
+        }
+        if (item.depth < 2) {
+          let added = 0;
+          for (const link of links) {
+            if (added >= 3) break;
+            let url;
+            try {
+              url = canonicalUrl(link.url, document.finalUrl);
+            } catch {
+              continue;
+            }
+            const next = source.classify(url);
+            const relation = /reglement|règlement|guidelines?|rules|eligib|crit[eè]r|country|countries|notice|pdf/i
+              .test(link.label + ' ' + url.pathname);
+            const before = queue.length;
+            if (directory ? next : next?.programId === programId || relation && source.relatedDocument?.(url, programId)) {
+              add(url.href, source, item.depth + 1, programId, {
+                kind: 'OFFICIAL_LINK', sourceUrl: document.finalUrl, label: link.label,
+              });
+            }
+            if (queue.length > before) added++;
+          }
+        }
+        if (!collectOnly && group && !directory) {
+          group.pending.push({ report, ...evidenceChunks(sections, maxChunks) });
+        }
+      } catch (error) {
+        report.status = 'FAILED';
+        report.error = errorFor(error, 'SOURCE_UNAVAILABLE');
+        if (group && !directory) group.incomplete = true;
+      }
+    }
+
+    if (queue.length > documents.length) {
+      warnings.push({ code: 'COLLECTION_INCOMPLETE', message: 'The collection budget left official documents unchecked.' });
+      for (const item of queue.slice(documents.length)) {
+        const group = groups.get(item.source.id + ':' + item.programId);
+        if (group && !item.directory) group.incomplete = true;
+      }
+    }
+
+    let unavailable = false;
+    // Round-robin across programs so a long regulation cannot consume the entire inference budget.
+    const pending = [];
+    for (const group of groups.values()) {
+      for (const { report, chunks, truncated } of group.pending) {
+        report.extractionStatus = 'PENDING';
+        report.extractionErrors = [];
+        report.extractedChunks = 0;
+        report.plannedChunks = chunks.length;
+        report.truncated = Boolean(report.truncated || truncated);
+        pending.push({ group, report, chunks });
+      }
+    }
+    for (let index = 0; index < maxChunks; index++) {
+      for (const { group, report, chunks } of pending) {
+        const chunk = chunks[index];
+        if (!chunk || unavailable || runSignal.aborted) continue;
+        try {
+          const { facts } = await extract(chunk.text, {
+            sourceUrl: report.finalUrl, retrievedAt: report.retrievedAt, demo, page: chunk.page,
+          }, { signal: runSignal });
+          const verifiedAt = clock().toISOString();
+          for (const [field, fact] of Object.entries(facts)) {
+            if (!fact) continue;
+            if (urlFields.has(field) && !comparableUrl(fact)) {
+              report.extractionErrors.push({ code: 'EVIDENCE_MISMATCH', message: 'An extracted URL is missing from its citation or is not public.' });
+              continue;
+            }
+            group.observations.push([field, {
+              ...fact,
+              sourceUrl: report.finalUrl,
+              retrievedAt: report.retrievedAt,
+              verifiedAt,
+              page: chunk.page,
+              section: excerptSection(chunk, fact.excerpt),
+            }]);
+          }
+          report.extractedChunks++;
+        } catch (error) {
+          const detail = errorFor(error, 'EXTRACTION_INVALID');
+          report.extractionErrors.push(detail);
+          if (detail.code === 'MODEL_UNAVAILABLE') unavailable = true;
+        }
+      }
+    }
+
+    for (const { group, report } of pending) {
+      if (report.extractedChunks < report.plannedChunks && !report.extractionErrors.length) {
+        report.extractionErrors.push(unavailable ?
+          { code: 'MODEL_UNAVAILABLE', message: 'Ollama could not complete extraction during this run.' } :
+          { code: 'ANALYSIS_TIMEOUT', message: 'The analysis budget left this document unprocessed.' });
+      }
+      const partial = report.truncated || report.extractedChunks < report.plannedChunks || report.extractionErrors.length > 0;
+      report.extractionStatus = report.extractedChunks ? (partial ? 'PARTIAL' : 'EXTRACTED') : 'FAILED';
+      group.incomplete ||= partial;
+    }
+
+    const now = clock().getTime();
+    const results = [...groups.values()].map((group) => summarize(group, now, demo)).filter(Boolean);
+    const succeeded = documents.filter(({ status }) => status === 'COLLECTED').length;
+    const failed = documents.filter(({ status }) => status === 'FAILED').length;
+    const collectedDomains = [...new Set(documents.filter(({ status }) => status === 'COLLECTED')
+      .map(({ finalUrl }) => new URL(finalUrl).hostname))].sort();
+    const extractionProblems = documents.some(({ extractionStatus }) => ['PARTIAL', 'FAILED'].includes(extractionStatus));
+    const incomplete = failed || warnings.length || extractionProblems || results.some(({ conflicts }) => conflicts.length);
+    const status = !succeeded ? 'FAILED' : incomplete ? 'PARTIAL_SUCCESS' :
+      !collectOnly && !results.length ? 'NO_EXTRACTED_OPPORTUNITIES' : 'SUCCESS';
+    return {
+      runId: randomUUID(), status, mode: collectOnly ? 'COLLECT_ONLY' : 'ANALYZE', demo,
+      checkedSources: documents.length, succeeded, failed, collectedDomains, warnings, discovery, documents, results,
+    };
+  };
+}

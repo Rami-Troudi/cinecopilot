@@ -2,7 +2,7 @@ import { config } from '../config/env.mjs';
 import { IntelligenceError } from '../common/errors.mjs';
 import { clean } from '../common/text.mjs';
 
-async function search(query, timeoutMs) {
+async function search(query, timeoutMs, parentSignal) {
   try {
     const url = new URL('/search', config.searxngUrl);
     url.searchParams.set('q', query);
@@ -11,7 +11,7 @@ async function search(query, timeoutMs) {
     const response = await fetch(url, {
       headers: { accept: 'application/json' },
       redirect: 'error',
-      signal: AbortSignal.timeout(timeoutMs),
+      signal: parentSignal ? AbortSignal.any([parentSignal, AbortSignal.timeout(timeoutMs)]) : AbortSignal.timeout(timeoutMs),
     });
     if (!response.ok) {
       await response.body?.cancel().catch(() => {});
@@ -33,8 +33,8 @@ export async function searxHealth() {
   };
 }
 
-export async function searx(query) {
-  const { status, results } = await search(query, 6_000);
+export async function searx(query, signal) {
+  const { status, results } = await search(query, 6_000, signal);
   if (!results) {
     throw new IntelligenceError('SEARCH_UNAVAILABLE', status ? `SearXNG HTTP ${status}` : 'SearXNG unavailable', 503);
   }
