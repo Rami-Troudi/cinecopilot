@@ -1,0 +1,12 @@
+import {chromium} from '@playwright/test';
+import fs from 'node:fs';
+fs.mkdirSync('artifacts',{recursive:true});
+const browser=await chromium.launch({headless:true,args:['--enable-unsafe-swiftshader']});
+const page=await browser.newPage({viewport:{width:1536,height:1024}});
+const errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
+await page.goto('http://localhost:3000/',{waitUntil:'domcontentloaded'});
+await page.waitForTimeout(7000);
+await page.screenshot({path:'artifacts/dashboard-desktop.png',fullPage:true});
+console.log(JSON.stringify({errors,geometry:await page.locator('.sidebar,.project-hero,.opportunities-panel,.copilot-panel,.festival-strategy,.dashboard-bottom').evaluateAll(els=>els.map(el=>({class:el.className,x:el.getBoundingClientRect().x,y:el.getBoundingClientRect().y,width:el.getBoundingClientRect().width,height:el.getBoundingClientRect().height}))),overflow:await page.evaluate(()=>({width:innerWidth,scroll:document.documentElement.scrollWidth})),images:await page.locator('img').evaluateAll(els=>els.filter(el=>!el.complete||!el.naturalWidth).map(el=>el.src))},null,2));
+await page.setViewportSize({width:390,height:844});await page.waitForTimeout(500);await page.screenshot({path:'artifacts/dashboard-mobile.png',fullPage:true});
+await browser.close();

@@ -53,10 +53,10 @@ export function AppShell({ children }: { children: ReactNode }) {
   return (
     <div className="app-shell">
       <aside className="sidebar">
-        <Link href="/" className="brand" aria-label="CineCopilot">
-          <span className="brand-mark">C</span>
+        <Link href="/" className="brand" aria-label="Agora">
+          <img src="/assets/logo.svg" alt="" width="88" height="88" />
           <span>
-            CineCopilot
+            Agora
             <small>Production intelligence</small>
           </span>
         </Link>

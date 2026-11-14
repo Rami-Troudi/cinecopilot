@@ -12,3 +12,8 @@ coverage/
 .DS_Store
 Thumbs.db
 
+
+artifacts/
+test-results/
+playwright-report/
+apps/web/public/assets/maplibre-gl-worker.mjs

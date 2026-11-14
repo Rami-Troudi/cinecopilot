@@ -1,14 +1,31 @@
 {
-  "name": "cinecopilot",
-  "version": "0.1.0",
-  "private": true,
-  "workspaces": ["apps/*", "packages/*", "services/*"],
-  "scripts": {
-    "dev:web": "npm run dev -w @cine/web",
-    "dev:api": "npm run start:dev -w @cine/api",
-    "dev:intelligence": "npm run dev -w @cine/intelligence",
-    "build": "npm run build -w @cine/contracts && npm run build -w @cine/map-engine && npm run build -w @cine/api && npm run build -w @cine/web",
-    "check": "npm run typecheck -w @cine/contracts && npm run typecheck -w @cine/map-engine && npm run typecheck -w @cine/api && npm run check -w @cine/intelligence && npm run typecheck -w @cine/web"
-  },
-  "engines": {"node": ">=20"}
+    "name": "cinecopilot",
+    "version": "0.1.0",
+    "private": true,
+    "workspaces": [
+        "apps/*",
+        "packages/*",
+        "services/*"
+    ],
+    "scripts": {
+        "dev:web": "npm run dev -w @cine/web",
+        "dev:api": "npm run start:dev -w @cine/api",
+        "dev:intelligence": "npm run dev -w @cine/intelligence",
+        "build": "npm run build -w @cine/contracts && npm run build -w @cine/map-engine && npm run build -w @cine/api && npm run build -w @cine/web",
+        "check": "npm run typecheck -w @cine/contracts && npm run typecheck -w @cine/map-engine && npm run typecheck -w @cine/api && npm run check -w @cine/intelligence && npm run typecheck -w @cine/web",
+        "build:web": "npm run build -w @cine/contracts && npm run build -w @cine/map-engine && npm run build -w @cine/web",
+        "test": "playwright test",
+        "lint": "eslint apps/web"
+    },
+    "engines": {
+        "node": ">=20"
+    },
+    "devDependencies": {
+        "@eslint/js": "^10.0.1",
+        "@playwright/test": "^1.65.1",
+        "eslint": "^10.15.0",
+        "eslint-plugin-react-hooks": "^7.1.1",
+        "prettier": "^3.10.1",
+        "typescript-eslint": "^8.72.2"
+    }
 }

@@ -742,7 +742,7 @@ export function FilmMap({ locations }: { locations: LocationResult[] }) {
       const url = URL.createObjectURL(blob);
       const anchor = document.createElement('a');
       anchor.href = url;
-      anchor.download = `cinecopilot-reperage-${new Date().toISOString().slice(0, 10)}.png`;
+      anchor.download = `agora-reperage-${new Date().toISOString().slice(0, 10)}.png`;
       anchor.click();
       URL.revokeObjectURL(url);
       setNotice('Carte exportée');
@@ -775,7 +775,7 @@ export function FilmMap({ locations }: { locations: LocationResult[] }) {
     const url = URL.createObjectURL(blob);
     const anchor = document.createElement('a');
     anchor.href = url;
-    anchor.download = `cinecopilot-reperage-${new Date().toISOString().slice(0, 10)}.geojson`;
+    anchor.download = `agora-reperage-${new Date().toISOString().slice(0, 10)}.geojson`;
     anchor.click();
     URL.revokeObjectURL(url);
     setNotice('Données GeoJSON exportées');

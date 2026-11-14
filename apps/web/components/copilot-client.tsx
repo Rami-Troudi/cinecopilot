@@ -59,7 +59,7 @@ export function CopilotClient({ project }: { project: FilmProject }) {
         <div className="chat-thread" aria-live="polite">
           {messages.map((message) => (
             <div key={message.id} className={`chat-msg ${message.role === 'user' ? 'user' : 'ai'}`}>
-              {message.role === 'assistant' && <span className="assistant-label">CineCopilot</span>}
+              {message.role === 'assistant' && <span className="assistant-label">Agora</span>}
               <p>{message.text}</p>
               {message.role === 'assistant' && message.mode && (
                 <div className="evidence-box">
@@ -68,7 +68,7 @@ export function CopilotClient({ project }: { project: FilmProject }) {
               )}
             </div>
           ))}
-          {loading && <div className="chat-msg ai"><span className="assistant-label">CineCopilot</span><p>Analyse en cours…</p></div>}
+          {loading && <div className="chat-msg ai"><span className="assistant-label">Agora</span><p>Analyse en cours…</p></div>}
         </div>
         {error && <div className="chat-error" role="alert">{error}</div>}
         <div className="suggestion-row">

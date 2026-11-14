@@ -1,8 +1,1 @@
-export default function Loading() {
-  return (
-    <div className="route-loading" role="status" aria-live="polite">
-      <span className="loading-pulse" />
-      Chargement du workspace…
-    </div>
-  );
-}
+export default function Loading(){return <div className="page-content" role="status"><div className="loading-skeleton"/><p>Préparation de votre espace…</p></div>;}
