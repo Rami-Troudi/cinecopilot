@@ -1,0 +1,85 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model FilmProject {
+  id             String   @id
+  title          String
+  format         String
+  stage          String
+  country        String
+  languages      Json
+  runtimeMinutes Int?
+  budgetEur      Int?
+  financedEur    Int?
+  synopsis       String
+  themes         Json
+  premiereStatus String
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  matches        Match[]
+
+  @@index([stage])
+  @@index([country])
+}
+
+model Opportunity {
+  id           String   @id
+  type         String
+  name         String
+  organization String?
+  country      String?
+  deadline     DateTime?
+  summary      String
+  tags         Json
+  details      Json?
+  status       String   @default("ACTIVE")
+  verifiedAt   DateTime?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  evidence     Evidence[]
+  matches      Match[]
+
+  @@index([type])
+  @@index([deadline])
+  @@index([status])
+}
+
+model Evidence {
+  id            String      @id @default(cuid())
+  opportunityId String
+  opportunity   Opportunity @relation(fields: [opportunityId], references: [id], onDelete: Cascade)
+  sourceUrl     String
+  sourceLabel   String
+  excerpt       String?
+  confidence    Float
+  inferred      Boolean     @default(false)
+  demo          Boolean     @default(false)
+  retrievedAt   DateTime    @default(now())
+
+  @@index([opportunityId])
+}
+
+model Match {
+  id            String      @id @default(cuid())
+  projectId     String
+  opportunityId String
+  project       FilmProject @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  opportunity   Opportunity @relation(fields: [opportunityId], references: [id], onDelete: Cascade)
+  eligible      Boolean
+  score         Int
+  reasons       Json
+  warnings      Json
+  rulesVersion  String      @default("v1")
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+
+  @@unique([projectId, opportunityId])
+  @@index([projectId, score])
+  @@index([opportunityId])
+}
