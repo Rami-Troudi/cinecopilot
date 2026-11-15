@@ -25,7 +25,7 @@ async function search(query, timeoutMs, parentSignal) {
 }
 
 export async function searxHealth() {
-  const { status, results, error } = await search('health', 1_800);
+  const { status, results, error } = await search('health', 5_500);
   return {
     reachable: Boolean(results),
     status,

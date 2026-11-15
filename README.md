@@ -103,3 +103,54 @@ Les plafonds se règlent avec `FUNDING_MAX_SOURCES` (16),
 `FUNDING_MAX_REDIRECTS` (3) et `FUNDING_MAX_RUN_MS` (180000). Une seule
 analyse simultanée est acceptée par le service. Le futur appel NestJS devra
 adapter son délai ou exécuter cette analyse dans une tâche de fond.
+
+## Funding Intelligence · validation locale (phase 2.5)
+
+Sous PowerShell, lancer depuis la racine du dépôt. Docker Desktop doit utiliser
+le moteur Linux. Cette instance SearXNG est réservée à la machine locale. Elle
+autorise la recherche JSON et transmet uniquement les requêtes génériques
+construites par le planificateur aux moteurs publics.
+
+```powershell
+$env:SEARXNG_SECRET = node -e "process.stdout.write(require('node:crypto').randomBytes(32).toString('hex'))"
+docker compose -f infra/searxng/compose.yml up -d
+(Invoke-RestMethod 'http://127.0.0.1:8080/search?q=film+documentary+grant+Tunisia&format=json').results.Count
+```
+
+Avec Ollama installé nativement, quitter toute instance déjà active et lancer
+`ollama serve` dans un terminal où `OLLAMA_HOST=127.0.0.1:11434` et
+`OLLAMA_NO_CLOUD=1` sont définis. Dans un second terminal, lancer
+`ollama pull qwen3.5:9b` et vérifier `ollama list`. Sur une machine NVIDIA
+compatible avec Docker Desktop, l'alternative conteneurisée est la suivante.
+
+```powershell
+docker run --detach --name cinecopilot-ollama --gpus all -p 127.0.0.1:11434:11434 -e OLLAMA_NO_CLOUD=1 -e OLLAMA_HOST=0.0.0.0:11434 -e OLLAMA_NUM_PARALLEL=1 -v cinecopilot-ollama:/root/.ollama ollama/ollama@sha256:910d0d8107b538fb0894e63163eb195de0cc7aefcbc666dc62d3b18f71124592
+docker exec cinecopilot-ollama ollama pull qwen3.5:9b
+Invoke-RestMethod http://127.0.0.1:11434/api/tags
+```
+
+Le téléchargement des poids s'effectue avant l'inférence. Le port du
+conteneur Ollama est publié sur loopback uniquement et le mode cloud est
+désactivé côté serveur. Voir la [documentation Ollama](https://docs.ollama.com/faq#how-do-i-disable-ollamas-cloud-features)
+et la [configuration des formats SearXNG](https://docs.searxng.org/admin/settings/settings_search.html).
+
+```powershell
+$env:SEARXNG_URL = 'http://127.0.0.1:8080'
+$env:OLLAMA_URL = 'http://127.0.0.1:11434'
+$env:OLLAMA_MODEL = 'qwen3.5:9b'
+$env:FUNDING_MAX_RUN_MS = '900000'
+$env:FUNDING_OLLAMA_TIMEOUT_MS = '240000'
+npm run validate:live -w @cine/intelligence
+# Diagnostic des sources uniquement, sans inférence
+npm run validate:live -w @cine/intelligence -- --collect-only
+```
+
+Le script lance le serveur sur un port loopback éphémère et appelle
+`POST /research/funding/analyze` pour un documentaire tunisien en développement.
+Le rapport JSON indique le modèle installé et son empreinte, les domaines
+consultés, le temps d'analyse, les tentatives et leur durée, les champs extraits
+ou manquants, ainsi que les erreurs par source. Le script vérifie les citations
+à partir du texte collecté avant découpage et renvoie un code non nul si un
+contrôle automatique échoue. La présence littérale d'un extrait doit être
+complétée par une vérification humaine de son sens, notamment pour les périodes,
+les montants et les exceptions.

@@ -88,7 +88,7 @@ export function createOllamaClient({
         format,
         think: false,
         options: { temperature: 0, num_ctx: 16_384, num_predict: 4_096 },
-      }, 90_000, (body) => body?.message?.content, signal);
+      }, config.fundingOllamaTimeoutMs, (body) => body?.message?.content, signal);
     },
     async health() {
       let response;

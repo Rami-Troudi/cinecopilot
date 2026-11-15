@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { performance } from 'node:perf_hooks';
 import { z } from 'zod';
 import { IntelligenceError } from '../common/errors.mjs';
 import { config } from '../config/env.mjs';
@@ -245,6 +246,8 @@ export function createFundingWorkflow({
         report.extractionStatus = 'PENDING';
         report.extractionErrors = [];
         report.extractedChunks = 0;
+        report.extractionAttempts = 0;
+        report.extractionMs = 0;
         report.plannedChunks = chunks.length;
         report.truncated = Boolean(report.truncated || truncated);
         pending.push({ group, report, chunks });
@@ -254,6 +257,8 @@ export function createFundingWorkflow({
       for (const { group, report, chunks } of pending) {
         const chunk = chunks[index];
         if (!chunk || unavailable || runSignal.aborted) continue;
+        const started = performance.now();
+        report.extractionAttempts++;
         try {
           const { facts } = await extract(chunk.text, {
             sourceUrl: report.finalUrl, retrievedAt: report.retrievedAt, demo, page: chunk.page,
@@ -279,6 +284,8 @@ export function createFundingWorkflow({
           const detail = errorFor(error, 'EXTRACTION_INVALID');
           report.extractionErrors.push(detail);
           if (detail.code === 'MODEL_UNAVAILABLE') unavailable = true;
+        } finally {
+          report.extractionMs += Math.round(performance.now() - started);
         }
       }
     }
