@@ -13,7 +13,10 @@ const jobFields = {
   id: true, projectId: true, status: true, attempts: true, engineRunId: true, errorCode: true,
   diagnostics: true, createdAt: true, startedAt: true, completedAt: true,
 } satisfies Prisma.FundingRunSelect;
-const callInclude = { call: { include: { program: true } } } satisfies Prisma.FundingEvaluationInclude;
+const callInclude = {
+  call: { include: { program: true } },
+  run: { select: { diagnostics: true } },
+} satisfies Prisma.FundingEvaluationInclude;
 type StoredEvaluation = Prisma.FundingEvaluationGetPayload<{ include: typeof callInclude }>;
 const label = (value: unknown) => typeof value === 'string' && value.trim() ? value : null;
 const json = (value: object) => JSON.parse(JSON.stringify(value)) as Prisma.InputJsonObject;
@@ -57,8 +60,11 @@ function publicEvaluation(projectId: string, row: StoredEvaluation) {
     name: string;
     officialUrl?: string;
   };
+  const archive = (row.run.diagnostics as { archive?: FundingJobInput['archive'] } | null)?.archive;
   return {
-    ...archived.evaluation, id: row.id, projectId, runId: row.runId, callId: row.callId,
+    ...archived.evaluation,
+    ...(archive ? { archive: { capturedAt: archive.capturedAt, scenario: archive.scenario } } : {}),
+    id: row.id, projectId, runId: row.runId, callId: row.callId,
     eligibility: row.eligibility, callStatus: row.callStatus, score: row.score, evaluatedAt: row.evaluatedAt,
     demo: call.program.demo, cycle: call.cycle,
     program: {
@@ -116,11 +122,13 @@ export class FundingStore {
     return job;
   }
 
-  async list(projectId: string) {
+  async list(projectId: string, callId?: string) {
     const project = await this.prisma.filmProject.findUnique({ where: { id: projectId }, select: { id: true } });
     if (!project) throw new NotFoundException('funding_project_not_found');
     const items = await this.prisma.fundingEvaluation.findMany({
-      where: { run: { projectId } }, distinct: ['callId'], take: 100, include: callInclude,
+      where: { run: { projectId }, callId },
+      ...(callId ? {} : { distinct: ['callId'] }),
+      take: 100, include: callInclude,
       orderBy: [{ evaluatedAt: 'desc' }, { id: 'desc' }],
     });
     return items.map((row) => publicEvaluation(projectId, row));

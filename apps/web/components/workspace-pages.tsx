@@ -1,6 +1,8 @@
 "use client";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
+import { OfficialFunding } from "./official-funding";
+import { officialProjectId } from "../lib/funding-api";
 import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
 import {
@@ -43,9 +45,11 @@ const LocationMap = dynamic(
 function PageHeading({
   title,
   description,
+  mode = "Mode démonstration",
 }: {
   title: string;
   description: string;
+  mode?: string;
 }) {
   return (
     <div className="page-heading">
@@ -54,7 +58,7 @@ function PageHeading({
         <h2>{title}</h2>
         <p>{description}</p>
       </div>
-      <span className="demo-label">Mode démonstration</span>
+      <span className="demo-label">{mode}</span>
     </div>
   );
 }
@@ -299,6 +303,39 @@ function ProjectForm() {
 }
 export function FundingPage() {
   const params = useSearchParams();
+  const router = useRouter();
+  const official = params.get("project") === officialProjectId;
+  return (
+    <div className="page-content">
+      <PageHeading
+        title="Financements"
+        description="Repérez les fonds adaptés, comprenez les critères et préparez votre prochaine candidature."
+        mode={official ? "Sources officielles" : "Mode démonstration"}
+      />
+      <div className="panel filters">
+        <label>
+          Projet de financement
+          <select value={official ? officialProjectId : ""} onChange={(event) => {
+            const query = new URLSearchParams(params.toString());
+            if (event.target.value) query.set("project", event.target.value);
+            else query.delete("project");
+            router.replace("/financements" + (query.size ? "?" + query.toString() : ""), { scroll: false });
+          }}>
+            <option value="">Projets de démonstration</option>
+            <option value={officialProjectId}>Les Voix de Carthage</option>
+          </select>
+        </label>
+        <p className="muted">
+          Le projet de financement est sélectionné ici. Les projets de l’espace de démonstration restent locaux au navigateur.
+        </p>
+      </div>
+      {official ? <OfficialFunding /> : <DemoFunding />}
+    </div>
+  );
+}
+
+function DemoFunding() {
+  const params = useSearchParams();
   const { favorites } = useDemo();
   const [query, setQuery] = useState(""),
     [stage, setStage] = useState("Tous"),
@@ -332,11 +369,7 @@ export function FundingPage() {
         : b.score - a.score,
     );
   return (
-    <div className="page-content">
-      <PageHeading
-        title="Financements"
-        description="Repérez les fonds adaptés, comprenez les critères et préparez votre prochaine candidature."
-      />
+    <>
       <div className="panel filters">
         <SearchField
           value={query}
@@ -406,7 +439,7 @@ export function FundingPage() {
         Les critères et scores sont simulés. Une règle obligatoire non
         satisfaite bloque l’éligibilité, même si le score est élevé.
       </p>
-    </div>
+    </>
   );
 }
 export function FestivalsPage() {

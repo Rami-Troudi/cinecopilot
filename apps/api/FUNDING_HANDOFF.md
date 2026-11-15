@@ -61,7 +61,7 @@ All paths below use the prefix `/api/projects/{projectId}`. Read the project wit
 | --- | --- |
 | `POST /funding-runs` | `202 FundingJob`. Starts fresh research with an empty body or with only an eligibility profile. With `reuseRunId`, queues a deterministic SQLite re-evaluation. |
 | `GET /funding-runs/{runId}` | `200 FundingJob` scoped to the project. |
-| `GET /funding-opportunities` | `200 FundingEvaluation[]`. Latest evaluation per canonical call, up to 100. |
+| `GET /funding-opportunities` | `200 FundingEvaluation[]`. Latest evaluation per canonical call, up to 100. Optional `?history=1&callId={callId}` returns up to 100 immutable evaluations for that call, newest first. |
 | `GET /funding-opportunities/{id}` | `200 FundingEvaluation & { documents: DocumentReport[] }`. `id` is an immutable evaluation ID. |
 
 ```ts
@@ -128,6 +128,7 @@ type FundingEvaluation = {
   program: { id: string; name: string; organization: string; officialUrl: string | null; sourceQuality: 'OFFICIAL' | 'DEMO' }
   cycle: string | null; demo: boolean; callStatus: CallStatus; eligibility: Eligibility
   score: number | null; evaluatedAt: string; rulesetComplete: boolean; explanation: string
+  archive?: { capturedAt: string; scenario: 'ORIGINAL' | 'HYPOTHETICAL_ANSWERS' }
   rulesVersion: string; scoringVersion: string; scoreBreakdown: Record<string, unknown>
   rules: Rule[]; verifiedRules: Rule[]; failedRules: Rule[]
   missingInformation: string[]; questions?: Question[]; reviewBlockers?: string[]

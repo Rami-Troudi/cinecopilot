@@ -160,8 +160,9 @@ tranches de texte par document à Ollama et signale les limites atteintes.
 Les plafonds se règlent avec `FUNDING_MAX_SOURCES` (16),
 `FUNDING_FETCH_TIMEOUT_MS` (15000), `FUNDING_MAX_DOWNLOAD_BYTES` (6000000),
 `FUNDING_MAX_REDIRECTS` (3) et `FUNDING_MAX_RUN_MS` (180000). Une seule
-analyse simultanée est acceptée par le service. Le futur appel NestJS devra
-adapter son délai ou exécuter cette analyse dans une tâche de fond.
+analyse simultanée est acceptée par le service. NestJS pilote les analyses
+dans une file de tâches. Le [guide Financements](apps/web/FUNDING.md) décrit le
+lancement des services, la consultation hors ligne et le test depuis le navigateur.
 
 ## Funding Intelligence · validation locale (phase 2.5)
 

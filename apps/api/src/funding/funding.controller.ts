@@ -1,6 +1,6 @@
 import {
   BadRequestException, Body, CanActivate, Controller, ExecutionContext, ForbiddenException, Get, Headers,
-  HttpCode, Injectable, Param, ParseUUIDPipe, Post, UseGuards,
+  HttpCode, Injectable, Param, ParseUUIDPipe, Post, Query, UseGuards,
 } from '@nestjs/common';
 import { ApiBody, ApiHeader, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { timingSafeEqual } from 'node:crypto';
@@ -71,8 +71,12 @@ export class FundingController {
   }
 
   @Get('funding-opportunities')
-  opportunities(@Param('projectId') projectId: string) {
-    return this.store.list(validateProjectId(projectId));
+  opportunities(@Param('projectId') projectId: string, @Query('history') history?: string, @Query('callId') callId?: string) {
+    if ((history !== undefined || callId !== undefined) &&
+        (history !== '1' || typeof callId !== 'string' || !resourceKey.test(callId))) {
+      throw new BadRequestException('invalid_funding_history');
+    }
+    return this.store.list(validateProjectId(projectId), callId);
   }
 
   @Get('funding-opportunities/:id')
