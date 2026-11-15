@@ -36,7 +36,7 @@
 .production-nav button[aria-pressed="true"] {
   border-color: var(--color-cobalt);
   color: var(--color-cobalt);
-  background: #23466d0a;
+  background: var(--velours-voile);
 }
 .production-panel {
   padding: clamp(14px, 2.5vw, 28px);
@@ -46,7 +46,7 @@
 }
 .production-empty {
   border: 1px dashed var(--line);
-  border-radius: 10px;
+  border-radius: var(--rayon);
   padding: 24px 15px;
   color: var(--muted);
 }
@@ -98,7 +98,7 @@
 .production-status,
 .production-review textarea {
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: var(--rayon);
   padding: 8px 10px;
   min-height: 36px;
   background: var(--surface);

@@ -31,7 +31,7 @@ const registry = (edition) => ({
   documentEditions: [edition],
 });
 
-test('an edition missing a version stays unresolved and a changed artifact needs fresh review', () => {
+test('une édition sans version reste non résolue et un document modifié exige une nouvelle revue', () => {
   const missing = documentApplicability(document, registry({ ...review, edition: null }), 'documentary', clock());
   assert.equal(missing.cycle, '2027');
   assert.equal(missing.edition, null);
@@ -44,7 +44,7 @@ test('an edition missing a version stays unresolved and a changed artifact needs
   assert.equal(documentApplicability(conflicting, registry(review), 'documentary', clock()).edition, null);
 });
 
-test('a publication or effective date after the application window leaves applicability unresolved', () => {
+test('une date de publication ou d’effet postérieure à la fenêtre de candidature laisse l’applicabilité non résolue', () => {
   for (const key of ['publishedOn', 'effectiveOn']) {
     const invalid = documentApplicability(document, registry({ ...review, [key]: '2027-03-01' }), 'documentary', clock());
     assert.equal(invalid.status, 'UNKNOWN');
@@ -55,7 +55,7 @@ test('a publication or effective date after the application window leaves applic
   assert.equal(resolve('2027-02-10T23:10:00Z'), 'HISTORICAL');
 });
 
-test('reviewed HTML sections survive shell changes but any change to the actual rules invalidates them', () => {
+test('les sections HTML revues résistent aux changements de mise en page mais pas à une modification des règles', () => {
   const sections = [
     { page: null, section: null, text: 'Page menu' },
     { page: null, section: 'Call', text: '2027 applications must be in post-production.' },
@@ -109,7 +109,7 @@ async function analyze(edition, modelResult, secondEdition) {
   return { run, pdfInputs };
 }
 
-test('an archival PDF linked to the active program keeps provenance without model calls or current facts', async () => {
+test('un PDF d’archive lié au programme actif garde sa provenance sans appel au modèle ni fait courant', async () => {
   const past = { ...review, application: { ...review.application, opensOn: '2025-10-01', closesOn: '2026-10-10' } };
   const { run, pdfInputs } = await analyze(past, { runtimeMin: { value: 50, excerpt: rule } });
   assert.deepEqual(pdfInputs, []);
@@ -118,7 +118,7 @@ test('an archival PDF linked to the active program keeps provenance without mode
   assert.equal(run.results[0].currentFacts.runtimeMin, null);
 });
 
-test('an applicable PDF supplies scoped evidence at the original page and preserves its edition', async () => {
+test('un PDF applicable fournit des preuves ciblées à la page d’origine et conserve son édition', async () => {
   const { run, pdfInputs } = await analyze(review, { runtimeMin: { value: 50, excerpt: rule } });
   assert.deepEqual(pdfInputs, [context + '\n' + rule]);
   assert.equal(run.results[0].currentFacts.runtimeMin, 50);
@@ -129,7 +129,7 @@ test('an applicable PDF supplies scoped evidence at the original page and preser
   assert.equal(run.results[0].currentFacts.requiredResidence, null);
 });
 
-test('literal but irrelevant citations and unsupported eligibility claims are excluded', async () => {
+test('les citations littérales mais hors sujet et les affirmations d’éligibilité non établies sont écartées', async () => {
   const { run } = await analyze(review, {
     runtimeMin: { value: 50, excerpt: 'minimum of 5 minutes' },
     requiredResidence: { value: 'Tunisia', excerpt: rule },
@@ -141,7 +141,7 @@ test('literal but irrelevant citations and unsupported eligibility claims are ex
   assert.equal(run.documents[1].extractionErrors.length, 3);
 });
 
-test('overlapping reviewed editions are unresolved even when their rules agree', async () => {
+test('des éditions revues qui se chevauchent restent non résolues même si leurs règles concordent', async () => {
   const secondEdition = {
     ...review, url: revisedPdf, edition: '2.0', sha256: 'revised-fixture-pdf',
     evidence: [{ page: 1, excerpt: 'Application cycle: 2027 Version 2.0' }],

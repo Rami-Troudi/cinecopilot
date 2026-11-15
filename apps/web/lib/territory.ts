@@ -215,7 +215,7 @@ export function nearestService(scout: Scout, layer: TerritoryLayer) {
   for (const [index, feature] of layer.features.entries()) {
     for (const [lon, lat] of servicePositions(feature.geometry)) {
       const coordinates: LngLat = [lon, lat];
-      // Floating-point rounding in the haversine can exceed one at antipodes.
+      // L’arrondi flottant de la formule de haversine peut dépasser 1 aux antipodes.
       const meters = distanceMeters(scout.coordinates, coordinates);
       const distance = Number.isFinite(meters) ? meters : Math.PI * 6_371_008.8;
       if (!closest || distance < closest.meters)

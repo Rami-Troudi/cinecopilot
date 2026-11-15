@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-test("keeps crew assignments with their production project", async ({
+test("garde les affectations d’équipe avec leur projet", async ({
   page,
 }) => {
   await page.goto("/production");
@@ -28,7 +28,7 @@ test("keeps crew assignments with their production project", async ({
   await expect(page.getByText("Nour Saïdi")).toBeVisible();
 });
 
-test("plans a catalog scouting location and updates the visit on the calendar", async ({
+test("planifie un repérage du catalogue et met à jour la visite dans le calendrier", async ({
   page,
 }) => {
   await page.goto("/production");
@@ -50,7 +50,7 @@ test("plans a catalog scouting location and updates the visit on the calendar", 
   await expect(visit.getByLabel("État de la visite")).toHaveValue("Effectuée");
 });
 
-test("tracks an urgent production ticket through resolution", async ({
+test("suit un ticket urgent jusqu’à sa résolution", async ({
   page,
 }) => {
   await page.goto("/production");
@@ -74,7 +74,7 @@ test("tracks an urgent production ticket through resolution", async ({
   await expect(ticket.getByLabel("État du ticket")).toHaveValue("Résolu");
 });
 
-test("reviews a field report and renders the selected report for PDF", async ({
+test("relit un rapport de terrain et prépare le rapport choisi pour le PDF", async ({
   page,
 }) => {
   await page.goto("/production");
@@ -112,7 +112,7 @@ test("reviews a field report and renders the selected report for PDF", async ({
   expect((await page.pdf()).subarray(0, 4).toString()).toBe("%PDF");
 });
 
-test("preserves a correction request and clears the note for the next review", async ({
+test("conserve une demande de correction et efface la note pour la relecture suivante", async ({
   page,
 }) => {
   await page.goto("/production");

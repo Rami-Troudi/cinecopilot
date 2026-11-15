@@ -1,12 +1,12 @@
 import { test, expect } from '@playwright/test';
-test('dashboard works without backend and candidacy opens', async ({ page }) => {
+test('la vue d’ensemble fonctionne sans backend et ouvre la candidature', async ({ page }) => {
   await page.goto('/espace');
-  await expect(page.getByRole('heading', { name: 'Votre prochain plan commence ici.' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Les voix du Sud', level: 1 })).toBeVisible();
   await expect(page.getByRole('heading', {name:'Plan d’action'})).toBeVisible();
   await page.getByRole('button', { name: 'Préparer ma candidature' }).click();
   await expect(page.getByRole('dialog')).toContainText("Note d’intention");
 });
-test('favorite and edited project survive reload', async ({page}) => {
+test('favoris et projet modifié survivent au rechargement', async ({page}) => {
   await page.goto('/financements');
   await page.getByRole('button', {name:'Ajouter CNCI aux favoris'}).click();
   await page.reload();
@@ -17,7 +17,7 @@ test('favorite and edited project survive reload', async ({page}) => {
   await page.reload();
   await expect(page.getByLabel('Titre du projet')).toHaveValue('Mon documentaire');
 });
-test('the action plan reflects saved checklist changes', async ({page}) => {
+test('le plan d’action reflète la liste de pièces enregistrée', async ({page}) => {
   await page.goto('/copilote');
   await expect(page.locator('.project-actions')).toContainText('Budget détaillé');
   await page.goto('/projets');
@@ -27,7 +27,7 @@ test('the action plan reflects saved checklist changes', async ({page}) => {
   await expect(page.locator('.project-actions')).not.toContainText('Budget détaillé');
   await expect(page.locator('.project-actions')).toContainText('Note d’intention');
 });
-test('mobile navigation and layout', async ({page}) => {
+test('navigation et mise en page mobiles', async ({page}) => {
   await page.setViewportSize({width:390,height:844});
   await page.goto('/espace');
   await page.getByRole('button', {name:'Ouvrir le menu'}).click();

@@ -14,7 +14,7 @@ const page = (url, checksum, retrievedAt = now) => ({
   retrievedAt,
 });
 
-test("first capture is a baseline and reordered, re-timestamped documents compare equal", () => {
+test("la première capture sert de référence et des documents réordonnés ou réhorodatés restent égaux", () => {
   const source = addSource([], url)[0];
   const first = recordRun(
     source,
@@ -34,7 +34,7 @@ test("first capture is a baseline and reordered, re-timestamped documents compar
   assert.deepEqual(next.runs[0].changes, []);
 });
 
-test("retry compares against the last successful evidence after a partial check", () => {
+test("une nouvelle tentative compare avec la dernière preuve réussie après une vérification partielle", () => {
   const source = addSource([], url)[0];
   const first = recordRun(
     source,
@@ -80,7 +80,7 @@ test("retry compares against the last successful evidence after a partial check"
   );
 });
 
-test("deduplicates fragment and tracking variants and schedules from the latest attempt", () => {
+test("dédoublonne les variantes de fragment et de suivi et planifie depuis la dernière tentative", () => {
   const sources = addSource([], url + "?utm_source=bulletin#details");
   assert.equal(sources[0].url, url);
   assert.throws(() => addSource(sources, url), /suivie/);

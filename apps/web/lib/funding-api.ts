@@ -144,3 +144,21 @@ export function officialLink(raw: string | null, page?: number | null) {
     return null;
   }
 }
+
+const jobErrors: Record<string, string> = {
+  MODEL_UNAVAILABLE: "le modèle local Ollama est indisponible",
+  ANALYSIS_TIMEOUT: "l’analyse a dépassé sa durée maximale",
+  SEARCH_UNAVAILABLE: "le moteur de recherche local est indisponible",
+  FUNDING_COLLECTION_FAILED: "la collecte des sources a échoué",
+  FUNDING_ENGINE_BUSY: "le moteur d’analyse est occupé",
+  FUNDING_ENGINE_UNAVAILABLE: "le moteur d’analyse est injoignable",
+  FUNDING_ENGINE_TIMEOUT: "le moteur d’analyse n’a pas répondu à temps",
+  FUNDING_ENGINE_RUN_EXPIRED: "le résultat de l’analyse a expiré",
+  FUNDING_RUN_INTERRUPTED: "la recherche a été interrompue",
+  FUNDING_JOB_FAILED: "la recherche a échoué",
+};
+
+export function fundingJobError(code: string | null | undefined) {
+  if (!code) return "";
+  return " · " + (jobErrors[code] ?? "erreur technique (" + code + ")");
+}

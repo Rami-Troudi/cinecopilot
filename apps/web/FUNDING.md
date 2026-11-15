@@ -59,24 +59,16 @@ sur le candidat.
 
 ### Lancer la recherche réelle avec Qwen et SearXNG
 
-Si les conteneurs de ce poste existent déjà et publient leurs ports sur loopback,
-les réutiliser avec `docker start cine-ollama cinecopilot-search-searxng-1`.
-Pour une première installation, utiliser Docker Desktop en mode conteneurs Linux,
-puis les commandes suivantes à la racine du dépôt. Choisir le bloc de démarrage
-adapté à l’installation existante.
+Ollama et SearXNG s’installent nativement sous Windows, sans Docker ni WSL. Les
+deux scripts placent le code, les modèles et les caches sur D: par défaut et
+n’écoutent que sur la boucle locale (Ollama avec `OLLAMA_NO_CLOUD=1`).
 
 ```powershell
-$env:SEARXNG_SECRET = node -e "process.stdout.write(require('node:crypto').randomBytes(32).toString('hex'))"
-docker compose -f infra/searxng/compose.yml up -d
-docker run --detach --name cinecopilot-ollama --gpus all -p 127.0.0.1:11434:11434 -e OLLAMA_NO_CLOUD=1 -e OLLAMA_HOST=0.0.0.0:11434 -e OLLAMA_NUM_PARALLEL=1 -v cinecopilot-ollama:/root/.ollama ollama/ollama@sha256:910d0d8107b538fb0894e63163eb195de0cc7aefcbc666dc62d3b18f71124592
-docker exec cinecopilot-ollama ollama pull qwen3.5:9b
+.scriptsstart-ollama.ps1 -Pull qwen3.5:9b
+.scriptsstart-searxng.ps1
 (Invoke-RestMethod http://127.0.0.1:11434/api/tags).models.name
 (Invoke-RestMethod 'http://127.0.0.1:8080/search?q=fonds+cinema+documentaire+Tunisie&format=json').results.Count
 ```
-
-Le bloc Ollama conteneurisé utilise un GPU NVIDIA compatible Docker Desktop. Le
-[README racine](../../README.md) décrit aussi le démarrage d’Ollama natif. Le
-serveur Ollama doit conserver `OLLAMA_NO_CLOUD=1`.
 
 Dans un troisième terminal, lancer Intelligence Engine avec une fenêtre de
 8 192 jetons et un délai global compatible avec une analyse complète.
@@ -137,7 +129,7 @@ et SearXNG pour vérifier la réévaluation hors ligne et la conservation des ci
 ```powershell
 $env:CINE_FUNDING_E2E = '1'
 $env:CINE_FUNDING_SCREENSHOTS = Join-Path $env:TEMP 'cinecopilot-funding-screenshots'
-npx playwright test tests/funding.spec.ts --grep-invert 'starts a real research'
+npx playwright test tests/funding.spec.ts --grep-invert 'lance une recherche réelle'
 ```
 
 Pour tester une recherche réelle avec les services démarrés, lancer ensuite le
@@ -145,5 +137,5 @@ cas de test dédié. Il ajoute ses évaluations à la même base.
 
 ```powershell
 $env:CINE_FUNDING_LIVE = '1'
-npx playwright test tests/funding.spec.ts -g 'starts a real research'
+npx playwright test tests/funding.spec.ts -g 'lance une recherche réelle'
 ```

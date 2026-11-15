@@ -166,7 +166,7 @@ export default function TerritoryMap({
         renderWorldCopies: false,
       });
     } catch {
-      // Layer controls and inspection remain available without WebGL.
+      // Les contrôles de couches et l’inspection restent disponibles sans WebGL.
       const timer = window.setTimeout(() => setUnavailable(true), 0);
       return () => window.clearTimeout(timer);
     }

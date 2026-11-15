@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-test("imports and exports production contacts as CSV", async ({ page }) => {
+test("importe et exporte les contacts de production en CSV", async ({ page }) => {
   await page.goto("/reseau");
   await page
     .getByRole("button", { name: "Importer ou exporter des contacts" })

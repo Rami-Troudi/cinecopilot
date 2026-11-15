@@ -1,26 +1,43 @@
-# Funding Intelligence API
+# API Financements
 
-For the shareable demo database, exact frontend contract and offline re-evaluation, see the [frontend handoff](FUNDING_HANDOFF.md).
+Pour la base de démonstration, le contrat exact côté interface et la
+réévaluation hors ligne, voir le [guide d’intégration](FUNDING_HANDOFF.md).
 
-## SQLite setup
+## Préparer SQLite
 
-Use a new SQLite database or upgrade the existing CineCopilot database in place. `DATABASE_URL` defaults to `file:./dev.db`, resolved relative to `apps/api/prisma/schema.prisma`. An absolute SQLite path works for an isolated test.
+Utiliser une nouvelle base SQLite ou mettre à niveau la base existante.
+`DATABASE_URL` vaut par défaut `file:./dev.db`, chemin résolu depuis
+`apps/api/prisma/schema.prisma`. Un chemin absolu convient pour un test isolé.
 
 ```powershell
-# Optional isolated database
-$testDb = Join-Path ([IO.Path]::GetTempPath()) ('cine-funding-' + [guid]::NewGuid() + '.db')
+# Base isolée facultative
+$testDb = Join-Path ([IO.Path]::GetTempPath()) ('agora-financements-' + [guid]::NewGuid() + '.db')
 $env:DATABASE_URL = 'file:' + ($testDb -replace '\\', '/')
 npm run db:migrate -w @cine/api
 npm run prisma:generate -w @cine/api
 ```
 
-For a database previously created by `prisma db push` from the pre-Phase-4 schema, stop the API, back up the SQLite database, and confirm it contains the original `FilmProject`, `Opportunity`, `Evidence`, and `Match` schema without migration history. Run `npm run db:baseline -w @cine/api` once, then run `npm run db:migrate -w @cine/api` and generate the client. The baseline records the existing schema in migration history. Use `db:migrate` alone for a fresh database or a database already managed by these migrations.
+Pour une base créée auparavant par `prisma db push` avec l’ancien schéma, arrêter
+l’API, sauvegarder le fichier SQLite et vérifier qu’il contient les tables
+`FilmProject`, `Opportunity`, `Evidence` et `Match` sans historique de migration.
+Lancer une seule fois `npm run db:baseline -w @cine/api`, puis
+`npm run db:migrate -w @cine/api` et générer le client. Le baseline inscrit le
+schéma existant dans l’historique. Une base neuve ou déjà gérée par ces
+migrations n’a besoin que de `db:migrate`.
 
-The funding migration adds `FundingProgram`, `FundingCall`, `FundingRun`, `FundingDocument`, and `FundingEvaluation`. Programs are keyed by registry identity and demo status. Calls have a canonical cycle key. An unknown cycle stays separate from a verified one. Evaluations are immutable per run and call. Rule outcomes, citations, applicability, and explanatory fields live in the evaluation snapshot. Document reports retain URLs, hashes, edition and timestamps. The existing opportunity and match tables keep their legacy semantics.
+La migration des financements ajoute `FundingProgram`, `FundingCall`,
+`FundingRun`, `FundingDocument` et `FundingEvaluation`. Les programmes sont
+identifiés par leur clé de registre et leur statut de démonstration. Les appels
+ont une clé de cycle canonique ; un cycle inconnu reste distinct d’un cycle
+vérifié. Les évaluations sont immuables par analyse et par appel. Les résultats
+des règles, les citations, l’applicabilité et les explications sont stockés dans
+l’instantané d’évaluation. Les rapports de documents conservent URL, empreintes,
+édition et horodatages. Les tables `Opportunity` et `Match` gardent leur sens
+historique.
 
-## Run locally
+## Lancer en local
 
-Start the existing local Ollama and SearXNG services using the project setup. In the Intelligence terminal:
+Démarrer Ollama (et SearXNG si disponible), puis, dans le terminal Intelligence :
 
 ```powershell
 $env:FUNDING_MAX_RUN_MS = '900000'
@@ -30,7 +47,7 @@ $env:SEARXNG_URL = 'http://127.0.0.1:8080'
 npm run dev:intelligence
 ```
 
-In the API terminal, use the same `DATABASE_URL` as the migration.
+Dans le terminal de l’API, réutiliser le `DATABASE_URL` de la migration :
 
 ```powershell
 $env:INTELLIGENCE_URL = 'http://127.0.0.1:3100'
@@ -38,7 +55,10 @@ $env:HOST = '127.0.0.1'
 npm run dev:api
 ```
 
-Open Swagger at `http://127.0.0.1:3001/api/docs`, then use the Funding Intelligence group with project ID `les-voix-de-carthage`. An empty POST body starts a run with the saved project. If configured, the local `CINE_WRITE_TOKEN` is required on all funding routes. PowerShell example:
+Ouvrir Swagger sur `http://127.0.0.1:3001/api/docs`, puis le groupe Funding
+Intelligence avec l’identifiant de projet `les-voix-de-carthage`. Un corps POST
+vide lance une recherche avec le projet enregistré. Si `CINE_WRITE_TOKEN` est
+configuré, il est exigé sur toutes les routes de financement. Exemple PowerShell :
 
 ```powershell
 $base = 'http://127.0.0.1:3001/api/projects/les-voix-de-carthage'
@@ -55,11 +75,21 @@ $items | Select-Object id,cycle,callStatus,eligibility,score,demo
 if ($items.Count) { Invoke-RestMethod "$base/funding-opportunities/$($items[0].id)" -Headers $headers }
 ```
 
-## Eligibility questions
+## Questions d’éligibilité
 
-New evaluations return `reviewBlockers` for missing official evidence, historical or unknown editions, incomplete mandatory inventories, source conflicts, unresolved scope, and missing project data. The `questions` array attaches a prompt, stable `field`, input `type`, optional `options` and `profileField`, and the affected `ruleIds`. The UI can render these questions independently of the editorial actions that require current official evidence.
+Les nouvelles évaluations renvoient des `reviewBlockers` : preuve officielle
+manquante, édition historique ou inconnue, inventaire obligatoire incomplet,
+sources contradictoires, périmètre non résolu, données du projet absentes. Le
+tableau `questions` associe à chaque question un intitulé, un `field` stable, un
+`type` de saisie, des `options` et un `profileField` facultatifs, ainsi que les
+`ruleIds` concernés. L’interface peut afficher ces questions indépendamment des
+actions éditoriales qui exigent une preuve officielle à jour.
 
-After answering, use a new idempotency key and send the supplied fields in `eligibilityProfile`. Include the original backend `reuseRunId` to evaluate saved evidence less than 24 hours old without repeating research. Saved project fields such as `stage` and `runtimeMinutes` still come from the project. Leave unanswered fields absent or null.
+Après réponse, utiliser une nouvelle clé d’idempotence et envoyer les champs
+renseignés dans `eligibilityProfile`. Ajouter `reuseRunId` pour réévaluer des
+preuves de moins de 24 heures sans relancer la recherche. Les champs du projet,
+comme `stage` et `runtimeMinutes`, proviennent toujours du projet. Laisser absents
+ou nuls les champs sans réponse.
 
 ```json
 {
@@ -71,13 +101,40 @@ After answering, use a new idempotency key and send the supplied fields in `elig
 }
 ```
 
-The profile can also carry `applicantCountry`, `directorNationality`, `directorResidence`, `producerNationality`, `producerResidence`, `applicantLegalStatus`, and `hasCoproduction`. Use ISO alpha-2 country codes. The accepted legal-status categories are `INDIVIDUAL`, `PRODUCTION_COMPANY`, `NONPROFIT`, and `OTHER`. `hasCoproduction` records whether a coproduction exists. Future rules about individual partners, ownership shares, or multiple directors need a structured profile extension. The optional profile is stored with its run for reproducibility and sent only to the local evaluator.
+Le profil accepte aussi `applicantCountry`, `directorNationality`,
+`directorResidence`, `producerNationality`, `producerResidence`,
+`applicantLegalStatus` et `hasCoproduction`. Les pays utilisent les codes ISO à
+deux lettres. Les statuts juridiques acceptés sont `INDIVIDUAL`,
+`PRODUCTION_COMPANY`, `NONPROFIT` et `OTHER`. `hasCoproduction` indique
+l’existence d’une coproduction. Des règles futures portant sur chaque partenaire,
+les parts détenues ou plusieurs réalisateurs demanderont une extension
+structurée du profil. Le profil est enregistré avec son analyse pour la
+reproductibilité et transmis uniquement à l’évaluateur local.
 
-## Job and data behavior
+## File de recherche et données
 
-- POST returns `202`. An active request with no key reuses the project’s active run. The same key replays its original run even after completion. A different key during an active run receives `409` and the active run ID. A new key after completion intentionally creates a new evaluation history.
-- One worker per API process runs jobs sequentially. SQLite stores the bounded queue of up to 16 active projects. A lease is renewed during work. Graceful shutdown requeues interrupted work, and an expired lease is recovered on polling after a crash. Engine busy responses and expired in-memory analysis IDs retry up to three attempts. A retry after engine expiry runs a new analysis.
-- The analysis uses its own 16-minute backend deadline, configurable with `FUNDING_ANALYSIS_TIMEOUT_MS`. Evaluation uses a separate 30-second deadline. Legacy research and chat keep their existing timeout. A partial result can contain useful verified evaluations and source or model limitations in diagnostics.
-- The list returns the latest persisted assessment per call, up to 100. Detail accepts the immutable evaluation ID and includes its document reports. Both reads use SQLite. `evaluatedAt` specifies when the saved decision and call status were evaluated.
-- Public discovery receives only recognized country, format and stage values. The local evaluation request adds runtime, an explicit EUR budget and supplied profile answers when present.
-- The app has a local single-user security model. Funding routes require a loopback connection and local host header. Forwarded and cross-origin requests are rejected. Projects scope every run and evaluation lookup. Deploying these routes for multiple users requires authenticated project ownership checks before enabling network access.
+- POST renvoie `202`. Une requête sans clé pendant une recherche active réutilise
+  cette recherche. La même clé rejoue sa recherche d’origine, même terminée. Une
+  autre clé pendant une recherche active reçoit `409` et l’identifiant actif. Une
+  nouvelle clé après la fin crée volontairement un nouvel historique.
+- Un seul worker par processus d’API exécute les recherches l’une après l’autre.
+  SQLite conserve une file bornée à 16 projets actifs. Le bail est renouvelé
+  pendant le travail. Un arrêt propre remet en file le travail interrompu ; après
+  un plantage, un bail expiré est récupéré au prochain suivi. Un moteur occupé ou
+  une analyse expirée en mémoire sont retentés jusqu’à trois fois.
+- L’analyse dispose de son propre délai de 16 minutes, réglable avec
+  `FUNDING_ANALYSIS_TIMEOUT_MS`. L’évaluation a un délai séparé de 30 secondes.
+  Un résultat partiel peut contenir des évaluations vérifiées utiles, avec les
+  limites des sources ou du modèle dans les diagnostics.
+- La liste renvoie la dernière évaluation enregistrée par appel, jusqu’à 100. Le
+  détail accepte l’identifiant immuable d’évaluation et inclut ses rapports de
+  documents. Les deux lectures utilisent SQLite. `evaluatedAt` indique la date de
+  la décision et du statut d’appel enregistrés.
+- La recherche publique ne reçoit que des valeurs reconnues de pays, de format et
+  de stade. L’évaluation locale ajoute la durée, un budget en euros et les
+  réponses fournies.
+- Le modèle de sécurité est local et mono-utilisateur. Les routes de financement
+  exigent une connexion de bouclage et un en-tête d’hôte local. Les requêtes
+  relayées ou d’une autre origine sont refusées. Chaque recherche et chaque
+  évaluation sont limitées à leur projet. Un déploiement multi-utilisateur
+  exigerait une authentification et un contrôle de propriété des projets.

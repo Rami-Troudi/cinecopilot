@@ -14,8 +14,8 @@ function run(args, input) {
   return result.status ?? 1;
 }
 
-// Prisma 6.12 on Windows can fail to deploy against a yet-to-be-created SQLite file.
-// Opening it with a read-only PRAGMA initializes the file without modifying existing rows.
+// Sous Windows, Prisma 6.12 peut échouer à migrer un fichier SQLite pas encore créé.
+// L’ouvrir avec un PRAGMA en lecture seule crée le fichier sans modifier les lignes existantes.
 if (process.platform === 'win32' && args[0] === 'migrate' && args[1] === 'deploy') {
   const flags = args.slice(2);
   const schema = flags.some((arg) => arg === '--schema' || arg.startsWith('--schema='))

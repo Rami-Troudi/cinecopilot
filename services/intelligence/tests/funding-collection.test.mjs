@@ -115,7 +115,7 @@ const project = {
   title: 'PRIVATE_TITLE', synopsis: 'PRIVATE_SYNOPSIS', budgetEur: 123456,
 };
 
-test('collects distinct HTML and PDF sources for a Tunisian documentary, retaining evidence and uncertainty', async () => {
+test('collecte des sources HTML et PDF distinctes pour un documentaire tunisien en gardant preuves et incertitudes', async () => {
   const { analyze, requests, queries } = await environment();
   const run = await analyze({ project });
   assert.equal(run.status, 'PARTIAL_SUCCESS');
@@ -151,7 +151,7 @@ test('collects distinct HTML and PDF sources for a Tunisian documentary, retaini
   assert.equal(run.documents.find(({ requestedUrl }) => requestedUrl.endsWith('demo-invalid.pdf')).error.code, 'SOURCE_UNREADABLE');
 });
 
-test('reuses cached documents on repeat collection while validating applicability again', async () => {
+test('réutilise les documents en cache à la collecte suivante tout en revalidant l’applicabilité', async () => {
   const { analyze, requests } = await environment();
   const input = { project, options: { collectOnly: true } };
   const first = await analyze(input);
@@ -164,7 +164,7 @@ test('reuses cached documents on repeat collection while validating applicabilit
   assert.deepEqual(secondPdf.applicability, firstPdf.applicability);
 });
 
-test('reuses validated extraction with the same evidence and saves model requests', async () => {
+test('réutilise une extraction validée à preuves identiques et économise des requêtes au modèle', async () => {
   const { analyze, modelCalls } = await environment();
   const first = await analyze({ project });
   const before = modelCalls();
@@ -177,7 +177,7 @@ test('reuses validated extraction with the same evidence and saves model request
     first.results.map(({ facts, evidence }) => ({ facts, evidence })));
 });
 
-test('extraction cache expires and separates changed documents and scope prompts', () => {
+test('le cache d’extraction expire et distingue les documents modifiés et les consignes de périmètre', () => {
   let time = 100;
   const cache = createExtractionCache({ ttlMs: 1000, clock: () => time });
   const document = { finalUrl: afac, sha256: 'original' };
@@ -194,7 +194,7 @@ test('extraction cache expires and separates changed documents and scope prompts
   assert.equal(cache.get(key), undefined);
 });
 
-test('collects official archive and reference evidence without counting them as opportunities', async () => {
+test('collecte les archives et références officielles sans les compter comme opportunités', async () => {
   const real = fundingSources.filter(({ id }) => ['cnc', 'oif'].includes(id));
   const registry = real.map((source) => ({ ...source, entries: source.entries.filter((url) =>
     source.classify(new URL(url)).archiveNotice || source.classify(new URL(url)).reference) }));
@@ -213,7 +213,7 @@ test('collects official archive and reference evidence without counting them as 
   assert.equal(run.documents.find(({ documentKind }) => documentKind === 'REFERENCE').extractionStatus, 'SKIPPED_REFERENCE');
 });
 
-test('discovers an additional audiovisual program on a registered scope using SearXNG', async () => {
+test('découvre un programme audiovisuel supplémentaire sur un périmètre enregistré grâce à SearXNG', async () => {
   const { analyze } = await environment({ extraDiscovery: true });
   const run = await analyze({ project });
   const result = run.results.find(({ programKey }) => programKey === 'afac:program-99');
@@ -221,7 +221,7 @@ test('discovers an additional audiovisual program on a registered scope using Se
   assert.equal(run.documents.find(({ programKey }) => programKey === result.programKey).discoveryPath.kind, 'SEARXNG');
 });
 
-test('records invented evidence and still processes the other sources', async () => {
+test('consigne une preuve inventée et traite quand même les autres sources', async () => {
   const { analyze } = await environment({ inventQuote: true });
   const run = await analyze({ project });
   assert.equal(run.results.length, 3);
@@ -231,7 +231,7 @@ test('records invented evidence and still processes the other sources', async ()
   assert.equal(run.documents.find(({ requestedUrl }) => requestedUrl === afac).extractionErrors[0].code, 'EVIDENCE_MISMATCH');
 });
 
-test('unavailable Ollama and SearXNG yield live collection without inferred facts', async () => {
+test('sans Ollama ni SearXNG, la collecte réelle se fait sans faits inférés', async () => {
   const { analyze, modelCalls } = await environment({ modelFails: true, searchFails: true });
   const run = await analyze({ project });
   assert.equal(run.status, 'PARTIAL_SUCCESS');
@@ -242,7 +242,7 @@ test('unavailable Ollama and SearXNG yield live collection without inferred fact
   assert.ok(run.succeeded >= 3);
 });
 
-test('continues with other documents when Ollama rejects one inference request', async () => {
+test('continue avec les autres documents quand Ollama refuse une requête', async () => {
   const { analyze, modelCalls } = await environment({ singleModelError: true });
   const run = await analyze({ project });
   assert.ok(modelCalls() > 1);
@@ -252,7 +252,7 @@ test('continues with other documents when Ollama rejects one inference request',
   assert.match(failed.extractionErrors[0].message, /HTTP 500/);
 });
 
-test('collection-only path is available through the service without accessing Qwen', async (t) => {
+test('le mode collecte seule est disponible sans solliciter Qwen', async (t) => {
   const { analyze, modelCalls } = await environment();
   const server = createServer({ analyzeFunding: analyze });
   t.after(() => new Promise((resolve) => server.close(resolve)));
@@ -275,7 +275,7 @@ test('collection-only path is available through the service without accessing Qw
   assert.equal(run.documents.find(({ finalUrl }) => finalUrl === pdf).contentType, 'application/pdf');
 });
 
-test('call status uses explicit date windows and remains unknown around uncertain boundaries', () => {
+test('le statut d’appel suit des fenêtres de dates explicites et reste inconnu aux limites incertaines', () => {
   assert.equal(getCallStatus({ openDate: '2026-11-18', deadline: '2026-12-10' }, now()), 'UPCOMING');
   assert.equal(getCallStatus({ openDate: '2026-11-01', deadline: '2026-12-10' }, now()), 'OPEN');
   assert.equal(getCallStatus({ openDate: '2026-11-14', deadline: '2026-12-10' }, now()), 'UNKNOWN');
@@ -285,7 +285,7 @@ test('call status uses explicit date windows and remains unknown around uncertai
   assert.equal(getCallStatus({ openDate: '2026-11-14T00:00:00+01:00', deadline: '2026-11-14T17:00:00+01:00' }, now()), 'OPEN');
 });
 
-test('rejects private addresses, mixed DNS answers and redirects to blocked destinations', async () => {
+test('rejette les adresses privées, les réponses DNS mixtes et les redirections vers des destinations bloquées', async () => {
   for (const url of [
     'file:///rules.pdf', 'http://127.1/rules', 'http://2130706433/rules', 'http://[::ffff:127.0.0.1]/rules',
     'http://169.254.169.254/', 'http://100.64.0.1/', 'http://10.0.0.1/', 'http://[fd00::1]/',
@@ -313,7 +313,7 @@ test('rejects private addresses, mixed DNS answers and redirects to blocked dest
   assert.equal(requests, 1);
 });
 
-test('obeys robots restrictions and never requests a blocked path', async () => {
+test('respecte robots.txt et ne demande jamais un chemin interdit', async () => {
   const calls = [];
   const http = createPublicHttp({
     resolve: async () => [{ address: '93.184.215.14', family: 4 }],
@@ -328,7 +328,7 @@ test('obeys robots restrictions and never requests a blocked path', async () => 
   assert.deepEqual(calls, ['/robots.txt']);
 });
 
-test('reuses recently collected text while keeping its original retrieval time and source scope', async () => {
+test('réutilise un texte récent en gardant sa date de collecte et son périmètre d’origine', async () => {
   let current = now();
   let docs = 0;
   const http = createPublicHttp({
@@ -353,7 +353,7 @@ test('reuses recently collected text while keeping its original retrieval time a
   assert.equal(docs, 2);
 });
 
-test('limits streamed response bytes and aborts slow transport on loopback fixtures', async (t) => {
+test('borne la taille des réponses et interrompt un transport lent en boucle locale', async (t) => {
   const server = http.createServer((req, res) => {
     if (req.url === '/slow') return;
     res.writeHead(200, { 'content-type': 'text/html' });

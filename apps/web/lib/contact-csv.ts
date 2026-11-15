@@ -12,7 +12,7 @@ const columns = [
 
 type ContactRow = Omit<Contact, "id" | "initials">;
 
-// Adapted from DME's companies-import CSV reader, with semicolon support.
+// Lecteur CSV des contacts, compatible avec le séparateur point-virgule.
 function readRows(text: string, delimiter: string) {
   const rows: string[][] = [];
   let row: string[] = [];

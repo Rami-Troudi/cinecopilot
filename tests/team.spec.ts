@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-test("local team account invites a reader and restricts their project access", async ({
+test("un compte d’équipe local invite un lecteur et limite son accès", async ({
   page,
   browser,
   baseURL,

@@ -53,7 +53,7 @@ async function seedCapture(prisma, includeAnswered = false) {
 async function main() {
   const args = process.argv.slice(2);
   if (args.some((flag) => flag !== '--answered')) throw new Error('Expected only --answered.');
-  // Always make a new disposable database. The caller's DATABASE_URL is ignored.
+  // Toujours créer une base jetable neuve. Le DATABASE_URL de l’appelant est ignoré.
   const directory = mkdtempSync(join(tmpdir(), 'cine-funding-demo-'));
   const databaseUrl = 'file:' + join(directory, 'capture.db').replaceAll('\\', '/');
   process.env.DATABASE_URL = databaseUrl;

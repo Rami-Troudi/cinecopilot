@@ -8,6 +8,11 @@ import {
   type ReactNode,
 } from "react";
 import {
+  collectRecords,
+  readRecords,
+  restoreRecords,
+} from "../lib/browser-records";
+import {
   initialProject,
   projects,
   type Project,
@@ -305,7 +310,7 @@ function useWorkspaceState() {
     try {
       setState(loadWorkspace());
     } catch {
-      /* Recover unreadable workspace data. */
+      /* Récupérer des données d’espace illisibles. */
     }
     setHydrated(true);
   }, []);
@@ -347,19 +352,27 @@ function useWorkspaceState() {
     exportWorkspace() {
       downloadText(
         "agora-sauvegarde.json",
-        JSON.stringify({ version: 2, workspace: state }, null, 2),
+        JSON.stringify(
+          { version: 3, workspace: state, records: collectRecords() },
+          null,
+          2,
+        ),
         "application/json",
       );
     },
     prepareImport(content: string) {
       const parsed = JSON.parse(content);
       const restored =
-        parsed?.version === 2 ? readWorkspace(parsed.workspace, true) : null;
-      if (!restored) throw new Error("Sauvegarde invalide");
+        parsed?.version === 2 || parsed?.version === 3
+          ? readWorkspace(parsed.workspace, true)
+          : null;
+      const records = parsed?.version === 3 ? readRecords(parsed.records) : {};
+      if (!restored || !records) throw new Error("Sauvegarde invalide");
       return {
         projects: restored.projects.length,
         apply() {
           localStorage.setItem(storageKey, JSON.stringify(restored));
+          if (parsed.version === 3) restoreRecords(records);
           setState(restored);
           setImportVersion((version) => version + 1);
         },

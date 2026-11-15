@@ -279,7 +279,7 @@ export function FilmMap({
         map.addSource(ADMIN_SOURCE, {
           type: "geojson",
           data: "/data/tunisia-governorates.geojson",
-          attribution: "Administrative boundaries: geoBoundaries",
+          attribution: "Limites administratives : geoBoundaries",
         });
       }
       if (!map.getLayer("cine-governorates-fill")) {
@@ -523,7 +523,7 @@ export function FilmMap({
       map.remove();
       mapRef.current = null;
     };
-    // install only once; subsequent state sync is handled by focused effects.
+    // installer une seule fois ; la synchronisation suivante passe par des effets ciblés.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

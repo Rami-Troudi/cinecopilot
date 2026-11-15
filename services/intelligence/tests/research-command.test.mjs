@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { runResearchCommand } from "../src/research/research-command.mjs";
 
-test("a command collects festival and diffusion sources even when the general index is unavailable", async () => {
+test("une demande collecte des sources de festivals et de diffusion même sans index général", async () => {
   const lookedUp = [];
   const result = await runResearchCommand(
     { command: "Trouve des festivals et des marchés pour mon documentaire" },
@@ -36,7 +36,7 @@ test("a command collects festival and diffusion sources even when the general in
   assert(result.warnings.length);
 });
 
-test("a location command combines geographic results and collects sources without duplicating URLs", async () => {
+test("une demande de lieux combine résultats géographiques et sources sans doublon d’URL", async () => {
   const result = await runResearchCommand(
     {
       command: "Trouve des villages troglodytes en Tunisie",

@@ -35,26 +35,9 @@ export function FundingCard({ item }: { item: FundingCall }) {
           onClick={() => setDetails(true)}
           aria-label={"Détails de " + item.short}
         >
-          {item.id === "cnci" ? (
-            <span className="cnci-mark" aria-hidden="true">
-              <i />
-              <i />
-              <i />
-              <i />
-            </span>
-          ) : (
-            <span className="organization-mark">
-              {item.id === "if" ? (
-                <>
-                  INSTITUT
-                  <br />
-                  FRANÇAIS
-                </>
-              ) : (
-                item.short.slice(0, 2).toUpperCase()
-              )}
-            </span>
-          )}
+          <span className="organization-mark" aria-hidden="true">
+            {item.short.slice(0, 2).toUpperCase()}
+          </span>
           <span>
             <strong>{item.organization}</strong>
             <small>

@@ -61,7 +61,7 @@ function fixture() {
   return { analysis, evaluation };
 }
 
-test('project mapping normalizes countries and preserves currency, zero and missing project data', () => {
+test('la conversion du projet normalise les pays et conserve devise, zéro et données absentes', () => {
   const row = { country: ' تـونس ', format: 'documentary', stage: 'development', budgetEur: 0, runtimeMinutes: 72, synopsis: 'private' };
   for (const country of ['tn', 'Tunisie', 'Tunisia', 'تونس']) {
     const mapped = mapFundingProject({ ...row, country });
@@ -74,7 +74,7 @@ test('project mapping normalizes countries and preserves currency, zero and miss
   assert.deepEqual(JSON.parse(JSON.stringify(unknown.evaluation)), {});
 });
 
-test('backend rejects an inconsistent score, call status or decisive historical citation', () => {
+test('le backend rejette un score, un statut d’appel ou une citation historique décisive incohérents', () => {
   let { analysis, evaluation } = fixture();
   assert.equal(validateAgreement(analysis, evaluation), true);
   evaluation.evaluations[0].score = 0;
@@ -87,7 +87,7 @@ test('backend rejects an inconsistent score, call status or decisive historical 
   assert.equal(validateAgreement(analysis, evaluation), false);
 });
 
-test('funding HTTP, mocked intelligence and SQLite migrations', { timeout: 90_000 }, async (t) => {
+test('HTTP des financements, service Intelligence simulé et migrations SQLite', { timeout: 90_000 }, async (t) => {
   const directory = mkdtempSync(join(tmpdir(), 'cine-funding-test-'));
   const env = { DATABASE_URL: 'file:' + join(directory, 'upgrade.db').replaceAll('\\', '/') };
   const previous = Object.fromEntries(['DATABASE_URL', 'INTELLIGENCE_URL', 'FUNDING_ANALYSIS_TIMEOUT_MS', 'HOST', 'CINE_WRITE_TOKEN']
@@ -140,7 +140,7 @@ test('funding HTTP, mocked intelligence and SQLite migrations', { timeout: 90_00
   await new Promise((resolve) => engine.listen(0, '127.0.0.1', resolve));
   process.env.INTELLIGENCE_URL = 'http://127.0.0.1:' + engine.address().port;
 
-  // Upgrade an existing db:push-style database with a real legacy Match row.
+  // Mettre à niveau une base créée par db:push contenant une vraie ligne Match historique.
   prisma(env, ['db', 'execute', '--schema', 'prisma/schema.prisma', '--file', legacy]);
   prisma(env, ['db', 'execute', '--schema', 'prisma/schema.prisma', '--stdin'], `
     INSERT INTO FilmProject (id,title,format,stage,country,languages,runtimeMinutes,budgetEur,synopsis,themes,premiereStatus,updatedAt)

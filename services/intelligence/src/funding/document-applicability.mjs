@@ -27,8 +27,8 @@ function readStatedLabels(sections) {
   return { ...stated, evidence };
 }
 
-// Reviews pin exact bytes or exact normalized HTML sections and independently located passages.
-// A change to the reviewed material requires review even if the publisher keeps the same URL.
+// Une revue fixe les octets exacts ou des sections HTML normalisées, et des passages localisés indépendamment.
+// Toute modification du contenu revu exige une nouvelle revue, même à URL identique.
 export function documentApplicability(document, source, programId, now, trustedContentSha256) {
   const review = reviewedEdition(document, source, programId, trustedContentSha256);
   const metadata = {
@@ -69,7 +69,7 @@ export function documentApplicability(document, source, programId, now, trustedC
   const latestDay = timezone === 'APPLICANT_LOCAL' ? dayAtOffset(14) : today;
   const application = { opensOn, closesOn, timezone };
   if (today > closesOn) return { ...metadata, application, status: 'HISTORICAL', reason: 'APPLICATION_WINDOW_ENDED' };
-  // A date-only review does not establish the precise boundary instant.
+  // Une revue limitée à la date n’établit pas l’instant exact de la limite.
   if (latestDay >= closesOn || [metadata.publishedOn, metadata.effectiveOn].some((day) => day && day > today)) {
     return { ...metadata, application, reason: 'APPLICATION_BOUNDARY_UNRESOLVED' };
   }

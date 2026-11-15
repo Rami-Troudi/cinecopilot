@@ -236,7 +236,7 @@ async function wikipediaPlaces(terms, signal) {
     const points = await wikipediaCoordinates(terms, signal);
     if (points.length) return points;
   } catch {
-    // The REST search can still return sources when the coordinates query fails.
+    // La recherche REST peut encore renvoyer des sources si la requête de coordonnées échoue.
   }
   const url = new URL("https://fr.wikipedia.org/w/rest.php/v1/search/page");
   url.search = new URLSearchParams({ q: terms, limit: "7" }).toString();

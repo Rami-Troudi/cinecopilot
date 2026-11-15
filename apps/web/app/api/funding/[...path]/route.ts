@@ -52,7 +52,7 @@ async function proxy(request: Request, { params }: Context) {
       if (request.headers.get("content-type")?.split(";")[0] !== "application/json") {
         return response("invalid_funding_eligibility_profile", 415);
       }
-      // Bound the stream even when no Content-Length is provided.
+      // Borner le flux même sans en-tête Content-Length.
       const fragments: Uint8Array[] = [];
       let size = 0;
       const reader = request.body?.getReader();

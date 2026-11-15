@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ExternalLink, Search } from "lucide-react";
 import {
-  FundingApiError, fundingApi, fundingDate, fundingError,
+  FundingApiError, fundingApi, fundingDate, fundingError, fundingJobError,
   officialLink, officialProjectId, type FundingEvaluation, type FundingJob, type ProfileAnswers, type ProjectSummary,
 } from "../lib/funding-api";
 import { FundingStatuses, OfficialFundingDetail } from "./official-funding-detail";
@@ -150,7 +150,7 @@ export function OfficialFunding() {
         {(status || active || pollError) && (
           <p className={styles.jobState} role="status">
             {reuse ? "Réévaluation · " : ""}{status ?? (active ? "Connexion à l’analyse…" : "")}
-            {job?.errorCode && job.status === "FAILED" ? " · " + job.errorCode : ""}
+            {job?.status === "FAILED" ? fundingJobError(job.errorCode) : ""}
             {!active && job?.diagnostics?.programs !== undefined && job.status !== "FAILED"
               ? " · " + job.diagnostics.programs + " programme(s) analysé(s)" : ""}
             {job?.attempts && job.attempts > 1 ? " · Tentative " + job.attempts : ""}
@@ -193,7 +193,7 @@ export function OfficialFunding() {
       {!items && !loadError && <p role="status" className="notice">Chargement des évaluations enregistrées…</p>}
       {selected && <OfficialFundingDetail key={selected.callId} latest={selected} busy={active}
         progress={status} error={actionError || pollError ||
-          (job?.status === "FAILED" ? status + (job.errorCode ? " · " + job.errorCode : "") : "")} onClose={() => setOpenCall(undefined)}
+          (job?.status === "FAILED" ? status + fundingJobError(job.errorCode) : "")} onClose={() => setOpenCall(undefined)}
         onSubmit={(eligibilityProfile) => start({ reuseRunId: selected.runId, eligibilityProfile })} />}
     </>
   );

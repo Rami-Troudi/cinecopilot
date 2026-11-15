@@ -26,7 +26,9 @@ const monthNames = [
   'juillet|july', 'aout|august', 'septembre|september', 'octobre|october', 'novembre|november', 'decembre|december',
 ];
 const cutoff = /\b(?:deadline|date limite|date butoir|closes?|cloture|cutoff|au plus tard)\b/;
-const opening = /\b(?:opens?|opening|ouvre|ouverture)\b/;
+const opening = /\b(?:opens?|opening|ouvre|ouverte?s?|ouverture)\b/;
+// Une fourchette énoncée (« entre 5 000 et 15 000 », « between 5,000 and 15,000 ») borne les deux extrémités.
+const amountRange = /\b(?:entre|between)\s+\D{0,6}\d[\d\s.,  ]*\D{0,6}\s(?:et|and)\s+\D{0,6}\d/;
 
 export function matchesProgramHeading(name, headings) {
   const words = (value) => fold(value).replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
@@ -39,7 +41,7 @@ export function matchesProgramHeading(name, headings) {
 }
 
 function supportsCalendarDate(quote, value) {
-  // Keep an exact offset only when the source prints it; a local time is not UTC.
+  // Garder un décalage exact seulement s’il est imprimé ; une heure locale n’est pas UTC.
   if (value.includes('T')) return quote.includes(value.toLowerCase());
   if (value.length === 10 && quote.includes(value)) return true;
   const [year, month, day] = value.split('-');
@@ -96,7 +98,7 @@ export function claimIssue(field, { value, excerpt }, eligibilityContext = '') {
       /\b(?:minimum|at least|starts? at|a partir de|au moins|from\s+\D*\d+.+\bto\b)\b/ :
       /\b(?:maximum|max\.?|up to|jusqu'a|plafond|plafonne(?:e|s|es)?|au plus|from\s+\D*\d+.+\bto\b)\b/;
     const scoped = /\b(?:developpement|development|production|realisation|scriptwriting|ecriture)\b|\bbudget\b/;
-    if (!containsAmount(excerpt, value) || !qualifier.test(quote) || scoped.test(quote)) {
+    if (!containsAmount(excerpt, value) || !(qualifier.test(quote) || amountRange.test(quote)) || scoped.test(quote)) {
       return 'The citation does not state this amount as a program-wide bound.';
     }
   }
@@ -104,10 +106,15 @@ export function claimIssue(field, { value, excerpt }, eligibilityContext = '') {
   if (field === 'allowedStages' && value.some((stage) => !phaseEvidence[stage].test(quote))) {
     return 'The citation does not explicitly name every listed stage.';
   }
+  // Un stade cité dans une exclusion n’est pas un stade admis.
+  if (field === 'allowedStages' &&
+      /\b(?:not eligible|ineligible|excluded|ne sont pas (?:eligibles|admis)|non (?:eligibles?|admissibles?)|exclue?s?)\b/.test(quote)) {
+    return 'The citation excludes the listed stages instead of allowing them.';
+  }
 
   if (field === 'allowedFormats' && (
     value.some((format) => !formatEvidence[format].test(quote)) ||
-    !/\b(?:eligib\w*|admissib\w*|accept\w*|apply|qualif\w*|support|cible|reserve\w*|finance\w*)\b/.test(quote + ' ' + fold(eligibilityContext)) ||
+    !/\b(?:eligib\w*|admissib\w*|accept\w*|apply|qualif\w*|supports?|soutien\w*|soutient|cible\w*|reserve\w*|finance\w*)\b/.test(quote + ' ' + fold(eligibilityContext)) ||
     /\b(?:not eligible|ineligible|ne sont pas eligibles|non admissibles)\b/.test(quote))) {
     return 'The citation does not affirm eligibility for every listed format.';
   }
@@ -117,7 +124,7 @@ export function claimIssue(field, { value, excerpt }, eligibilityContext = '') {
     return 'The duration applies to submitted material or to a cut, rather than to the film.';
   }
 
-  if (field === 'currency' && !/\b(?:grant|award|funding|aide|subvention|financement|soutien|plafond)\b/.test(quote)) {
+  if (field === 'currency' && !/\b(?:grants?|awards?|funding|aides?|subventions?|financements?|soutiens?|plafonds?)\b/.test(quote)) {
     return 'The currency is not tied to an award in the citation.';
   }
 

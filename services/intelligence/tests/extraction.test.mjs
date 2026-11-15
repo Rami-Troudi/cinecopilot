@@ -19,7 +19,7 @@ const fixture = {
 };
 const extractorReturning = (value) => createFundingExtractor({ chatStructured: async () => value });
 
-test('requests JSON from local Ollama and validates exact excerpts and caller provenance', async () => {
+test('demande du JSON à Ollama local et valide les extraits exacts et la provenance de l’appelant', async () => {
   const client = createOllamaClient({
     baseUrl: 'http://127.0.0.1:11434',
     model: 'qwen3.5:9b',
@@ -59,12 +59,12 @@ for (const [label, payload] of [
   });
 }
 
-test('rejects quotes absent from the document', async () => {
+test('rejette les citations absentes du document', async () => {
   const payload = JSON.stringify({ ...fixture, allowedFormats: { value: ['DOCUMENTARY'], excerpt: 'Inventé.' } });
   await assert.rejects(extractorReturning(payload)(sourceText, source), { code: 'EVIDENCE_MISMATCH' });
 });
 
-test('discards invalid claims while retaining independent, exactly quoted facts', async () => {
+test('écarte les affirmations invalides en gardant les faits indépendants cités exactement', async () => {
   const payload = JSON.stringify({
     allowedFormats: fixture.allowedFormats,
     deadline: { value: '2026-02-30', excerpt },
@@ -76,7 +76,7 @@ test('discards invalid claims while retaining independent, exactly quoted facts'
   assert.deepEqual(result.rejectedFields.map(({ code }) => code), ['EXTRACTION_INVALID', 'EVIDENCE_MISMATCH']);
 });
 
-test('restores the source spelling when the only quotation difference is the apostrophe', async () => {
+test('rétablit la graphie de la source quand seule l’apostrophe diffère', async () => {
   const text = 'Le candidat réside dans l’un des pays inscrits.';
   const payload = JSON.stringify({ requiredResidence: {
     value: 'Un pays inscrit', excerpt: "réside dans l'un des pays inscrits",
@@ -85,7 +85,7 @@ test('restores the source spelling when the only quotation difference is the apo
   assert.equal(result.facts.requiredResidence.excerpt, 'réside dans l’un des pays inscrits');
 });
 
-test('rejects an invented minimum, tier-specific cap, unsupported stages and cycle inferred from cutoff', async () => {
+test('rejette un minimum inventé, un plafond propre à un palier, des stades non établis et un cycle déduit de l’échéance', async () => {
   const minQuote = "Le soutien à cette phase de développement va jusqu'à 7 500 euros.";
   const maxQuote = 'Le soutien à la (post-)production plafonne à 25 000 euros par projet.';
   const dateQuote = 'La prochaine date limite est le 10 février 2027.';
@@ -105,14 +105,14 @@ test('rejects an invented minimum, tier-specific cap, unsupported stages and cyc
   assert.equal(result.rejectedFields.length, 4);
 });
 
-test('keeps an explicitly quoted program-wide grant ceiling', async () => {
+test('garde un plafond d’aide général explicitement cité', async () => {
   const excerpt = "L'aide est plafonnée à 25 000 euros.";
   const payload = JSON.stringify({ grantAmountMax: { value: 25_000, excerpt } });
   const result = await extractorReturning(payload)(excerpt, source);
   assert.equal(result.facts.grantAmountMax.value, 25_000);
 });
 
-test('rejects unsupported timezone, date role, document runtime and country role', async () => {
+test('rejette fuseau, rôle de date, durée de document et rôle de pays non établis', async () => {
   const time = 'Soumettre à la date butoir à 23h59 dans le fuseau horaire du candidat.';
   const effective = 'pour les dossiers déposés à compter du 01 06 2024';
   const runtime = 'Vous devez soumettre une bande-annonce de 20 minutes maximum.';
@@ -134,7 +134,7 @@ test('rejects unsupported timezone, date role, document runtime and country role
   }
 });
 
-test('distinguishes an annex edition and related program from the page title', () => {
+test('distingue l’édition d’une annexe et un programme lié du titre de la page', () => {
   assert.equal(claimIssue('cycle', { value: 'Classic 2026', excerpt: 'IDFA Bertha Fund – Classic 2026' }), null);
   assert.ok(claimIssue('cycle', { value: 'Application Process', excerpt: 'Applications are reviewed by a committee.' }));
   assert.equal(matchesProgramHeading('IBF Europe', ['IBF Classic (en Français)']), false);
@@ -142,7 +142,7 @@ test('distinguishes an annex edition and related program from the page title', (
   assert.equal(matchesProgramHeading('Sundance Institute Documentary Fund', ['Documentary Fund']), true);
 });
 
-test('a limit on repeat applications does not prove a restriction on prior funding recipients', () => {
+test('une limite de candidatures répétées ne prouve pas une restriction visant les anciens bénéficiaires', () => {
   assert.ok(claimIssue('priorRecipientRestrictions', {
     value: ['No more than two submissions'],
     excerpt: 'Un même projet du même réalisateur ne peut faire l’objet de plus de deux demandes.',
@@ -153,7 +153,7 @@ test('a limit on repeat applications does not prove a restriction on prior fundi
   }), null);
 });
 
-test('an exact citation cannot support a different role or extra list items', () => {
+test('une citation exacte ne peut pas justifier un autre rôle ni des éléments de liste supplémentaires', () => {
   assert.ok(claimIssue('allowedFormats', {
     value: ['DOCUMENTARY'], excerpt: 'Selected filmmakers must display the grant logo in the credits of the documentary.',
   }));
@@ -171,7 +171,7 @@ test('an exact citation cannot support a different role or extra list items', ()
   }), null);
 });
 
-test('rejects a timezone inferred from a calendar and financing rationale without an explicit condition', () => {
+test('rejette un fuseau déduit d’un calendrier et une justification de financement sans condition explicite', () => {
   assert.ok(claimIssue('deadlineTimezone', {
     value: '+02:00', excerpt: 'Les dates indiquées sont susceptibles d’être modifiées. Calendrier des commissions 2026-2027',
   }));
@@ -184,21 +184,21 @@ test('rejects a timezone inferred from a calendar and financing rationale withou
   }));
 });
 
-test('rejects oversized source text and unlabelled demo metadata before requesting inference', async () => {
+test('rejette un texte source trop long et des métadonnées de démonstration non signalées avant toute inférence', async () => {
   const extract = createFundingExtractor({ chatStructured: () => assert.fail('Unexpected model request') });
   await assert.rejects(extract('é'.repeat(5001), source), { code: 'SOURCE_UNREADABLE' });
   await assert.rejects(extract(sourceText, { ...source, demo: undefined }), { code: 'INVALID_SOURCE_METADATA' });
   await assert.rejects(extract(sourceText, { ...source, demo: false }), { code: 'INVALID_SOURCE_METADATA' });
 });
 
-test('reports Ollama connection failure or a missing model', async () => {
+test('signale un échec de connexion à Ollama ou un modèle absent', async () => {
   for (const fetchImpl of [async () => { throw new TypeError('offline'); }, async () => new Response('', { status: 404 })]) {
     const extract = createFundingExtractor(createOllamaClient({ fetchImpl }));
     await assert.rejects(extract(sourceText, source), { code: 'MODEL_UNAVAILABLE' });
   }
 });
 
-test('rejects incomplete generation', async () => {
+test('rejette une génération incomplète', async () => {
   const client = createOllamaClient({
     fetchImpl: async () => Response.json({
       done: true, done_reason: 'length', message: { content: JSON.stringify(fixture) },
@@ -207,14 +207,14 @@ test('rejects incomplete generation', async () => {
   await assert.rejects(createFundingExtractor(client)(sourceText, source), { code: 'EXTRACTION_INVALID' });
 });
 
-test('blocks public Ollama URLs and cloud model tags before sending requests', async () => {
+test('bloque les URL Ollama publiques et les modèles cloud avant tout envoi', async () => {
   for (const config of [{ baseUrl: 'https://example.org' }, { model: 'qwen3.5:cloud' }, { model: 'qwen3.5:397b-cloud' }]) {
     const client = createOllamaClient({ ...config, fetchImpl: () => assert.fail('Unexpected request') });
     await assert.rejects(client.generate('Private text'), { code: 'MODEL_UNAVAILABLE' });
   }
 });
 
-test('Ollama health distinguishes reachable, installed and unknown', async () => {
+test('l’état d’Ollama distingue joignable, installé et inconnu', async () => {
   for (const [body, expected] of [
     [{ models: [{ name: 'qwen3.5:9b' }] }, true],
     [{ models: [{ model: 'qwen2.5:7b' }] }, false],

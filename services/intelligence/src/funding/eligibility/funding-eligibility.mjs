@@ -137,7 +137,7 @@ function evaluateProgram(project, program, run, policy, registry, now) {
   };
 }
 
-// The run is supplied by the trusted collector or an operator-controlled audit, never by the HTTP caller.
+// L’analyse vient du collecteur de confiance ou d’un audit contrôlé, jamais de l’appelant HTTP.
 export function createFundingEvaluator({ policies = reviewedPolicies, registry = fundingSources, clock = () => new Date() } = {}) {
   const reviewed = new Map(Object.entries(policies).map(([key, policy]) => [key, policySchema.parse(policy)]));
   return function evaluateFunding(projectInput, run, programKey) {

@@ -47,7 +47,7 @@ export class FundingEngineClient {
     const timeout = AbortSignal.timeout(timeoutMs);
     const body = JSON.stringify(value);
     return new Promise((resolve, reject) => {
-      // Node HTTP keeps the configured deadline while waiting for the first response headers.
+      // Node HTTP conserve le délai configuré en attendant les premiers en-têtes de réponse.
       const call = request(new URL(path, base), {
         method: 'POST', agent: false, signal: AbortSignal.any([parent, timeout]),
         headers: { 'content-type': 'application/json', 'content-length': Buffer.byteLength(body) },

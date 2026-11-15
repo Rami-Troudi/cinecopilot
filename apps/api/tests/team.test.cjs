@@ -10,7 +10,7 @@ const { TeamService } = require("../dist/team/team.service.js");
 const owner = { name: "Productrice locale", email: "producer@example.org", password: "A long producer passphrase" };
 const editor = { name: "Scouting teammate", email: "scout@example.org", password: "A long scouting passphrase" };
 
-test("persists a team project, restricts invitations, and revokes access", async () => {
+test("enregistre un projet d’équipe, limite les invitations et retire l’accès", async () => {
   const dir = await mkdtemp(path.join(os.tmpdir(), "agora-team-"));
   const database = "file:" + path.join(dir, "team.sqlite").replaceAll("\\", "/");
   const client = new PrismaClient({ datasourceUrl: database });

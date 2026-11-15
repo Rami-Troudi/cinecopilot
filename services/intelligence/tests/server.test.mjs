@@ -3,7 +3,7 @@ import { once } from 'node:events';
 import test from 'node:test';
 import { createServer } from '../server.mjs';
 
-test('legacy routes keep their response shapes and discovery drops private project fields', async (t) => {
+test('les anciennes routes gardent leur format et la découverte retire les champs privés du projet', async (t) => {
   const queries = [];
   const server = createServer({
     localModel: {

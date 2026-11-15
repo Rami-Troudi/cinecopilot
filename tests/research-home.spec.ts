@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-test("starts research from the simple home and returns evidence", async ({
+test("lance une recherche depuis l’accueil et renvoie des preuves", async ({
   page,
 }) => {
   await page.route("**/api/research", async (route) => {

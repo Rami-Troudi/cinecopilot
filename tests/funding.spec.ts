@@ -12,7 +12,7 @@ async function capture(page: Page, name: string) {
   await page.screenshot({ path: join(output, name + ".png"), animations: "disabled", fullPage: name === "funding-official" });
 }
 
-test("consults official evaluations and reuses stored evidence without web research", async ({ page }) => {
+test("consulte les évaluations officielles et réutilise les preuves sans recherche web", async ({ page }) => {
   test.skip(process.env.CINE_FUNDING_E2E !== "1", "Requires a fresh import of the official Phase 5 capture.");
   await page.goto("/espace");
   await page.getByRole("link", { name: "Financements", exact: true }).first().click();
@@ -91,12 +91,14 @@ test("consults official evaluations and reuses stored evidence without web resea
   await capture(page, "funding-mobile");
 
   await dialog.getByRole("button", { name: "Fermer" }).click();
+  // Avec les services d’IA actifs, la recherche aboutit : ce contrôle hors ligne est alors couvert par le test réel.
+  if (process.env.CINE_FUNDING_LIVE === "1") return;
   await page.getByRole("button", { name: "Rechercher des financements" }).click();
   await expect(page.getByText(/^L’analyse a échoué/)).toBeVisible({ timeout: 15_000 });
   await expect(page.locator(".funding-row")).toHaveCount(5);
 });
 
-test("keeps the funding proxy restricted to the local MVP", async ({ request }) => {
+test("limite la passerelle de financement au projet local", async ({ request }) => {
   test.skip(process.env.CINE_FUNDING_E2E !== "1", "Requires the running local application.");
   expect((await request.get(proxy + "/project", { headers: { Origin: "https://example.com" } })).status()).toBe(403);
   expect((await request.get(proxy + "/projects/sud/opportunities")).status()).toBe(404);
@@ -104,7 +106,7 @@ test("keeps the funding proxy restricted to the local MVP", async ({ request }) 
   expect((await request.post(proxy + "/runs", { data: { invalidProfile: true } })).status()).toBe(400);
 });
 
-test("starts a real research job, resumes polling after reload and refreshes persisted results", async ({ page }) => {
+test("lance une recherche réelle, reprend le suivi après rechargement et actualise les résultats", async ({ page }) => {
   test.skip(process.env.CINE_FUNDING_LIVE !== "1", "Requires local Ollama, SearXNG and Intelligence Engine.");
   test.setTimeout(16 * 60 * 1000);
   await page.goto("/financements?project=" + projectId);

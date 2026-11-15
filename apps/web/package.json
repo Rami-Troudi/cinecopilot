@@ -1,31 +1,31 @@
 {
-    "name":  "@cine/web",
-    "version":  "0.1.0",
-    "private":  true,
-    "scripts":  {
-                    "dev":  "next dev --hostname 127.0.0.1",
-                    "build":  "next build",
-                    "start":  "next start --hostname 127.0.0.1",
-                    "typecheck":  "tsc --noEmit",
-                    "predev":  "node ../../scripts/prepare-web.mjs",
-                    "prebuild":  "node ../../scripts/prepare-web.mjs"
-                },
-    "dependencies":  {
-                         "@cine/contracts":  "0.1.0",
-                         "@cine/intelligence": "0.1.0",
-                         "@cine/map-engine":  "0.1.0",
-                         "@fontsource/inter":  "^5.2.6",
-                         "@fontsource/playfair-display":  "^5.3.0",
-                         "lucide-react":  "^1.73.0",
-                         "maplibre-gl":  "^6.18.0",
-                         "next":  "^16.4.6",
-                         "react":  "19.2.4",
-                         "react-dom":  "19.2.4"
-                     },
-    "devDependencies":  {
-                            "@types/node":  "^22",
-                            "@types/react":  "^19",
-                            "@types/react-dom":  "^19",
-                            "typescript":  "^5.9.3"
-                        }
+    "name": "@cine/web",
+    "version": "0.1.0",
+    "private": true,
+    "scripts": {
+        "dev": "next dev --hostname 127.0.0.1",
+        "build": "next build",
+        "start": "next start --hostname 127.0.0.1",
+        "typecheck": "tsc --noEmit",
+        "predev": "node ../../scripts/prepare-web.mjs",
+        "prebuild": "node ../../scripts/prepare-web.mjs"
+    },
+    "dependencies": {
+        "@cine/contracts": "0.1.0",
+        "@cine/intelligence": "0.1.0",
+        "@cine/map-engine": "0.1.0",
+        "@fontsource/bodoni-moda": "^5.3.0",
+        "@fontsource/hanken-grotesk": "^5.3.0",
+        "lucide-react": "^1.73.0",
+        "maplibre-gl": "^6.18.0",
+        "next": "^16.4.6",
+        "react": "19.2.4",
+        "react-dom": "19.2.4"
+    },
+    "devDependencies": {
+        "@types/node": "^22",
+        "@types/react": "^19",
+        "@types/react-dom": "^19",
+        "typescript": "^5.9.3"
+    }
 }

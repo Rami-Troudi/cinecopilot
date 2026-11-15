@@ -37,7 +37,7 @@ export const fundingSources = [
         { page: 8, excerpt: 'Call opening: 30 September 202 6 Deadline for submission: 10 February 2027 – 17:00:00 CET (Brussels) 15 September 2027 – 17:00:00 CET (Brussels)' },
         { page: 12, excerpt: 'CREA - MEDIA - 202 7 - TVONLINE - 2: creative documentaries (one - off or series) of a total duration of minimum 50 minutes.' },
       ],
-      // Restrict extraction to the documentary topic within this multi-topic regulation.
+      // Limiter l’extraction au volet documentaire de ce règlement multi-thèmes.
       extractionScope: {
         page: 12,
         context: 'Only the production activities for the following works intended primarily for the purposes of television or online exploitation are eligible:',
@@ -98,8 +98,8 @@ export const fundingSources = [
       },
       program: 'ibf-europe', programName: 'IBF Europe – Minority Co-production',
       documentRole: 'CALL_ANNOUNCEMENT', cycle: '2027-01', edition: 'January 2027 official call',
-      // The linked regulations page identifies 15 November as the opening date.
-      // The call uses the applicant's time zone, so a local date boundary remains uncertain.
+      // La page du règlement liée indique le 15 novembre comme date d’ouverture.
+      // L’appel suit le fuseau du candidat : la limite exacte d’une date locale reste incertaine.
       application: { opensOn: '2026-11-15', closesOn: '2027-01-15', timezone: 'APPLICANT_LOCAL' },
       evidence: [{ page: null, excerpt: ibfEuropeContext }, { page: null, excerpt: ibfEuropeStage }],
       extractionScope: {

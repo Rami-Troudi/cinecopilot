@@ -1,46 +1,56 @@
-# Asset credits
+# Crédits des ressources
 
-Logo Agora: original artwork supplied by the user. logo-original.png preserves the supplied image. logo.svg embeds those same pixels and uses SVG color/alpha filters to display the symbol in cream (#F7F2E8), its accent in crimson (#A9272F), and its background as transparent. The original geometry, orientation, and viewport are retained without redrawing. The sidebar and assistant avatar provide the matching cinema brown (#55483D); the app icon includes that brown background for legibility outside the app.
+## Logo Agora
 
-Cinema photography: Unsplash, used under https://unsplash.com/license. Original images: https://images.unsplash.com/photo-1485846234645-a62644f84728 (cinema.jpg) and https://images.unsplash.com/photo-1440404653325-ab127d49abc1 (camera.jpg).
+Création originale fournie par le porteur du projet. `logo-original.png` conserve
+l’image fournie. `logo.svg` intègre les mêmes pixels et applique des filtres de
+couleur SVG : symbole crème, accent rouge, fond transparent. La géométrie,
+l’orientation et le cadrage d’origine sont conservés sans redessin. L’icône de
+l’application ajoute un fond sombre pour rester lisible hors de l’interface.
 
-Wikimedia Commons images, downloaded locally without pixel modifications. CSS crops are for display only:
+## Photographies Wikimedia Commons
 
-## hero.jpg
+Images téléchargées localement sans modification des pixels. Les recadrages CSS
+servent uniquement à l’affichage.
 
-- Author: Newworldltd
-- License: Public domain
-- Source: https://commons.wikimedia.org/wiki/File:Sousse_Ribat_Panorama.JPG
-- Description: Sousse Ribat (Panorama)
+### korba.jpg
 
-## korba.jpg
+- Auteur : Sko1994
+- Licence : CC BY-SA 3.0 https://creativecommons.org/licenses/by-sa/3.0
+- Source : https://commons.wikimedia.org/wiki/File:A_perfect_day.jpg
+- Description d’origine : « a scene over my house in korba tunisia ! »
 
-- Author: Sko1994
-- License: CC BY-SA 3.0 https://creativecommons.org/licenses/by-sa/3.0
-- Source: https://commons.wikimedia.org/wiki/File:A_perfect_day.jpg
-- Description: a scene  over my house in korba tunisia !
+### sidi.jpg
 
-## sidi.jpg
+- Auteur : Mourad Ben Abdallah / Wikimedia Commons
+- Licence : domaine public
+- Source : https://commons.wikimedia.org/wiki/File:Panorama_Sidi_Bou_Said.JPG
+- Description : panorama sur le golfe de Tunis, le port de Sidi Bou Saïd au
+  premier plan et le Djebel Bou Kornine au second plan.
 
-- Author: Credits to Mourad Ben Abdallah / Wikimedia Commons
-- License: Public domain
-- Source: https://commons.wikimedia.org/wiki/File:Panorama_Sidi_Bou_Said.JPG
-- Description: Panorama sur le golfe de Tunis : le port de Sidi Bou Saïd se trouve au premier plan et le Djebel Bou Kornine au second plan
+### tunis.jpg
 
-## tunis.jpg
+- Auteur : Kritzolina
+- Licence : CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0
+- Source : https://commons.wikimedia.org/wiki/File:View_over_the_Medina_of_Tunis_01.jpg
+- Description : vue sur la médina de Tunis depuis le Panorama Café.
 
-- Author: Kritzolina
-- License: CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0
-- Source: https://commons.wikimedia.org/wiki/File:View_over_the_Medina_of_Tunis_01.jpg
-- Description: View over the Medina of Tunis from Panorama Cafe
+### zaghouan.jpg
 
-## zaghouan.jpg
+- Auteur : IssamBarhoumi
+- Licence : CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0
+- Source : https://commons.wikimedia.org/wiki/File:Parc_National_de_Jabal_Zaghouan_177.jpg
+- Description : vue depuis le sommet du djebel Zaghouan, appelé Ras Garsaa.
 
-- Author: IssamBarhoumi
-- License: CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0
-- Source: https://commons.wikimedia.org/wiki/File:Parc_National_de_Jabal_Zaghouan_177.jpg
-- Description: View from the top of Mountain Zaghouan the top is called Ras Garsaa.
+## Cartographie
 
-Map: OpenStreetMap contributors, https://www.openstreetmap.org/copyright; live raster tiles fetched by MapLibre. MapLibre JS worker is copied from the installed package by scripts/prepare-web.mjs and retains its BSD license header.
+- Fond de carte en ligne : contributeurs OpenStreetMap,
+  https://www.openstreetmap.org/copyright. Les tuiles sont chargées par MapLibre.
+- Limites administratives : geoBoundaries.
+- Le worker MapLibre JS est copié depuis le paquet installé par
+  `scripts/prepare-web.mjs` et conserve son en-tête de licence BSD.
 
-The supplied dashboard screenshot is a visual reference only; it is not used as a rendered UI image.
+## Typographie
+
+Bodoni Moda et Hanken Grotesk, distribuées sous licence SIL Open Font License
+via les paquets `@fontsource`.

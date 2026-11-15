@@ -20,7 +20,7 @@
 .territory-card {
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: var(--rayon);
   display: grid;
   gap: 12px;
   min-width: 0;
@@ -48,9 +48,9 @@
 .territory-card select {
   width: 100%;
   min-width: 0;
-  background: #fffaf1;
+  background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: 7px;
+  border-radius: var(--rayon);
   padding: 7px;
   font-weight: 400;
 }
@@ -96,7 +96,7 @@
 }
 
 .territory-card .territory-error {
-  color: #8b2530;
+  color: var(--velours);
   overflow-wrap: anywhere;
 }
 
@@ -109,8 +109,8 @@
   height: var(--territory-map-height);
   overflow: hidden;
   border: 1px solid var(--line);
-  border-radius: 12px;
-  background: #c6d8dc;
+  border-radius: var(--rayon);
+  background: #e6e4e0;
 }
 
 .territory-map-surface {
@@ -125,7 +125,7 @@
   right: 12px;
   top: 12px;
   padding: 10px 12px;
-  border-radius: 8px;
+  border-radius: var(--rayon);
   background: var(--surface);
 }
 
@@ -152,15 +152,15 @@
 }
 
 .scout-symbol {
-  background: #a9272f;
+  background: var(--velours);
 }
 .import-symbol {
-  background: #207d75;
+  background: var(--vert);
 }
 .link-symbol {
   width: 16px;
   height: 0;
-  border-top: 2px dashed #23466d;
+  border-top: 2px dashed var(--encre);
   border-radius: 0;
 }
 
@@ -200,7 +200,7 @@
 }
 
 .territory-hash {
-  font-family: monospace;
+  font-variant-numeric: tabular-nums;
   font-size: 11px;
 }
 

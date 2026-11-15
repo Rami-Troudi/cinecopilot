@@ -93,7 +93,7 @@ try {
 
 async function post(path, payload) {
   const body = JSON.stringify(payload);
-  // The run returns one response at the end. Fetch has a separate header timeout.
+  // L’analyse répond une seule fois à la fin. Fetch a un délai d’en-têtes distinct.
   const response = await new Promise((resolve, reject) => {
     const call = request('http://127.0.0.1:' + server.address().port + path, {
       method: 'POST',

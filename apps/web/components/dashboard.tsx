@@ -2,22 +2,6 @@
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import { useState } from "react";
-import {
-  Play,
-  Clock3,
-  Layers,
-  Coins,
-  ExternalLink,
-  Pencil,
-  CheckCircle2,
-  CalendarDays,
-  Clapperboard,
-  ArrowRight,
-  Target,
-  FileText,
-  Send,
-  MapPin,
-} from "lucide-react";
 import { locations, money } from "../data/demo";
 import { localDate, matchCall, sampleFunding } from "../lib/workspace";
 import { useWorkspace } from "./workspace-provider";
@@ -25,7 +9,6 @@ import { FundingCard } from "./funding-card";
 import { ActionPlan } from "./action-plan";
 import { FestivalStrategy } from "./festival-strategy";
 import { Application } from "./application";
-import { Modal } from "./ui/modal";
 const LocationMap = dynamic(
   () => import("./location-map").then((m) => m.LocationMap),
   {
@@ -35,73 +18,25 @@ const LocationMap = dynamic(
 );
 export function ProjectHero() {
   const { project } = useWorkspace();
-  const [preview, setPreview] = useState(false);
+  const facts = [
+    project.format,
+    project.country,
+    project.duration ? project.duration + " min" : "Durée à renseigner",
+    project.stage,
+    project.budget ? "Budget " + money(project.budget) : "Budget à renseigner",
+  ].filter(Boolean);
   return (
-    <>
-      <section className="project-hero">
-        <button
-          className="project-image"
-          aria-label="Voir la présentation du projet"
-          onClick={() => setPreview(true)}
-        >
-          <img
-            src="/assets/hero.jpg"
-            alt="Architecture tunisienne, photographie d’ambiance du projet"
-          />
-          <span className="play-button">
-            <Play fill="currentColor" size={23} />
-          </span>
-        </button>
-        <div className="hero-copy">
-          <h2>{project.title}</h2>
-          <p>
-            {project.format} {project.country && <>· {project.country}</>}
-            {project.country.toLowerCase() === "tunisie" && (
-              <span className="tunisia-flag" aria-label="Drapeau tunisien">
-                <i />
-              </span>
-            )}
-          </p>
-          <div className="hero-meta">
-            <span>
-              <Clock3 />
-              {project.duration
-                ? `${project.duration} min`
-                : "Durée à renseigner"}
-            </span>
-            <span>
-              <Layers />
-              <b className="stage-badge">{project.stage}</b>
-            </span>
-            <span>
-              <Coins />
-              {project.budget
-                ? "Budget · " + money(project.budget)
-                : "Budget à renseigner"}
-            </span>
-            <Link href="/projets" className="button project-link">
-              Voir le projet <ExternalLink size={16} />
-            </Link>
-          </div>
-        </div>
-        <div className="hero-background" aria-hidden="true" />
-      </section>
-      {preview && (
-        <Modal title={project.title} onClose={() => setPreview(false)}>
-          <img
-            className="project-cover"
-            src="/assets/hero.jpg"
-            alt="Architecture de Tunisie"
-          />
-          <p>
-            {project.synopsis || "Ajoutez un synopsis dans la fiche du projet."}
-          </p>
-          <Link className="button primary" href="/projets">
-            Ouvrir la fiche du projet
-          </Link>
-        </Modal>
-      )}
-    </>
+    <section className="project-hero">
+      <h1>{project.title}</h1>
+      <ul className="hero-meta">
+        {facts.map((fact) => (
+          <li key={fact}>{fact}</li>
+        ))}
+      </ul>
+      <Link href="/projets" className="text-link">
+        Modifier la fiche
+      </Link>
+    </section>
   );
 }
 export function Dashboard() {
@@ -130,62 +65,37 @@ export function Dashboard() {
       <div className="dashboard-grid">
         <div className="dashboard-center">
           <section className="panel opportunities-panel">
-            <div className="opportunity-heading">
-              <div>
-                <h2>Votre projet, vos opportunités</h2>
-                <p>Suivez les appels et les dossiers depuis le projet actif.</p>
-              </div>
-              <Link href="/projets" className="text-link">
-                <Pencil size={18} />
-                Mettre à jour le projet
-              </Link>
-            </div>
             <div className="kpi-grid">
-              <Link href="/financements" className="kpi cobalt">
-                <Coins />
-                <div>
-                  <strong>{funds.length}</strong>
-                  <span>Financements enregistrés</span>
-                </div>
+              <Link href="/financements" className="kpi">
+                <strong>{funds.length}</strong>
+                <span>financements enregistrés</span>
               </Link>
-              <Link href="/financements?eligible=1" className="kpi blue-grey">
-                <CheckCircle2 />
-                <div>
-                  <strong>
-                    {
-                      funds.filter((item) => matchCall(item, project).eligible)
-                        .length
-                    }
-                  </strong>
-                  <span>Critères compatibles</span>
-                </div>
+              <Link href="/financements?eligible=1" className="kpi">
+                <strong>
+                  {
+                    funds.filter((item) => matchCall(item, project).eligible)
+                      .length
+                  }
+                </strong>
+                <span>critères compatibles</span>
               </Link>
               <Link href="/financements?sort=deadline" className="kpi">
-                <CalendarDays />
-                <div>
-                  <strong>{due.length}</strong>
-                  <span>
-                    Échéances
-                    <br />à &lt; 30 jours
-                  </span>
-                </div>
+                <strong>{due.length}</strong>
+                <span>échéances sous 30 jours</span>
               </Link>
               <Link href="/festivals" className="kpi">
-                <Clapperboard />
-                <div>
-                  <strong>{work.festivalIds.length}</strong>
-                  <span>Festivals sélectionnés</span>
-                </div>
+                <strong>{work.festivalIds.length}</strong>
+                <span>festivals sélectionnés</span>
               </Link>
             </div>
             <div className="section-heading">
-              <h3>
+              <h2>
                 {funds.length
                   ? "Opportunités de financement"
                   : "Exemples de financement"}
-              </h3>
+              </h2>
               <Link href="/financements" className="text-link">
-                Voir toutes les opportunités <ArrowRight size={16} />
+                Tout voir
               </Link>
             </div>
             <div className="funding-list">
@@ -204,12 +114,8 @@ export function Dashboard() {
           </section>
           <div className="dashboard-bottom">
             <section className="panel next-action">
-              <h2>
-                <Target />
-                Prochaine meilleure action
-              </h2>
+              <h2>Prochaine étape</h2>
               <div className="action-body">
-                <FileText className="action-document" size={34} />
                 <div>
                   <h3>
                     {outstanding
@@ -226,19 +132,15 @@ export function Dashboard() {
                   className="button primary application-cta"
                   onClick={() => setApplication(true)}
                 >
-                  <Send size={26} />
-                  Préparer ma candidature <ArrowRight size={20} />
+                  Préparer ma candidature
                 </button>
               </div>
             </section>
             <section className="panel locations-preview">
               <div className="panel-heading">
-                <h2>
-                  <MapPin />
-                  Lieux de tournage <small>(aperçu)</small>
-                </h2>
+                <h2>Lieux de tournage</h2>
                 <Link href="/carte" className="text-link">
-                  Ouvrir la carte <ArrowRight size={15} />
+                  Ouvrir la carte
                 </Link>
               </div>
               <div className="preview-map-grid">

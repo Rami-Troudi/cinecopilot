@@ -84,7 +84,7 @@ function completeFixture({ conflicting = false } = {}) {
   return { run, program, policy, evaluate };
 }
 
-test('all applicable mandatory rules pass with a reviewed complete inventory and scoring is transparent', () => {
+test('toutes les règles obligatoires applicables passent avec un inventaire complet revu et la notation est transparente', () => {
   const { evaluate, program } = completeFixture();
   program.callStatus = 'CLOSED';
   const result = evaluate({
@@ -103,7 +103,7 @@ test('all applicable mandatory rules pass with a reviewed complete inventory and
   assert.equal(result.ranking[0].programKey, program.programKey);
 });
 
-test('a verified applicable hard failure outranks missing rules', () => {
+test('un échec ferme vérifié et applicable prime sur les règles manquantes', () => {
   const { evaluate, policy } = completeFixture();
   delete policy.completeness;
   const result = evaluate({ budget: { amount: 250_001, currency: 'EUR' } });
@@ -114,7 +114,7 @@ test('a verified applicable hard failure outranks missing rules', () => {
   assert.deepEqual(result.ranking, []);
 });
 
-test('contradictory verified budget bounds cannot cause a definitive failure', () => {
+test('des bornes de budget vérifiées mais contradictoires ne peuvent pas causer un échec définitif', () => {
   const { evaluate } = completeFixture({ conflicting: true });
   const [match] = evaluate({ budget: { amount: 270_000, currency: 'EUR' } }).evaluations;
   assert.equal(match.eligibility, 'NEEDS_REVIEW');
@@ -123,7 +123,7 @@ test('contradictory verified budget bounds cannot cause a definitive failure', (
   assert.ok(match.evidenceGaps.some(({ code }) => code === 'CONFLICTING_EVIDENCE'));
 });
 
-test('ranking considers availability first and excludes unresolved and ineligible opportunities', () => {
+test('le classement privilégie la disponibilité et exclut les opportunités non résolues ou inéligibles', () => {
   const evaluation = (programKey, eligibility, callStatus, score) => ({ programKey, eligibility, callStatus, score });
   const result = rankEligible([
     evaluation('a', 'ELIGIBLE', 'CLOSED', 100),
@@ -136,7 +136,7 @@ test('ranking considers availability first and excludes unresolved and ineligibl
   assert.deepEqual(result.map(({ programKey }) => programKey), ['d', 'c', 'b', 'a']);
 });
 
-test('missing applicant data, incomparable budgets and missing rule inventories require review', () => {
+test('données candidat absentes, budgets incomparables et inventaires manquants exigent une revue', () => {
   const { evaluate, policy } = completeFixture();
   const [missing] = evaluate({}).evaluations;
   assert.equal(missing.eligibility, 'NEEDS_REVIEW');
@@ -151,7 +151,7 @@ test('missing applicant data, incomparable budgets and missing rule inventories 
   assert.ok(empty.evidenceGaps.some(({ code }) => code === 'MANDATORY_RULESET_INCOMPLETE'));
 });
 
-test('Les Voix de Carthage requires review; 72 minutes passes only under the verified EACEA scope', () => {
+test('Les Voix de Carthage demande une revue ; 72 minutes passe seulement dans le périmètre EACEA vérifié', () => {
   const run = eaceaSnapshot();
   const evaluate = createFundingEvaluator({ clock });
   const [base] = evaluate(demoProject, run).evaluations;
@@ -177,7 +177,7 @@ test('Les Voix de Carthage requires review; 72 minutes passes only under the ver
   assert.deepEqual(below.failedRules.map(({ id }) => id), ['documentary-runtime']);
 });
 
-test('applies the January 2027 IBF Europe round to development and keeps the inventory incomplete', () => {
+test('applique la session IBF Europe de janvier 2027 au développement et garde l’inventaire incomplet', () => {
   const source = fundingSources.find(({ id }) => id === 'idfa');
   const review = source.documentEditions.find(({ documentRole }) => documentRole === 'CALL_ANNOUNCEMENT');
   const { page, context, rule } = review.extractionScope;
@@ -192,7 +192,7 @@ test('applies the January 2027 IBF Europe round to development and keeps the inv
   assert.equal(postProduction.rulesetComplete, false);
 });
 
-test('outside the reviewed runtime scope no duration failure is produced', () => {
+test('hors du périmètre de durée revu, aucun échec de durée n’est produit', () => {
   const evaluate = createFundingEvaluator({ clock });
   const run = eaceaSnapshot();
   const project = { ...tvProject, primaryExploitation: 'THEATRICAL', runtimeMinutes: 30 };
@@ -205,7 +205,7 @@ test('outside the reviewed runtime scope no duration failure is produced', () =>
   assert.equal(ambiguous.rules[0].reason, 'PROJECT_CLASSIFICATION_AMBIGUOUS');
 });
 
-test('historical, overlapping and contradictory editions cannot produce definitive failures', () => {
+test('des éditions historiques, chevauchantes ou contradictoires ne produisent pas d’échec définitif', () => {
   const evaluate = createFundingEvaluator({ clock });
   for (const change of [
     (run) => { run.documents[0].applicability.status = 'HISTORICAL'; },
@@ -224,7 +224,7 @@ test('historical, overlapping and contradictory editions cannot produce definiti
   assert.equal(later({ ...tvProject, runtimeMinutes: 40 }, eaceaSnapshot()).evaluations[0].eligibility, 'NEEDS_REVIEW');
 });
 
-test('an invented quote cannot establish a rule and unreviewed HTML remains observational', () => {
+test('une citation inventée n’établit pas de règle et un HTML non revu reste une observation', () => {
   const run = eaceaSnapshot();
   const evaluate = createFundingEvaluator({ clock });
   run.results[0].evidence.runtimeMin[0].excerpt = 'Minimum 100 minutes.';
@@ -238,7 +238,7 @@ test('an invented quote cannot establish a rule and unreviewed HTML remains obse
   assert.equal(policySchema.safeParse({ ...reviewedPolicies[key], completeness: { mandatoryRuleIds: ['missing'], documents: [] } }).success, false);
 });
 
-test('internal HTTP evaluation works without Ollama and accepts only server-owned runs', async (t) => {
+test('l’évaluation HTTP interne fonctionne sans Ollama et n’accepte que les analyses du serveur', async (t) => {
   const run = eaceaSnapshot();
   const unavailable = () => assert.fail('Unexpected dependency call for deterministic evaluation');
   const server = createServer({

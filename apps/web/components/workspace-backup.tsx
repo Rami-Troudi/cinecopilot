@@ -15,7 +15,8 @@ export function WorkspaceBackup({ onRestore }: { onRestore: () => void }) {
     <section className="workspace-backup">
       <h3>Sauvegarde locale</h3>
       <p>
-        Le fichier contient vos projets, votre catalogue et vos sélections.
+        Le fichier contient vos projets, votre catalogue, vos sélections, la
+        production, les vues cartographiques et la veille.
         Conservez-le dans un emplacement privé.
       </p>
       <button className="button" type="button" onClick={exportWorkspace}>

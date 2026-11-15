@@ -8,7 +8,7 @@ import {
 
 const host = "https://festival.cinema.fr";
 
-test("collects one public document and a same-site regulation with original hashes", async () => {
+test("collecte un document public et un règlement du même site avec leurs empreintes d’origine", async () => {
   const requests = [];
   const capture = {
     title: "Édition 2027",
@@ -43,7 +43,7 @@ test("collects one public document and a same-site regulation with original hash
   assert.equal(result.pages[1].excerpt, capture.sections[0].text);
 });
 
-test("rejects invalid public URLs and preserves a blocked-source warning", async () => {
+test("rejette les URL publiques invalides et conserve l’alerte de source bloquée", async () => {
   await assert.rejects(collectPublicPages("file:///reglement"), /URL/);
   await assert.rejects(collectPublicPages("http://127.0.0.1"), /publique/);
   const result = await collectPublicPages(host + "/private", {
@@ -59,7 +59,7 @@ test("rejects invalid public URLs and preserves a blocked-source warning", async
   assert.match(result.warnings[0], /robots.txt/);
 });
 
-test("discovery scopes the query and deduplicates public candidates", async () => {
+test("la découverte cible la requête et dédoublonne les candidats publics", async () => {
   const result = await discoverPublicSources(
     "festivals",
     "documentaire tunisien",

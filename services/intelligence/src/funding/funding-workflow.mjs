@@ -67,8 +67,8 @@ function summarize(group, now, demo) {
     (!editionConflict || observation.documentApplicability.status !== 'CURRENT') &&
     (observation.page === null || (observation.documentApplicability.status === 'CURRENT' && observation.scopeContext));
   for (const field of fields) {
-    // A linked PDF can have its own title and edition. Keep its evidence without
-    // letting those labels rename the parent HTML program or determine its cycle.
+    // Un PDF lié peut avoir son propre titre et sa propre édition. Garder ses preuves sans
+    // laisser ces libellés renommer le programme HTML parent ni fixer son cycle.
     const scoped = evidence[field].filter((observation) => normalized(observation) &&
       !(group.pageUrl && identityFields.has(field) && observation.page !== null));
     const alternatives = new Set(scoped.map(({ value }) => compareKey(value)));
@@ -183,7 +183,7 @@ export function createFundingWorkflow({
       }
     }
 
-    // Known search hits share the budget with official links. Preserve an initial slot for each registry entry.
+    // Les résultats connus partagent le budget avec les liens officiels. Réserver une place à chaque entrée du registre.
     let addedSearchHits = 0;
     for (const [url, source] of discovered) {
       if (addedSearchHits >= 2) break;
@@ -304,7 +304,7 @@ export function createFundingWorkflow({
     }
 
     let unavailable = false;
-    // Round-robin across programs so a long regulation cannot consume the entire inference budget.
+    // Alterner entre programmes pour qu’un long règlement n’épuise pas tout le budget d’inférence.
     const pending = [];
     for (const group of groups.values()) {
       for (const { report, chunks, truncated, headings, scope } of group.pending) {

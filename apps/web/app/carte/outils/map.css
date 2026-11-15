@@ -11,24 +11,24 @@
   isolation: isolate;
   overflow: hidden;
   border: 1px solid var(--line);
-  border-radius: 14px;
-  background: #c6d8dc;
+  border-radius: var(--rayon);
+  background: #e6e4e0;
 }
 .gis-workspace button,
 .gis-workspace select {
   cursor: pointer;
   padding: 7px 10px;
   border: 1px solid var(--line);
-  background: #fbf7ef;
-  border-radius: 7px;
-  color: #30271e;
+  background: var(--surface);
+  border-radius: var(--rayon);
+  color: var(--encre);
   font: inherit;
   line-height: 1.2;
 }
 .gis-workspace button:hover,
 .gis-workspace button.active {
-  border-color: #9c3038;
-  color: #822831;
+  border-color: var(--velours);
+  color: var(--velours-fonce);
 }
 .gis-workspace button:disabled {
   cursor: default;
@@ -75,9 +75,9 @@
 .gis-map-error {
   position: absolute;
   border: 1px solid var(--line);
-  background: #fbf7ef;
-  box-shadow: 0 5px 15px #30271e24;
-  border-radius: 9px;
+  background: var(--surface);
+  box-shadow: 0 5px 15px var(--encre)24;
+  border-radius: var(--rayon);
   font-size: 13px;
   padding: 11px;
 }
@@ -172,7 +172,7 @@
   gap: 5px;
 }
 .gis-workspace .location-actions button.primary {
-  background: #8c2b34;
+  background: var(--velours);
   color: white;
 }
 .gis-active-tool,
@@ -208,7 +208,7 @@
   position: absolute;
   inset: 0;
   z-index: 6;
-  background: #221c186b;
+  background: #141216b3;
   display: grid;
   align-content: start;
   justify-items: center;
@@ -216,10 +216,10 @@
 }
 .gis-command {
   width: min(100%, 510px);
-  background: #fbf7ef;
-  border-radius: 10px;
+  background: var(--surface);
+  border-radius: var(--rayon);
   padding: 10px;
-  box-shadow: 0 10px 35px #33271b50;
+  box-shadow: 0 10px 35px #14121630;
 }
 .gis-command-input {
   display: flex;
@@ -231,7 +231,7 @@
   min-width: 0;
   padding: 9px;
   border: 1px solid var(--line);
-  border-radius: 6px;
+  border-radius: var(--rayon);
 }
 .gis-command-results {
   display: grid;

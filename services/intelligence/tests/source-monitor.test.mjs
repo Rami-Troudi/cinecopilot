@@ -7,7 +7,7 @@ import {
 
 const url = "https://festival.cinema.fr/appel";
 
-test("refreshes the original bytes even when the first collection was recent", async () => {
+test("recharge les octets d’origine même si la première collecte est récente", async () => {
   let deadline = "3 mai";
   const monitor = createSourceMonitor({
     minIntervalMs: 0,
@@ -36,7 +36,7 @@ test("refreshes the original bytes even when the first collection was recent", a
   assert.notEqual(first.pages[0].checksum, second.pages[0].checksum);
 });
 
-test("excludes linked documents outside the original source origin", async () => {
+test("exclut les documents liés hors de l’origine de la source", async () => {
   const result = await collectMonitoredSource(url, {
     collect: async (raw, allowed) => {
       assert.equal(raw, url);

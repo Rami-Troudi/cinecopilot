@@ -32,7 +32,7 @@ async function fillImport(page: Page, content: unknown) {
   await page.getByRole("button", { name: "Ajouter la couche" }).click();
 }
 
-test("inspects an imported service point and compares logistics for saved scouts", async ({
+test("inspecte un point de service importé et compare la logistique des repérages", async ({
   page,
 }) => {
   await page.goto("/carte");
@@ -67,7 +67,7 @@ test("inspects an imported service point and compares logistics for saved scouts
   await expect(logistics.getByText(/à vol d’oiseau/i)).toBeVisible();
 });
 
-test("rejects an invalid WGS84 coordinate without adding the layer", async ({
+test("rejette une coordonnée WGS84 invalide sans ajouter la couche", async ({
   page,
 }) => {
   await page.goto("/carte/territoire");

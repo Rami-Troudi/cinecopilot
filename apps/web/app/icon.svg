@@ -13,6 +13,6 @@
     </clipPath>
     <clipPath id="accent"><rect x="120" y="110" width="122" height="122"/></clipPath>
   </defs>
-  <rect x="82" y="73" width="601" height="601" fill="#55483D"/><g clip-path="url(#symbol)"><use xlink:href="#original" filter="url(#cream)"/></g>
+  <rect x="82" y="73" width="601" height="601" fill="#141216"/><g clip-path="url(#symbol)"><use xlink:href="#original" filter="url(#cream)"/></g>
   <g clip-path="url(#accent)"><use xlink:href="#original" filter="url(#crimson)"/></g>
 </svg>

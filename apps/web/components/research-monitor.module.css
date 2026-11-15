@@ -47,9 +47,9 @@
   min-width: 0;
   min-height: 42px;
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: var(--rayon);
   padding: 8px 12px;
-  background: #fffbf5;
+  background: var(--surface);
 }
 
 .cadence select {
@@ -70,10 +70,10 @@
 .alertBar {
   margin-bottom: 22px;
   padding: 12px 16px;
-  border: 1px solid #cfafa0;
-  border-radius: 12px;
-  background: #f8e8df;
-  color: #75232a;
+  border: 1px solid var(--trait-fort);
+  border-radius: var(--rayon);
+  background: var(--velours-voile);
+  color: var(--velours);
 }
 
 .alertBar p {
@@ -109,7 +109,7 @@
 .status {
   align-self: start;
   border-radius: 999px;
-  background: #eae2d6;
+  background: var(--ecran);
   color: var(--color-film-brown);
   padding: 5px 10px;
   font-size: 12px;
@@ -117,19 +117,19 @@
 }
 
 .status[data-state="changed"] {
-  background: #e1e9e0;
-  color: #2b513b;
+  background: var(--vert-voile);
+  color: var(--vert);
 }
 
 .status[data-state="failed"],
 .status[data-state="partial"] {
-  background: #f5e1da;
-  color: #75232a;
+  background: var(--velours-voile);
+  color: var(--velours);
 }
 
 .warning {
   margin-top: 6px;
-  color: #75232a;
+  color: var(--velours);
   overflow-wrap: anywhere;
 }
 
@@ -148,13 +148,13 @@
   flex-wrap: wrap;
   align-items: baseline;
   gap: 5px 10px;
-  border-radius: 8px;
+  border-radius: var(--rayon);
   padding: 8px 10px;
-  background: #eaf0e9;
+  background: var(--vert-voile);
 }
 
 .changes li > span {
-  color: #2b513b;
+  color: var(--vert);
   font-weight: 600;
 }
 
@@ -174,8 +174,8 @@
 .history > li {
   overflow-wrap: anywhere;
   padding: 9px 10px;
-  border-radius: 8px;
-  background: #f0e6d8;
+  border-radius: var(--rayon);
+  background: var(--ecran);
 }
 
 .documentList p {

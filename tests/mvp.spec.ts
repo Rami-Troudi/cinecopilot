@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 
-test("creates a project, keeps its selections scoped, and downloads a local draft", async ({
+test("crée un projet, garde ses sélections propres et télécharge un brouillon local", async ({
   page,
 }) => {
   await page.goto("/projets");
@@ -31,7 +31,7 @@ test("creates a project, keeps its selections scoped, and downloads a local draf
   ).toBeVisible();
 });
 
-test("records a funding call with its evidence and applies the required stage", async ({
+test("enregistre un appel avec sa preuve et applique le stade requis", async ({
   page,
 }) => {
   await page.goto("/financements");
@@ -62,7 +62,7 @@ test("records a funding call with its evidence and applies the required stage", 
   await expect(card).toContainText("Critères compatibles");
 });
 
-test("finds a world-premiere conflict in the saved festival strategy", async ({
+test("détecte un conflit de première mondiale dans la stratégie festivals", async ({
   page,
 }) => {
   await page.goto("/festivals");
@@ -91,7 +91,7 @@ test("finds a world-premiere conflict in the saved festival strategy", async ({
   await expect(page.locator(".festival-strategy")).toContainText("Festival B");
 });
 
-test("adds a private contact and finds it through global search", async ({
+test("ajoute un contact privé et le retrouve par la recherche globale", async ({
   page,
 }) => {
   await page.goto("/reseau");
@@ -111,7 +111,7 @@ test("adds a private contact and finds it through global search", async ({
   ).toBeVisible();
 });
 
-test("adds a scouting location and opens it from global search", async ({
+test("ajoute un lieu de repérage et l’ouvre depuis la recherche globale", async ({
   page,
 }) => {
   await page.goto("/carte");
@@ -131,7 +131,7 @@ test("adds a scouting location and opens it from global search", async ({
   await expect(page.locator(".location-inspector")).toContainText("36.8100");
 });
 
-test("exports the local workspace and restores it in a fresh browser context", async ({
+test("exporte l’espace local et le restaure dans un navigateur vierge", async ({
   page,
   browser,
   baseURL,
@@ -139,6 +139,21 @@ test("exports the local workspace and restores it in a fresh browser context", a
   await page.goto("/projets");
   await page.getByLabel("Titre du projet").fill("Projet à sauvegarder");
   await page.getByRole("button", { name: "Enregistrer le projet" }).click();
+  const production = { crew: [], visits: [], tickets: [], reports: [] };
+  await page.evaluate((value) => {
+    localStorage.setItem(
+      "cinecopilot.production.v1.backup-check",
+      JSON.stringify(value),
+    );
+    localStorage.setItem(
+      "cinecopilot.saved-map-views.v1:backup-check",
+      JSON.stringify([{ name: "Vue" }]),
+    );
+    localStorage.setItem(
+      "agora:source-monitor:v1",
+      JSON.stringify({ sources: [], minutes: 60 }),
+    );
+  }, production);
   await page.getByRole("button", { name: "À propos & crédits" }).click();
   const download = page.waitForEvent("download");
   await page.getByRole("button", { name: "Exporter l’espace" }).click();
@@ -163,6 +178,17 @@ test("exports the local workspace and restores it in a fresh browser context", a
     await expect(clean.getByLabel("Titre du projet")).toHaveValue(
       "Projet à sauvegarder",
     );
+    expect(
+      await clean.evaluate(() => [
+        localStorage.getItem("cinecopilot.production.v1.backup-check"),
+        localStorage.getItem("cinecopilot.saved-map-views.v1:backup-check"),
+        localStorage.getItem("agora:source-monitor:v1"),
+      ]),
+    ).toEqual([
+      JSON.stringify(production),
+      JSON.stringify([{ name: "Vue" }]),
+      JSON.stringify({ sources: [], minutes: 60 }),
+    ]);
   } finally {
     await context.close();
   }

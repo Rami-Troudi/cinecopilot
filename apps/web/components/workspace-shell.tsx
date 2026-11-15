@@ -2,39 +2,33 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState, useEffect, useRef, type ReactNode } from "react";
-import {
-  House,
-  Clapperboard,
-  Coins,
-  Tickets,
-  MapPin,
-  Users,
-  ListChecks,
-  Search,
-  Bell,
-  ChevronDown,
-  Menu,
-  X,
-  Film,
-  CalendarDays,
-  Radar,
-} from "lucide-react";
+import { Search, Bell, ChevronDown, Menu, X } from "lucide-react";
 import { useWorkspace } from "./workspace-provider";
 import { Modal } from "./ui/modal";
 import { WorkspaceBackup } from "./workspace-backup";
 import { dateLabel } from "../data/demo";
 import { localDate } from "../lib/workspace";
 const navigation = [
-  { href: "/espace", label: "Vue d’ensemble", icon: House },
-  { href: "/projets", label: "Mon projet", icon: Clapperboard },
-  { href: "/production", label: "Production", icon: CalendarDays },
-  { href: "/equipe", label: "Équipe", icon: Users },
-  { href: "/veille", label: "Veille", icon: Radar },
-  { href: "/financements", label: "Financements", icon: Coins },
-  { href: "/festivals", label: "Festivals & diffusion", icon: Tickets },
-  { href: "/carte", label: "Carte de tournage", icon: MapPin },
-  { href: "/reseau", label: "Réseau professionnel", icon: Users },
-  { href: "/copilote", label: "Plan d’action", icon: ListChecks },
+  {
+    title: "Le film",
+    links: [
+      { href: "/espace", label: "Vue d’ensemble" },
+      { href: "/projets", label: "Mon projet" },
+      { href: "/copilote", label: "Plan d’action" },
+      { href: "/production", label: "Production" },
+      { href: "/equipe", label: "Équipe" },
+    ],
+  },
+  {
+    title: "Ressources",
+    links: [
+      { href: "/financements", label: "Financements" },
+      { href: "/festivals", label: "Festivals & diffusion" },
+      { href: "/carte", label: "Carte de tournage" },
+      { href: "/reseau", label: "Réseau professionnel" },
+      { href: "/veille", label: "Veille" },
+    ],
+  },
 ];
 export function WorkspaceShell({ children }: { children: ReactNode }) {
   const path = usePathname(),
@@ -116,10 +110,9 @@ export function WorkspaceShell({ children }: { children: ReactNode }) {
         />
       )}
       <aside ref={sidebarRef} className={"sidebar " + (menu ? "is-open" : "")}>
-        <Link href="/" className="brand" aria-label="Agora — Accueil">
-          <img src="/assets/logo.svg" alt="" width="88" height="88" />
+        <Link href="/" className="brand" aria-label="Agora, accueil">
+          <img src="/assets/logo.svg" alt="" width="28" height="28" />
           <strong>Agora</strong>
-          <span>Audiovisuel culturel</span>
         </Link>
         <button
           className="mobile-close icon-button"
@@ -128,27 +121,24 @@ export function WorkspaceShell({ children }: { children: ReactNode }) {
         >
           <X />
         </button>
-        <div className="sidebar-rule" />
         <nav aria-label="Navigation principale">
-          {navigation.map(({ href, label, icon: Icon }) => (
-            <Link
-              key={href}
-              href={href}
-              onClick={() => setMenu(false)}
-              className={"nav-link " + (path === href ? "active" : "")}
-              aria-current={path === href ? "page" : undefined}
-            >
-              <Icon size={26} strokeWidth={1.5} />
-              <span>{label}</span>
-            </Link>
+          {navigation.map((group) => (
+            <div className="nav-group" key={group.title}>
+              <p>{group.title}</p>
+              {group.links.map(({ href, label }) => (
+                <Link
+                  key={href}
+                  href={href}
+                  onClick={() => setMenu(false)}
+                  className={"nav-link " + (path === href ? "active" : "")}
+                  aria-current={path === href ? "page" : undefined}
+                >
+                  {label}
+                </Link>
+              ))}
+            </div>
           ))}
         </nav>
-        <div className="sidebar-rule" />
-        <div className="sidebar-art" aria-hidden="true">
-          <img src="/assets/cinema.jpg" alt="" />
-          <Film className="reel-decoration" strokeWidth={0.6} />
-          <Clapperboard className="clap-decoration" strokeWidth={0.65} />
-        </div>
         <button className="credits-button" onClick={() => setCredits(true)}>
           À propos & crédits
         </button>
@@ -163,9 +153,18 @@ export function WorkspaceShell({ children }: { children: ReactNode }) {
           >
             <Menu />
           </button>
-          <h1>
-            Votre prochain plan <span>commence ici.</span>
-          </h1>
+          <button
+            className="profile-button"
+            aria-label="Choisir le projet actif"
+            aria-expanded={profile}
+            onClick={() => {
+              setProfile(!profile);
+              setNotifications(false);
+            }}
+          >
+            <span>{project.title}</span>
+            <ChevronDown size={15} />
+          </button>
           <div className="header-tools">
             <form
               className="global-search"
@@ -176,11 +175,11 @@ export function WorkspaceShell({ children }: { children: ReactNode }) {
               }}
             >
               <button type="submit" aria-label="Rechercher">
-                <Search size={19} />
+                <Search size={16} />
               </button>
               <input
                 aria-label="Recherche globale"
-                placeholder="Rechercher une opportunité, un festival, un lieu..."
+                placeholder="Rechercher"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
               />
@@ -194,22 +193,8 @@ export function WorkspaceShell({ children }: { children: ReactNode }) {
                 setProfile(false);
               }}
             >
-              <Bell />
+              <Bell size={18} />
               {alerts.length > 0 && <i />}
-            </button>
-            <button
-              className="profile-button"
-              aria-label="Choisir le projet actif"
-              aria-expanded={profile}
-              onClick={() => {
-                setProfile(!profile);
-                setNotifications(false);
-              }}
-            >
-              <span aria-hidden="true">
-                {project.title.slice(0, 2).toUpperCase()}
-              </span>
-              <ChevronDown size={16} />
             </button>
           </div>
           {notifications && (
@@ -286,10 +271,9 @@ export function WorkspaceShell({ children }: { children: ReactNode }) {
             Consulter les auteurs et licences
           </a>
           <p>
-            Logo original fourni par le porteur du projet, géométrie conservée.
-            Photographies de cinéma : Unsplash. Photographies tunisiennes :
-            Wikimedia Commons. Les crédits détaillés et licences sont
-            disponibles dans le fichier ASSETS.md du projet.
+            Logo original fourni par le porteur du projet. Photographies
+            tunisiennes : Wikimedia Commons. Les auteurs et licences figurent
+            dans le fichier ASSETS.md du projet.
           </p>
           <p>
             Les images illustrent l’ambiance ; elles ne constituent pas une

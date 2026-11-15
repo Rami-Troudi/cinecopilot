@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-test("reviews a collected excerpt before saving a festival call", async ({
+test("relit un extrait collecté avant d’enregistrer un appel de festival", async ({
   page,
 }) => {
   const source = "https://example.org/festival";
@@ -50,7 +50,7 @@ test("reviews a collected excerpt before saving a festival call", async ({
   ).toHaveAttribute("href", source);
 });
 
-test("advanced map shares scouting selections and exports project GeoJSON", async ({
+test("la carte avancée partage le repérage et exporte le GeoJSON du projet", async ({
   page,
 }) => {
   await page.goto("/carte");
@@ -82,7 +82,7 @@ test("advanced map shares scouting selections and exports project GeoJSON", asyn
   ).toBe("Tunis");
 });
 
-test("discovers a candidate source without sending the project profile", async ({
+test("découvre une source candidate sans envoyer le profil du projet", async ({
   page,
 }) => {
   await page.route("**/api/source-discovery", async (route) => {
@@ -118,7 +118,7 @@ test("discovers a candidate source without sending the project profile", async (
   await expect(dialog.getByLabel("Extrait du règlement")).toHaveValue("");
 });
 
-test("saves a project map view and annotation without online tiles", async ({
+test("enregistre une vue et une annotation sans tuiles en ligne", async ({
   page,
   baseURL,
 }) => {

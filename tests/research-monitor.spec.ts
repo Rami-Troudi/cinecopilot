@@ -10,7 +10,7 @@ const document = (url: string, checksum: string, excerpt: string) => ({
   retrievedAt: "2026-11-15T08:00:00.000Z",
 });
 
-test("keeps a baseline across reload and reports the changed document after a retry", async ({
+test("garde la référence après rechargement et signale le document modifié après une nouvelle tentative", async ({
   page,
 }) => {
   const program = document(source, "a", "Appel à films ouvert.");
@@ -85,7 +85,7 @@ test("keeps a baseline across reload and reports the changed document after a re
   ).toBeVisible();
 });
 
-test("the monitor endpoint denies cross-origin requests and blocked source URLs", async ({
+test("la route de veille refuse les requêtes d’autres origines et les URL bloquées", async ({
   request,
   baseURL,
 }) => {
