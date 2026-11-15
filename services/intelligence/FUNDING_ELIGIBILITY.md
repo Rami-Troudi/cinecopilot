@@ -37,8 +37,8 @@ The reviewed policy is code-owned. Pin each mandatory rule to its program, cycle
 
 The initial EACEA policy covers the verified portion of the documentary topic. The Sundance, CNC, and IDFA HTML observations lack current edition verification. IDFA’s 2026 annex remains historical. All four opportunities require review for the seeded project. An EACEA scenario that confirms creative documentary status, production activity, and TV or online exploitation passes the 50-minute threshold at 72 minutes. The remaining official requirements still need review.
 
-## Persistence proposal
+## Backend persistence
 
-Add a versioned funding evaluation record after agreeing on the NestJS contract. Key it by project and canonical program plus cycle and retain an immutable evidence snapshot and rule version for audit and recalculation. Use a three-state enum, an independent call-status enum, a nullable score, structured explanations, and source edition metadata. The public NestJS endpoint should accept a project ID, enforce access, project the private film data into the internal schema, and expose the new fields to funding-specific consumers.
+NestJS starts a durable funding job from an existing project. SQLite stores the evaluation, rule version, and immutable evidence snapshot per run and canonical program cycle. The funding API exposes the three-state eligibility, separate call status, and nullable score. See the [funding API setup and migration guide](../../apps/api/FUNDING.md).
 
-Keep the existing `Match.eligible` and non-null `Match.score` contract for legacy matches during rollout. Populate the new contract from fresh, versioned evaluations. Historical booleans alone cannot distinguish `NEEDS_REVIEW` from `INELIGIBLE`. Move the funding UI and analytics to the new contract before retiring legacy funding projections.
+The existing `Match.eligible` and `Match.score` still serve legacy matches. Funding consumers use the separate evaluation endpoints.
