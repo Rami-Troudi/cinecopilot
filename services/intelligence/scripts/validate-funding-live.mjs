@@ -1,4 +1,5 @@
 import { once } from 'node:events';
+import { request } from 'node:http';
 import { performance } from 'node:perf_hooks';
 import { createServer } from '../server.mjs';
 import { config } from '../src/config/env.mjs';
@@ -67,36 +68,57 @@ server.listen(0, '127.0.0.1');
 try {
   await once(server, 'listening');
   const started = performance.now();
-  const response = await fetch('http://127.0.0.1:' + server.address().port + '/research/funding/analyze', {
-    method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({
-      project: { country: 'Tunisie', format: 'DOCUMENTARY', stage: 'DEVELOPMENT' },
-      options: { collectOnly },
-    }),
-    signal: AbortSignal.timeout(config.fundingMaxRunMs + 15_000),
+  const body = JSON.stringify({
+    project: { country: 'Tunisie', format: 'DOCUMENTARY', stage: 'DEVELOPMENT' },
+    options: { collectOnly },
   });
-  const run = await response.json();
+  // The run returns one response at the end. Fetch has a separate header timeout.
+  const response = await new Promise((resolve, reject) => {
+    const call = request('http://127.0.0.1:' + server.address().port + '/research/funding/analyze', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'content-length': Buffer.byteLength(body) },
+      signal: AbortSignal.timeout(config.fundingMaxRunMs + 15_000),
+    }, resolve);
+    call.once('error', reject);
+    call.end(body);
+  });
+  if (response.statusCode !== 200) {
+    response.resume();
+    throw new Error('Funding endpoint HTTP ' + response.statusCode);
+  }
+  response.setEncoding('utf8');
+  let responseBody = '';
+  for await (const chunk of response) responseBody += chunk;
+  const run = JSON.parse(responseBody);
   const analysisMs = Math.round(performance.now() - started);
-  if (!response.ok) throw new Error('Funding endpoint HTTP ' + response.status);
 
   let checkedCitations = 0;
   let citedValues = 0;
   const citationFailures = [];
-  const programs = run.results.map(({ programKey, facts, evidence, conflicts, extractionCoverage, callStatus }) => {
+  const citedOrganizations = new Set();
+  const citedMediaTypes = new Set();
+  const programs = run.results.map(({ programKey, sourceRegistryId, facts, evidence, conflicts, extractionCoverage, callStatus }) => {
     const missingFields = Object.keys(facts).filter((key) => facts[key] === null);
     for (const [field, observations] of Object.entries(evidence)) {
       for (const observation of observations) {
         checkedCitations++;
         if (!confirmCitation(observation)) citationFailures.push({ programKey, field, sourceUrl: observation.sourceUrl });
       }
-      if (facts[field] !== null && !observations.some((item) => confirmCitation(item) &&
-          JSON.stringify(item.value) === JSON.stringify(facts[field]))) {
+      if (facts[field] === null) continue;
+      const cited = observations.filter((item) => confirmCitation(item) &&
+        JSON.stringify(item.value) === JSON.stringify(facts[field]));
+      if (!cited.length) {
         citationFailures.push({ programKey, field, error: 'VALUE_WITHOUT_LITERAL_EVIDENCE' });
-      } else if (facts[field] !== null) citedValues++;
+      } else {
+        citedValues++;
+        citedOrganizations.add(sourceRegistryId);
+        for (const item of cited) {
+          citedMediaTypes.add(captured.get(captureKey(item.sourceUrl, item.retrievedAt)).contentType);
+        }
+      }
     }
     return {
-      programKey, nonNullFields: Object.keys(facts).length - missingFields.length,
+      programKey, sourceRegistryId, nonNullFields: Object.keys(facts).length - missingFields.length,
       missingFields, conflicts, extractionCoverage, callStatus, facts, evidence,
     };
   });
@@ -111,24 +133,34 @@ try {
   const checks = {
     expectedLocalModel: tag === 'qwen3.5:9b' && Boolean(installed?.digest && installed.size > 0),
     searxngReturnsResults: Array.isArray(search.body?.results) && search.body.results.length > 0,
-    atLeastThreeOfficialOrganizations: organizationCount >= 3,
+    atLeastThreeOfficialOrganizations: (collectOnly ? organizationCount : citedOrganizations.size) >= 3,
     realHtmlAndPdfInferred: !run.demo && kinds.includes('application/pdf') &&
       kinds.some((kind) => ['text/html', 'application/xhtml+xml'].includes(kind)),
+    literalFactsFromHtmlAndPdf: citedMediaTypes.has('application/pdf') &&
+      [...citedMediaTypes].some((kind) => ['text/html', 'application/xhtml+xml'].includes(kind)),
     literalEvidenceForExtractedValues: citedValues > 0 && citationFailures.length === 0,
   };
+  const runtime = await probe(ollamaUrl, '/api/ps');
+  const running = Array.isArray(runtime.body?.models) ?
+    runtime.body.models.find((item) => [item.name, item.model].includes(tag)) : null;
   const report = {
     runId: run.runId, completedAt: new Date().toISOString(),
     status: run.status, mode: run.mode, demo: run.demo, analysisMs,
     providers: {
       ollama: { httpStatus: tags.status, error: tags.error, version: version.body?.version,
-        requestedModel: tag, digest: installed?.digest, size: installed?.size, quantization: installed?.details?.quantization_level },
+        requestedModel: tag, digest: installed?.digest, size: installed?.size, quantization: installed?.details?.quantization_level,
+        requestedContextTokens: config.fundingOllamaContextTokens, loadedContextTokens: running?.context_length,
+        modelAllocationBytes: running?.size, gpuAllocationBytes: running?.size_vram },
       searxng: { httpStatus: search.status, error: search.error,
         hits: Array.isArray(search.body?.results) ? search.body.results.length : null },
     },
     checks, organizationCount, collectedDomains: run.collectedDomains, checksNeedSemanticReview: true,
     inference: {
       documents: withInference.length, mediaTypes: kinds,
+      citedOrganizations: [...citedOrganizations], citedMediaTypes: [...citedMediaTypes],
       attempts: run.documents.reduce((sum, doc) => sum + (doc.extractionAttempts ?? 0), 0),
+      validatedChunks: run.documents.reduce((sum, doc) => sum + (doc.extractedChunks ?? 0), 0),
+      informativeChunks: run.documents.reduce((sum, doc) => sum + (doc.informativeChunks ?? 0), 0),
       extractionMs: run.documents.reduce((sum, doc) => sum + (doc.extractionMs ?? 0), 0),
       checkedCitations, citedValues, citationFailures, failureCounts,
     },

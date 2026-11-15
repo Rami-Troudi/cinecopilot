@@ -63,8 +63,9 @@ function summarize(group, now, demo) {
     facts[field] = alternatives.size === 1 ? evidence[field][0].value : null;
   }
 
-  if (!facts.name && !evidence.name.length) return null;
-  if (group.requiresFormatEvidence && !evidence.allowedFormats.length) return null;
+  if (!group.observations.length) return null;
+  if (!evidence.name.length && !group.pageUrl) return null;
+  if (group.requiresFormatEvidence && (!evidence.name.length || !evidence.allowedFormats.length)) return null;
   const ambiguousDates = conflicts.some((field) => temporalFields.has(field)) || group.incomplete;
   const datesShareSource = evidence.openDate.some((open) =>
     evidence.deadline.some((close) => close.sourceUrl === open.sourceUrl));
@@ -246,6 +247,7 @@ export function createFundingWorkflow({
         report.extractionStatus = 'PENDING';
         report.extractionErrors = [];
         report.extractedChunks = 0;
+        report.informativeChunks = 0;
         report.extractionAttempts = 0;
         report.extractionMs = 0;
         report.plannedChunks = chunks.length;
@@ -260,10 +262,12 @@ export function createFundingWorkflow({
         const started = performance.now();
         report.extractionAttempts++;
         try {
-          const { facts } = await extract(chunk.text, {
+          const { facts, rejectedFields = [] } = await extract(chunk.text, {
             sourceUrl: report.finalUrl, retrievedAt: report.retrievedAt, demo, page: chunk.page,
           }, { signal: runSignal });
+          report.extractionErrors.push(...rejectedFields);
           const verifiedAt = clock().toISOString();
+          const previousObservations = group.observations.length;
           for (const [field, fact] of Object.entries(facts)) {
             if (!fact) continue;
             if (urlFields.has(field) && !comparableUrl(fact)) {
@@ -280,6 +284,7 @@ export function createFundingWorkflow({
             }]);
           }
           report.extractedChunks++;
+          if (group.observations.length > previousObservations) report.informativeChunks++;
         } catch (error) {
           const detail = errorFor(error, 'EXTRACTION_INVALID');
           report.extractionErrors.push(detail);

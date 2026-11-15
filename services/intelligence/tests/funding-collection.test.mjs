@@ -51,7 +51,7 @@ function qwenFixture(text) {
   return {};
 }
 
-async function environment({ searchFails = false, modelFails = false, inventQuote = false, extraDiscovery = false } = {}) {
+async function environment({ searchFails = false, modelFails = false, singleModelError = false, inventQuote = false, extraDiscovery = false } = {}) {
   const responses = new Map([
     [afac, ['text/html; charset=utf-8', await fixture('afac-demo.html')]],
     [idfa, ['text/html', await fixture('idfa-demo.html')]],
@@ -82,6 +82,7 @@ async function environment({ searchFails = false, modelFails = false, inventQuot
       assert.equal(url.pathname, '/api/chat');
       modelCalls++;
       if (modelFails) throw new Error('Ollama offline');
+      if (singleModelError && modelCalls === 1) return Response.json({ error: 'Generation failed' }, { status: 500 });
       const payload = JSON.parse(request.body);
       const text = payload.messages[1].content;
       assert.doesNotMatch(text, /PRIVATE_|fake script content|Private navigation slogan/);
@@ -157,7 +158,10 @@ test('discovers an additional audiovisual program on a registered scope using Se
 test('records invented evidence and still processes the other sources', async () => {
   const { analyze } = await environment({ inventQuote: true });
   const run = await analyze({ project });
-  assert.equal(run.results.length, 2);
+  assert.equal(run.results.length, 3);
+  const afacResult = run.results.find(({ sourceRegistryId }) => sourceRegistryId === 'afac');
+  assert.equal(afacResult.facts.allowedFormats, null);
+  assert.equal(afacResult.extractionCoverage, 'PARTIAL');
   assert.equal(run.documents.find(({ requestedUrl }) => requestedUrl === afac).extractionErrors[0].code, 'EVIDENCE_MISMATCH');
 });
 
@@ -170,6 +174,16 @@ test('unavailable Ollama and SearXNG yield live collection without inferred fact
   assert.equal(run.warnings[0].code, 'SEARCH_UNAVAILABLE');
   assert.equal(run.documents.find(({ requestedUrl }) => requestedUrl === idfa).extractionErrors[0].code, 'MODEL_UNAVAILABLE');
   assert.ok(run.succeeded >= 3);
+});
+
+test('continues with other documents when Ollama rejects one inference request', async () => {
+  const { analyze, modelCalls } = await environment({ singleModelError: true });
+  const run = await analyze({ project });
+  assert.ok(modelCalls() > 1);
+  assert.equal(run.results.length, 2);
+  const failed = run.documents.find(({ requestedUrl }) => requestedUrl === afac);
+  assert.equal(failed.extractionErrors[0].code, 'MODEL_REQUEST_FAILED');
+  assert.match(failed.extractionErrors[0].message, /HTTP 500/);
 });
 
 test('collection-only path is available through the service without accessing Qwen', async (t) => {

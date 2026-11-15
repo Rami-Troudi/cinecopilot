@@ -1,12 +1,21 @@
 import { readFileSync } from 'node:fs';
-import { z } from 'zod';
 import { IntelligenceError } from '../common/errors.mjs';
 import { ollamaClient } from '../llm/ollama-client.mjs';
 import { fundingFactsSchema, sourceMetadataSchema } from './funding-schema.mjs';
+import { claimIssue } from './funding-evidence.mjs';
 
 const systemPrompt = readFileSync(new URL('../../prompts/funding-extractor.md', import.meta.url), 'utf8');
-const jsonSchema = z.toJSONSchema(fundingFactsSchema, { io: 'input' });
+const fields = Object.keys(fundingFactsSchema.shape);
+const emptyFacts = Object.fromEntries(fields.map((key) => [key, null]));
+const extractionPrompt = systemPrompt + '\nAllowed keys: ' + fields.join(', ') + '.';
 const maxTextBytes = 10_000;
+
+function sourceQuote(text, excerpt) {
+  if (text.includes(excerpt)) return excerpt;
+  // Match a typographic apostrophe variant, then return the exact source spelling.
+  const index = text.replaceAll('’', "'").indexOf(excerpt.replaceAll('’', "'"));
+  return index < 0 ? null : text.slice(index, index + excerpt.length);
+}
 
 export function createFundingExtractor(client = ollamaClient) {
   return async function extractFundingFacts(sourceText, sourceMetadata, options) {
@@ -26,9 +35,9 @@ export function createFundingExtractor(client = ollamaClient) {
     let output;
     try {
       output = await client.chatStructured([
-        { role: 'system', content: systemPrompt },
+        { role: 'system', content: extractionPrompt },
         { role: 'user', content: sourceText },
-      ], jsonSchema, options);
+      ], 'json', options);
     } catch (error) {
       if (error instanceof IntelligenceError && error.code === 'MODEL_RESPONSE_INVALID') {
         throw new IntelligenceError('EXTRACTION_INVALID', error.message, 502);
@@ -42,23 +51,45 @@ export function createFundingExtractor(client = ollamaClient) {
     } catch {
       throw new IntelligenceError('EXTRACTION_INVALID', 'Funding extraction is not valid JSON.', 502);
     }
-    const parsed = fundingFactsSchema.safeParse(decoded);
-    if (!parsed.success) {
-      throw new IntelligenceError('EXTRACTION_INVALID', 'Funding extraction failed schema validation.', 502);
+    if (!decoded || typeof decoded !== 'object' || Array.isArray(decoded)) {
+      throw new IntelligenceError('EXTRACTION_INVALID', 'Funding extraction is not a JSON object.', 502);
+    }
+    const facts = { ...emptyFacts };
+    const rejectedFields = [];
+    for (const [field, claim] of Object.entries(decoded)) {
+      if (!Object.hasOwn(emptyFacts, field)) {
+        throw new IntelligenceError('EXTRACTION_INVALID', 'Funding extraction contains an unknown field.', 502);
+      }
+      if (claim && Object.keys(claim).length === 2 && claim.value === null && claim.excerpt === null) continue;
+      const validation = fundingFactsSchema.shape[field].safeParse(claim);
+      if (!validation.success) {
+        rejectedFields.push({ code: 'EXTRACTION_INVALID', message: 'Invalid field: ' + field + '.' });
+      } else if (validation.data) {
+        const excerpt = sourceQuote(sourceText, validation.data.excerpt);
+        if (excerpt === null) {
+          rejectedFields.push({ code: 'EVIDENCE_MISMATCH', message: 'Quote not found for ' + field + '.' });
+        } else {
+          const fact = { ...validation.data, excerpt };
+          const issue = claimIssue(field, fact);
+          if (issue) rejectedFields.push({ code: 'EVIDENCE_MISMATCH', message: field + ': ' + issue });
+          else facts[field] = fact;
+        }
+      }
+    }
+    if (rejectedFields.length && !Object.values(facts).some(Boolean)) {
+      throw new IntelligenceError(rejectedFields[0].code, rejectedFields[0].message, 502);
     }
 
     for (const [minimum, maximum] of [['grantAmountMin', 'grantAmountMax'], ['runtimeMin', 'runtimeMax']]) {
-      if (parsed.data[minimum]?.value > parsed.data[maximum]?.value) {
+      if (facts[minimum]?.value > facts[maximum]?.value) {
         throw new IntelligenceError('EXTRACTION_INVALID', 'A funding extraction range is reversed.', 502);
       }
     }
-    for (const fact of Object.values(parsed.data)) {
-      if (fact && !sourceText.includes(fact.excerpt)) {
-        throw new IntelligenceError('EVIDENCE_MISMATCH', 'An extracted quote was not found in the funding source.', 502);
-      }
-    }
 
-    return { source: source.data, facts: parsed.data, evidenceStatus: 'EXCERPTS_MATCHED' };
+    return {
+      source: source.data, facts, evidenceStatus: 'EXCERPTS_MATCHED',
+      ...(rejectedFields.length ? { rejectedFields } : {}),
+    };
   };
 }
 

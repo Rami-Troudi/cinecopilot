@@ -15,4 +15,5 @@ export const config = {
   fundingMaxRedirects: boundedInteger('FUNDING_MAX_REDIRECTS', 3, 0, 5),
   fundingMaxRunMs: boundedInteger('FUNDING_MAX_RUN_MS', 180_000, 15_000, 1_800_000),
   fundingOllamaTimeoutMs: boundedInteger('FUNDING_OLLAMA_TIMEOUT_MS', 90_000, 5_000, 300_000),
+  fundingOllamaContextTokens: boundedInteger('FUNDING_OLLAMA_CONTEXT_TOKENS', 16_384, 8_192, 16_384),
 };

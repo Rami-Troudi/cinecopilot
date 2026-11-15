@@ -14,6 +14,10 @@ function unavailable(message = 'Ollama is unavailable.') {
   return new IntelligenceError('MODEL_UNAVAILABLE', message, 503);
 }
 
+function timedOut() {
+  return new IntelligenceError('MODEL_TIMEOUT', 'The Ollama request exceeded its timeout.', 504);
+}
+
 export function createOllamaClient({
   baseUrl = config.ollamaUrl,
   model = config.ollamaModel,
@@ -52,7 +56,8 @@ export function createOllamaClient({
       });
     } catch {
       if (parentSignal?.aborted) throw new IntelligenceError('ANALYSIS_TIMEOUT', 'Funding analysis was cancelled or timed out.', 504);
-      throw unavailable(signal.aborted ? 'Ollama timed out.' : undefined);
+      if (deadline.aborted) throw timedOut();
+      throw unavailable();
     }
   }
 
@@ -60,13 +65,16 @@ export function createOllamaClient({
     const response = await request(path, payload, timeoutMs, signal);
     if (!response.ok) {
       await response.body?.cancel().catch(() => {});
-      throw unavailable(response.status === 404 ? 'The Ollama model is not installed.' : undefined);
+      if (response.status === 404) throw unavailable('The Ollama model is not installed.');
+      if (response.status === 401 || response.status === 403) throw unavailable('Ollama denied access.');
+      throw new IntelligenceError('MODEL_REQUEST_FAILED', 'Ollama returned HTTP ' + response.status + '.', 502);
     }
     let body;
     try {
       body = await response.json();
     } catch (error) {
       if (signal?.aborted) throw new IntelligenceError('ANALYSIS_TIMEOUT', 'Funding analysis was cancelled or timed out.', 504);
+      if (error.name === 'AbortError' || error.name === 'TimeoutError') throw timedOut();
       if (error.name !== 'SyntaxError') throw unavailable('Could not read the Ollama response.');
     }
     const content = readContent(body);
@@ -87,7 +95,7 @@ export function createOllamaClient({
         messages,
         format,
         think: false,
-        options: { temperature: 0, num_ctx: 16_384, num_predict: 4_096 },
+        options: { temperature: 0, num_ctx: config.fundingOllamaContextTokens, num_predict: 4_096 },
       }, config.fundingOllamaTimeoutMs, (body) => body?.message?.content, signal);
     },
     async health() {

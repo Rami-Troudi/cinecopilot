@@ -140,6 +140,8 @@ $env:OLLAMA_URL = 'http://127.0.0.1:11434'
 $env:OLLAMA_MODEL = 'qwen3.5:9b'
 $env:FUNDING_MAX_RUN_MS = '900000'
 $env:FUNDING_OLLAMA_TIMEOUT_MS = '240000'
+# Facultatif sur un GPU de 8 Go. La valeur par défaut reste 16384.
+$env:FUNDING_OLLAMA_CONTEXT_TOKENS = '8192'
 npm run validate:live -w @cine/intelligence
 # Diagnostic des sources uniquement, sans inférence
 npm run validate:live -w @cine/intelligence -- --collect-only
@@ -151,6 +153,10 @@ Le rapport JSON indique le modèle installé et son empreinte, les domaines
 consultés, le temps d'analyse, les tentatives et leur durée, les champs extraits
 ou manquants, ainsi que les erreurs par source. Le script vérifie les citations
 à partir du texte collecté avant découpage et renvoie un code non nul si un
-contrôle automatique échoue. La présence littérale d'un extrait doit être
+contrôle automatique échoue. En mode analyse, il exige des faits cités pour au
+moins trois organismes et des preuves issues du HTML et du PDF. Les réponses
+JSON passent par Zod, et un champ invalide ou sans citation exacte est écarté.
+Le rapport distingue les réponses de forme valide et celles qui apportent
+au moins un fait. La présence littérale d'un extrait doit être
 complétée par une vérification humaine de son sens, notamment pour les périodes,
 les montants et les exceptions.

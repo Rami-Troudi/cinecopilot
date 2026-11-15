@@ -18,7 +18,7 @@ const fixture = {
 };
 const extractorReturning = (value) => createFundingExtractor({ chatStructured: async () => value });
 
-test('sends a JSON schema to local Ollama and returns literal excerpts with caller provenance', async () => {
+test('requests JSON from local Ollama and validates exact excerpts and caller provenance', async () => {
   const client = createOllamaClient({
     baseUrl: 'http://127.0.0.1:11434',
     model: 'qwen3.5:9b',
@@ -30,11 +30,11 @@ test('sends a JSON schema to local Ollama and returns literal excerpts with call
       assert.equal(payload.stream, false);
       assert.equal(payload.options.temperature, 0);
       assert.ok(payload.options.num_predict > 0);
-      assert.equal(payload.format.additionalProperties, false);
-      assert.ok(payload.format.required.includes('deadline'));
+      assert.equal(payload.format, 'json');
+      assert.match(payload.messages[0].content, /Allowed keys: .*deadline/);
       assert.deepEqual(payload.messages[1], { role: 'user', content: sourceText });
       assert.ok(!options.body.includes(source.sourceUrl));
-      return Response.json({ done: true, message: { content: JSON.stringify(fixture) } });
+      return Response.json({ done: true, message: { content: JSON.stringify({ allowedFormats: fixture.allowedFormats }) } });
     },
   });
 
@@ -43,13 +43,12 @@ test('sends a JSON schema to local Ollama and returns literal excerpts with call
   assert.equal(result.facts.requiredDirectorNationality, null);
 });
 
-const { deadline, ...missingDeadline } = fixture;
 for (const [label, payload] of [
   ['malformed JSON', '{'],
   ['unknown key', JSON.stringify({ ...fixture, eligible: true })],
-  ['missing fact', JSON.stringify(missingDeadline)],
+  ['non-object JSON', '[]'],
   ['missing quote', JSON.stringify({ ...fixture, allowedFormats: { value: ['DOCUMENTARY'] } })],
-  ['invalid date', JSON.stringify({ ...fixture, deadline: { value: '2026-02-30', excerpt } })],
+  ['invalid date', JSON.stringify({ deadline: { value: '2026-02-30', excerpt } })],
   ['reversed runtime range', JSON.stringify({
     ...fixture, runtimeMin: { value: 90, excerpt }, runtimeMax: { value: 60, excerpt },
   })],
@@ -62,6 +61,76 @@ for (const [label, payload] of [
 test('rejects quotes absent from the document', async () => {
   const payload = JSON.stringify({ ...fixture, allowedFormats: { value: ['DOCUMENTARY'], excerpt: 'Inventé.' } });
   await assert.rejects(extractorReturning(payload)(sourceText, source), { code: 'EVIDENCE_MISMATCH' });
+});
+
+test('discards invalid claims while retaining independent, exactly quoted facts', async () => {
+  const payload = JSON.stringify({
+    allowedFormats: fixture.allowedFormats,
+    deadline: { value: '2026-02-30', excerpt },
+    name: { value: 'Inventé', excerpt: 'Inventé' },
+    grantAmountMax: { value: null, excerpt: null },
+  });
+  const result = await extractorReturning(payload)(sourceText, source);
+  assert.deepEqual(result.facts, fixture);
+  assert.deepEqual(result.rejectedFields.map(({ code }) => code), ['EXTRACTION_INVALID', 'EVIDENCE_MISMATCH']);
+});
+
+test('restores the source spelling when the only quotation difference is the apostrophe', async () => {
+  const text = 'Le candidat réside dans l’un des pays inscrits.';
+  const payload = JSON.stringify({ requiredResidence: {
+    value: 'Un pays inscrit', excerpt: "réside dans l'un des pays inscrits",
+  } });
+  const result = await extractorReturning(payload)(text, source);
+  assert.equal(result.facts.requiredResidence.excerpt, 'réside dans l’un des pays inscrits');
+});
+
+test('rejects an invented minimum, tier-specific cap, unsupported stages and cycle inferred from cutoff', async () => {
+  const minQuote = "Le soutien à cette phase de développement va jusqu'à 7 500 euros.";
+  const maxQuote = 'Le soutien à la (post-)production plafonne à 25 000 euros par projet.';
+  const dateQuote = 'La prochaine date limite est le 10 février 2027.';
+  const payload = JSON.stringify({
+    grantAmountMin: { value: 0, excerpt: minQuote },
+    grantAmountMax: { value: 25_000, excerpt: maxQuote },
+    allowedStages: { value: ['DISTRIBUTION'], excerpt: maxQuote },
+    cycle: { value: '2027', excerpt: dateQuote },
+    deadline: { value: '2027-02-10', excerpt: dateQuote },
+  });
+  const result = await extractorReturning(payload)([minQuote, maxQuote, dateQuote].join(' '), source);
+  assert.equal(result.facts.grantAmountMin, null);
+  assert.equal(result.facts.grantAmountMax, null);
+  assert.equal(result.facts.allowedStages, null);
+  assert.equal(result.facts.cycle, null);
+  assert.equal(result.facts.deadline.value, '2027-02-10');
+  assert.equal(result.rejectedFields.length, 4);
+});
+
+test('keeps an explicitly quoted program-wide grant ceiling', async () => {
+  const excerpt = "L'aide est plafonnée à 25 000 euros.";
+  const payload = JSON.stringify({ grantAmountMax: { value: 25_000, excerpt } });
+  const result = await extractorReturning(payload)(excerpt, source);
+  assert.equal(result.facts.grantAmountMax.value, 25_000);
+});
+
+test('rejects unsupported timezone, date role, document runtime and country role', async () => {
+  const time = 'Soumettre à la date butoir à 23h59 dans le fuseau horaire du candidat.';
+  const effective = 'pour les dossiers déposés à compter du 01 06 2024';
+  const runtime = 'Vous devez soumettre une bande-annonce de 20 minutes maximum.';
+  const geography = 'EASTERN EUROPE Belarus Kosovo Moldova';
+  const budget = 'Budgets under $1.2 million USD';
+  const payload = JSON.stringify({
+    name: { value: 'IBF Classic', excerpt: 'IBF Classic' },
+    deadline: { value: '2027-02-10T23:59:00+00:00', excerpt: time },
+    openDate: { value: '2024-06-01', excerpt: effective },
+    runtimeMax: { value: 20, excerpt: runtime },
+    allowedProjectCountries: { value: ['Belarus', 'Kosovo'], excerpt: geography },
+    currency: { value: 'USD', excerpt: budget },
+  });
+  const result = await extractorReturning(payload)(['IBF Classic', time, effective, runtime, geography, budget].join(' '), source);
+  assert.equal(result.facts.name.value, 'IBF Classic');
+  assert.equal(result.rejectedFields.length, 5);
+  for (const field of ['deadline', 'openDate', 'runtimeMax', 'allowedProjectCountries', 'currency']) {
+    assert.equal(result.facts[field], null);
+  }
 });
 
 test('rejects oversized source text and unlabelled demo metadata before requesting inference', async () => {
