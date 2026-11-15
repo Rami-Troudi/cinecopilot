@@ -21,7 +21,16 @@ For the browser-only workspace in development, run `npm ci` and
 `npm run dev:web`. Team dossiers and official funding require the local API.
 Live discovery and AI assistance use separately configured SearXNG and Ollama.
 
-## Workflows
+## Search from the home page
+
+Enter a public research request for locations, financing, or festivals and
+distribution. The search combines domain-specific public pages, geographic
+results from Wikipedia for locations, and the SearXNG web index when configured.
+Agora shows short excerpts, links and collection dates where it read a page.
+Search works without a model. A missing provider reduces coverage and is shown
+with the results. Open **Espace de travail** for the saved projects and tools.
+
+## Workspace tools
 
 - Create and switch film projects. Record the synopsis, team, budget, stage, and premiere status.
 - Enter funding and festival calls manually, search with configured SearXNG, or collect an excerpt from a public HTML or PDF source for review before saving. Captured excerpts retain the collection date and SHA-256 of the original document. Edit the entries and track applications. The workspace checks entered conditions for deadline, format, stage, country, runtime, and world-premiere requirements where applicable.

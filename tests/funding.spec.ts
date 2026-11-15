@@ -14,7 +14,7 @@ async function capture(page: Page, name: string) {
 
 test("consults official evaluations and reuses stored evidence without web research", async ({ page }) => {
   test.skip(process.env.CINE_FUNDING_E2E !== "1", "Requires a fresh import of the official Phase 5 capture.");
-  await page.goto("/");
+  await page.goto("/espace");
   await page.getByRole("link", { name: "Financements", exact: true }).first().click();
   await expect(page.getByText("exemples illustratifs")).toBeVisible();
   await page.getByLabel("Projet de financement").selectOption(projectId);

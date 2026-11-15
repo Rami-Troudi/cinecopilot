@@ -12,7 +12,7 @@ import { WorkspaceShell } from "../components/workspace-shell";
 export const metadata: Metadata = {
   title: "Agora",
   description:
-    "Votre espace de création audiovisuelle. Financements, festivals et repérage en Tunisie. Démonstration.",
+    "Recherche de lieux, de financements et de festivals pour les projets audiovisuels.",
 };
 export default function RootLayout({
   children,

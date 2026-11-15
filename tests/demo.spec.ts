@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 test('dashboard works without backend and candidacy opens', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/espace');
   await expect(page.getByRole('heading', { name: 'Votre prochain plan commence ici.' })).toBeVisible();
   await expect(page.getByRole('heading', {name:'Plan d’action'})).toBeVisible();
   await page.getByRole('button', { name: 'Préparer ma candidature' }).click();
@@ -29,7 +29,7 @@ test('the action plan reflects saved checklist changes', async ({page}) => {
 });
 test('mobile navigation and layout', async ({page}) => {
   await page.setViewportSize({width:390,height:844});
-  await page.goto('/');
+  await page.goto('/espace');
   await page.getByRole('button', {name:'Ouvrir le menu'}).click();
   await page.getByRole('link', {name:'Festivals & diffusion',exact:true}).click();
   await expect(page.getByRole('heading',{name:'Festivals & diffusion',exact:true})).toBeVisible();

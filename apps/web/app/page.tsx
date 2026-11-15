@@ -1,2 +1,5 @@
-import {Dashboard} from '../components/dashboard';
-export default function Home(){return <Dashboard/>;}
+import { ResearchHome } from "../components/research-home";
+import "./research-home.css";
+export default function Home() {
+  return <ResearchHome />;
+}

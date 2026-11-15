@@ -1,0 +1,211 @@
+.research-home {
+  min-height: 100vh;
+  background: #faf6ee;
+  color: #2d2720;
+}
+.research-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin: auto;
+  max-width: 1120px;
+  padding: 22px 32px;
+}
+.research-brand {
+  display: inline-flex;
+  gap: 9px;
+  align-items: center;
+  font-family: "Playfair Display", serif;
+  font-size: 26px;
+  font-weight: 700;
+  text-decoration: none;
+}
+.research-brand img {
+  border-radius: 7px;
+  background: #3d3228;
+}
+.research-workspace,
+.research-result-links a {
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.research-workspace {
+  color: #65574a;
+  font-size: 13px;
+}
+.research-main {
+  width: min(100% - 40px, 760px);
+  margin: 10vh auto 0;
+  padding-bottom: 48px;
+}
+.research-main h1 {
+  max-width: 16ch;
+  font-family: "Playfair Display", serif;
+  font-weight: 700;
+  font-size: clamp(34px, 6vw, 64px);
+  line-height: 1.07;
+  letter-spacing: -0.035em;
+  margin: 0 0 16px;
+}
+.research-main > p {
+  color: #625649;
+  font-size: 16px;
+  line-height: 1.55;
+  max-width: 63ch;
+  margin: 0 0 24px;
+}
+.research-form {
+  display: grid;
+  gap: 12px;
+  padding: 21px;
+  background: #fffcf7;
+  border: 1px solid #ded2c1;
+  border-radius: 15px;
+}
+.research-categories {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.research-categories button,
+.research-submit,
+.research-cancel {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 9px 12px;
+  border: 1px solid #ddcfbd;
+  border-radius: 8px;
+  font: inherit;
+  cursor: pointer;
+}
+.research-categories button,
+.research-cancel {
+  background: #f8f3e9;
+  color: #453a2f;
+}
+.research-categories button[aria-pressed="true"] {
+  border-color: #8e303a;
+  background: #f6e6e4;
+  color: #782530;
+  font-weight: 650;
+}
+.research-form label {
+  font-weight: 650;
+  font-size: 14px;
+}
+.research-form textarea {
+  resize: vertical;
+  width: 100%;
+  padding: 13px;
+  min-height: 96px;
+  background: #fffdfa;
+  border: 1px solid #d7cbbb;
+  border-radius: 8px;
+  color: inherit;
+  font: inherit;
+}
+.research-form textarea:focus-visible,
+.research-home button:focus-visible,
+.research-home a:focus-visible {
+  outline: 2px solid #8e303a;
+  outline-offset: 3px;
+}
+.research-submit {
+  background: #8a2933;
+  color: white;
+  border-color: #8a2933;
+  font-weight: 650;
+}
+.research-submit:disabled {
+  cursor: default;
+  opacity: 0.65;
+}
+.research-form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.research-form-actions small,
+.research-source,
+.research-status,
+.research-coverage {
+  color: #695a4c;
+  font-size: 13px;
+}
+.research-main .research-status,
+.research-main .research-error {
+  margin: 14px 0 0;
+}
+.research-main .research-error {
+  color: #842833;
+}
+.research-results {
+  margin-top: 28px;
+}
+.research-results h2 {
+  font-size: 25px;
+  margin: 0 0 12px;
+}
+.research-coverage {
+  margin: 0 0 12px;
+}
+.research-coverage summary {
+  cursor: pointer;
+}
+.research-result {
+  border-top: 1px solid #e1d5c6;
+  padding: 16px 0;
+}
+.research-source,
+.research-result-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  align-items: center;
+}
+.research-source span:first-child {
+  font-weight: 650;
+}
+.research-result h3 {
+  font-size: 20px;
+  margin: 6px 0;
+  overflow-wrap: anywhere;
+}
+.research-result p {
+  line-height: 1.55;
+  margin: 0 0 10px;
+  overflow-wrap: anywhere;
+}
+.research-result-links a {
+  font-size: 13px;
+  color: #842833;
+  font-weight: 650;
+}
+@media (max-width: 520px) {
+  .research-header {
+    padding: 14px 18px;
+  }
+  .research-main {
+    margin-top: 6vh;
+    width: calc(100% - 32px);
+  }
+  .research-form {
+    padding: 14px;
+  }
+  .research-categories button {
+    font-size: 13px;
+  }
+  .research-submit {
+    width: 100%;
+  }
+}

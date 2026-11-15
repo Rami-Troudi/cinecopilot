@@ -25,7 +25,7 @@ import { WorkspaceBackup } from "./workspace-backup";
 import { dateLabel } from "../data/demo";
 import { localDate } from "../lib/workspace";
 const navigation = [
-  { href: "/", label: "Vue d’ensemble", icon: House },
+  { href: "/espace", label: "Vue d’ensemble", icon: House },
   { href: "/projets", label: "Mon projet", icon: Clapperboard },
   { href: "/production", label: "Production", icon: CalendarDays },
   { href: "/equipe", label: "Équipe", icon: Users },
@@ -101,6 +101,8 @@ export function WorkspaceShell({ children }: { children: ReactNode }) {
       menuButton?.focus();
     };
   }, [menu]);
+  if (path === "/") return <main id="main">{children}</main>;
+
   return (
     <div className="workspace">
       <a className="skip-link" href="#main">
