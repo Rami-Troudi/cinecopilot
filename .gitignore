@@ -18,3 +18,4 @@ test-results/
 playwright-report/
 apps/web/public/assets/maplibre-gl-worker.mjs
 /.agora/
+brag-output/
