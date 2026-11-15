@@ -4,12 +4,22 @@ Agora is a French-language, single-browser workspace for preparing an independen
 
 ## Run locally
 
+With Node.js 22 or newer on Windows, launch the web app, the SQLite-backed API,
+and the optional intelligence engine from the repository root.
+
 ```powershell
-npm ci
-npm run dev:web
+.\scripts\start-solution.ps1 -FundingCapture
 ```
 
-Open http://localhost:3000. For a production run, use `npm run build:web` and then `npm run start -w @cine/web`.
+Open http://127.0.0.1:3031. The launcher installs missing npm dependencies,
+builds the services, migrates SQLite, and records logs in `.agora`. Use
+`-SkipBuild` with an existing production build. `-FundingCapture` seeds the
+official funding sample when creating the database. Omit it for a fresh
+workspace. The launcher accepts custom ports and a data directory.
+
+For the browser-only workspace in development, run `npm ci` and
+`npm run dev:web`. Team dossiers and official funding require the local API.
+Live discovery and AI assistance use separately configured SearXNG and Ollama.
 
 ## Workflows
 
@@ -18,6 +28,18 @@ Open http://localhost:3000. For a production run, use `npm run build:web` and th
 - Make a festival shortlist, review potential world-premiere conflicts, and export the application checklist and a draft assembled from the project profile.
 - Add location coordinates and scouting notes, maintain a project shortlist, and use the bundled Tunisia boundary map. Open **Outils cartographiques** for measurements, drawing, views, and PNG/GeoJSON exports. Online basemaps and terrain require internet access.
 - Add professional contacts and search across the catalog. The action plan and deadline panel use the active project's saved information.
+- **Production** tracks crew assignments, a scouting agenda, tickets, and reports
+  with a review cycle and Print → Save as PDF.
+- **Équipe** supports local accounts, one-time invitations, and revision-checked
+  shared dossiers. Open it to create the initial account.
+- **Veille** keeps a browser-local watchlist, checks source fingerprints, and
+  shows changes and retry history. Optional scheduled checking runs while
+  Veille is open and visible.
+- **Territoire et logistique** inspects the offline administrative map and
+  imported WGS84 GeoJSON, and compares distances from saved scouting locations
+  to imported service points.
+- **Réseau professionnel** imports and exports CSV contacts. Use the headings
+  Nom, Fonction, Organisation, Pays, E-mail, and Notes.
 
 The sample funding calls, festival dates, and professional profiles are labeled as examples. Add entries from the rules you have reviewed. Compatibility only evaluates the criteria entered in Agora.
 
@@ -37,6 +59,9 @@ npm run lint
 npx playwright install chromium --only-shell
 # Start the web server in another terminal before running the browser suite.
 npm test
+npm run test -w @cine/api
+npm run test -w @cine/intelligence
+node --test apps/web/lib/research-monitor.test.mjs
 ```
 
 `apps/api` and `services/intelligence` are retained alongside the web MVP. The local workspace uses browser storage. The separate official funding view for Les Voix de Carthage uses the local NestJS API and SQLite. See the [official funding setup](apps/web/FUNDING.md). Photo credits are in [ASSETS.md](apps/web/public/assets/ASSETS.md).

@@ -16,6 +16,8 @@ import {
   Menu,
   X,
   Film,
+  CalendarDays,
+  Radar,
 } from "lucide-react";
 import { useWorkspace } from "./workspace-provider";
 import { Modal } from "./ui/modal";
@@ -25,6 +27,9 @@ import { localDate } from "../lib/workspace";
 const navigation = [
   { href: "/", label: "Vue d’ensemble", icon: House },
   { href: "/projets", label: "Mon projet", icon: Clapperboard },
+  { href: "/production", label: "Production", icon: CalendarDays },
+  { href: "/equipe", label: "Équipe", icon: Users },
+  { href: "/veille", label: "Veille", icon: Radar },
   { href: "/financements", label: "Financements", icon: Coins },
   { href: "/festivals", label: "Festivals & diffusion", icon: Tickets },
   { href: "/carte", label: "Carte de tournage", icon: MapPin },

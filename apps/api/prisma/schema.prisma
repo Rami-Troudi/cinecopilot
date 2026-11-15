@@ -191,3 +191,66 @@ model Match {
   @@index([projectId, score])
   @@index([opportunityId])
 }
+
+enum TeamRole {
+  OWNER
+  EDITOR
+  READER
+}
+
+model TeamSettings {
+  id String @id
+}
+
+model TeamUser {
+  id         String @id @default(uuid())
+  email      String @unique
+  name       String
+  secretHash String
+  sessions   TeamSession[]
+  membership TeamMembership[]
+}
+
+model TeamSession {
+  tokenHash  String @id
+  userId     String
+  user       TeamUser @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt  DateTime
+  lastUsedAt DateTime
+
+  @@index([userId])
+}
+
+model TeamProject {
+  id          String @id @default(uuid())
+  title       String
+  notes       String
+  revision    Int @default(0)
+  updatedAt   DateTime @updatedAt
+  members     TeamMembership[]
+  invitations TeamInvitation[]
+}
+
+model TeamMembership {
+  projectId String
+  userId    String
+  role      TeamRole
+  project   TeamProject @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  user      TeamUser @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([projectId, userId])
+  @@index([userId])
+}
+
+model TeamInvitation {
+  id         String @id @default(uuid())
+  projectId  String
+  project    TeamProject @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  email      String
+  role       TeamRole
+  codeHash   String @unique
+  expiresAt  DateTime
+  acceptedAt DateTime?
+
+  @@unique([projectId, email])
+}

@@ -120,12 +120,13 @@ test("discovers a candidate source without sending the project profile", async (
 
 test("saves a project map view and annotation without online tiles", async ({
   page,
+  baseURL,
 }) => {
   const external: string[] = [];
   page.on("request", (request) => {
     if (
       /^https?:/.test(request.url()) &&
-      !request.url().startsWith("http://localhost:3000/")
+      new URL(request.url()).origin !== new URL(baseURL!).origin
     )
       external.push(request.url());
   });

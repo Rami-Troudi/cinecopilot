@@ -38,6 +38,7 @@ import {
   type Festival,
 } from "../lib/workspace";
 import { CallEditor, CallTracking, SourceDetails } from "./call-editor";
+import { ContactTransfer } from "./contact-transfer";
 import { ContactEditor } from "./contact-editor";
 import { LocationEditor } from "./location-editor";
 import { FundingCard } from "./funding-card";
@@ -727,6 +728,9 @@ export function MapPage() {
         <Link className="button" href="/carte/outils">
           Outils cartographiques
         </Link>
+        <Link className="button" href="/carte/territoire">
+          Territoire et logistique
+        </Link>
         <button className="button primary" onClick={() => setEditor("new")}>
           <Plus size={16} /> Nouveau lieu
         </button>
@@ -873,6 +877,7 @@ export function NetworkPage() {
     [selected, setSelected] = useState<string | null>(null),
     [editor, setEditor] = useState<Contact | "new" | null>(null),
     [onlySelected, setOnlySelected] = useState(false);
+  const [transferring, setTransferring] = useState(false);
   useEffect(() => {
     setQuery(params.get("q") ?? "");
   }, [params]);
@@ -895,10 +900,16 @@ export function NetworkPage() {
         description="Rencontrez les compétences et les partenaires qui font avancer votre projet."
       />
       <div className="catalog-toolbar">
+        <button className="button" onClick={() => setTransferring(true)}>
+          Importer ou exporter des contacts
+        </button>
         <button className="button primary" onClick={() => setEditor("new")}>
           <Plus size={16} /> Nouveau contact
         </button>
       </div>
+      {transferring && (
+        <ContactTransfer onClose={() => setTransferring(false)} />
+      )}
       {editor && (
         <ContactEditor
           item={editor === "new" ? undefined : editor}

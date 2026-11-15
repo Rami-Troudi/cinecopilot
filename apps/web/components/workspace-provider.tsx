@@ -22,6 +22,8 @@ import {
   type TrackingStatus,
 } from "../lib/workspace";
 
+import { mergeImportedContacts } from "../lib/contact-csv";
+
 const storageKey = "cinecopilot.workspace.v2";
 const sampleDocuments = {
   Synopsis: "Présent",
@@ -404,6 +406,15 @@ function useWorkspaceState() {
       updateWork((current) => ({
         ...current,
         tracking: { ...current.tracking, [id]: status },
+      }));
+    },
+    importContacts(rows: Parameters<typeof mergeImportedContacts>[1]) {
+      setState((previous) => ({
+        ...previous,
+        catalog: {
+          ...previous.catalog,
+          contacts: mergeImportedContacts(previous.catalog.contacts, rows),
+        },
       }));
     },
     saveRecord<K extends keyof Catalog>(key: K, item: Catalog[K]) {

@@ -134,6 +134,7 @@ test("adds a scouting location and opens it from global search", async ({
 test("exports the local workspace and restores it in a fresh browser context", async ({
   page,
   browser,
+  baseURL,
 }, testInfo) => {
   await page.goto("/projets");
   await page.getByLabel("Titre du projet").fill("Projet à sauvegarder");
@@ -145,7 +146,7 @@ test("exports the local workspace and restores it in a fresh browser context", a
   await (await download).saveAs(backup);
 
   const context = await browser.newContext({
-    baseURL: "http://localhost:3000",
+    baseURL,
   });
   try {
     const clean = await context.newPage();

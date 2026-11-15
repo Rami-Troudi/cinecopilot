@@ -24,10 +24,11 @@ export function isResearchRequest(request: Request) {
 
 export async function readResearchRequest(
   request: Request,
+  maxBytes = 8192,
 ): Promise<Record<string, unknown>> {
   const reader = request.body?.getReader();
   if (!reader) throw new ResearchRequestError("Requête vide.", 400);
-  const buffer = Buffer.alloc(8192);
+  const buffer = Buffer.alloc(maxBytes);
   let size = 0;
   try {
     while (true) {

@@ -1,0 +1,258 @@
+.territory-page .page-heading {
+  align-items: center;
+}
+
+.territory-page .page-heading .button {
+  flex-shrink: 0;
+}
+
+.territory-layout {
+  --territory-map-height: clamp(500px, 58vh, 730px);
+  display: grid;
+  align-items: start;
+  grid-template-columns: minmax(175px, 220px) minmax(260px, 1fr) minmax(
+      185px,
+      240px
+    );
+  gap: 14px;
+}
+
+.territory-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  padding: 15px;
+}
+
+.territory-card h4 {
+  margin: 0;
+}
+
+.territory-card p,
+.territory-legend {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.territory-card label {
+  display: grid;
+  gap: 4px;
+  font-weight: 600;
+  font-size: 13px;
+}
+
+.territory-card input:not([type="checkbox"]),
+.territory-card select {
+  width: 100%;
+  min-width: 0;
+  background: #fffaf1;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  padding: 7px;
+  font-weight: 400;
+}
+
+.territory-card .button {
+  min-width: 0;
+  width: fit-content;
+  min-height: 34px;
+  padding: 5px 8px;
+  font-size: 12px;
+}
+
+.territory-layer {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 12px;
+  overflow-wrap: anywhere;
+}
+
+.territory-layer label {
+  display: flex;
+  align-items: baseline;
+}
+
+.territory-layer label input {
+  accent-color: var(--color-cobalt);
+  margin: 0 4px 0 0;
+}
+
+.territory-layer p {
+  margin: 4px 0 6px;
+}
+
+.territory-layer-actions,
+.territory-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+}
+
+.territory-form {
+  display: grid;
+  gap: 10px;
+}
+
+.territory-card .territory-error {
+  color: #8b2530;
+  overflow-wrap: anywhere;
+}
+
+.territory-map-section {
+  min-width: 0;
+}
+
+.territory-map-frame {
+  position: relative;
+  height: var(--territory-map-height);
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #c6d8dc;
+}
+
+.territory-map-surface {
+  position: absolute;
+  inset: 0;
+}
+
+.territory-map-message {
+  position: absolute;
+  z-index: 1;
+  left: 12px;
+  right: 12px;
+  top: 12px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.territory-legend {
+  margin: 8px 3px 0;
+}
+
+.territory-legend span {
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+}
+
+.territory-legend a {
+  margin-left: auto;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.territory-symbol {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.scout-symbol {
+  background: #a9272f;
+}
+.import-symbol {
+  background: #207d75;
+}
+.link-symbol {
+  width: 16px;
+  height: 0;
+  border-top: 2px dashed #23466d;
+  border-radius: 0;
+}
+
+.territory-inspector dl {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+}
+
+.territory-inspector {
+  max-height: calc(var(--territory-map-height) + 24px);
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+}
+
+.territory-inspector dt {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.territory-inspector dd {
+  margin: 0 0 6px;
+  max-height: 90px;
+  overflow: auto;
+}
+
+.territory-evidence {
+  border-top: 1px solid var(--line);
+  padding-top: 8px;
+}
+
+.territory-evidence summary {
+  margin-bottom: 8px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.territory-hash {
+  font-family: monospace;
+  font-size: 11px;
+}
+
+.territory-source-link {
+  padding: 0;
+  color: var(--color-cobalt);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  width: fit-content;
+  text-align: left;
+}
+
+.territory-logistics {
+  margin-top: 16px;
+}
+
+.territory-logistics label {
+  width: min(100%, 280px);
+}
+
+.territory-table {
+  overflow-x: auto;
+}
+
+.territory-table table {
+  border-collapse: collapse;
+  width: 100%;
+  text-align: left;
+}
+
+.territory-table th,
+.territory-table td {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+@media (max-width: 1160px) {
+  .territory-layout {
+    grid-template-columns: minmax(175px, 210px) minmax(0, 1fr);
+  }
+  .territory-inspector {
+    grid-column: 1 / -1;
+    max-height: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .territory-layout {
+    --territory-map-height: max(340px, 52vh);
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .territory-map-section {
+    grid-row: 1;
+  }
+}

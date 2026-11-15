@@ -11,6 +11,8 @@ import { IntelligenceService } from './intelligence.service';
 import { FundingController, LocalFundingGuard } from './funding/funding.controller';
 import { FundingEngineClient } from './funding/funding-engine.client';
 import { FundingStore } from './funding/funding-store';
+import { TeamController } from "./team/team.controller";
+import { TeamService } from "./team/team.service";
 import { FundingWorker } from './funding/funding-worker';
 
 @Module({
@@ -22,7 +24,8 @@ import { FundingWorker } from './funding/funding-worker';
     NetworkController,
     IntelligenceController,
     FundingController,
+    TeamController,
   ],
-  providers: [PrismaService, DomainService, IntelligenceService, FundingStore, FundingWorker, FundingEngineClient, LocalFundingGuard],
+  providers: [PrismaService, DomainService, IntelligenceService, FundingStore, FundingWorker, FundingEngineClient, LocalFundingGuard, TeamService],
 })
 export class AppModule {}
