@@ -13,6 +13,8 @@ const { AppModule } = require('../dist/app.module');
 const { PrismaService } = require('../dist/prisma.service');
 const { mapFundingProject } = require('../dist/funding/funding-project');
 const { validateAgreement } = require('../dist/funding/funding-contract');
+const { seedCapture } = require('../scripts/seed-funding-demo.cjs');
+const capture = require('../demo/les-voix-de-carthage.json');
 
 const project = 'les-voix-de-carthage';
 const prefix = '/api/projects/' + project;
@@ -173,8 +175,8 @@ test('funding HTTP, mocked intelligence and SQLite migrations', { timeout: 90_00
     method: 'POST', body, headers: { 'content-type': 'application/json', ...(key ? { 'idempotency-key': key } : {}), ...headers },
   });
   async function finish(id) {
-    const until = Date.now() + 12_000;
-    while (Date.now() < until) {
+    const until = performance.now() + 12_000;
+    while (performance.now() < until) {
       const response = await call(prefix + '/funding-runs/' + id);
       assert.equal(response.status, 200);
       if (terminal.has(response.body.status)) return response.body;
@@ -265,6 +267,47 @@ test('funding HTTP, mocked intelligence and SQLite migrations', { timeout: 90_00
     const retried = await finish((await start('retry')).body.id);
     assert.equal(retried.status, 'PARTIAL_SUCCESS');
     assert.equal(retried.attempts, 2);
+  });
+
+  await t.test('re-evaluates a recent official SQLite capture without contacting Intelligence and rejects stale evidence', async (test) => {
+    const now = new Date(capture.evaluatedAt).getTime() + 1_000;
+    test.mock.timers.enable({ apis: ['Date'], now });
+    const archive = await seedCapture(prismaClient);
+    const eacea = 'eacea:tv-online-documentary';
+    const originalId = archive.original.evaluations[eacea];
+    const original = await call(prefix + '/funding-opportunities/' + originalId);
+    assert.equal(original.body.rules.find(({ id }) => id === 'documentary-runtime').status, 'UNKNOWN');
+    assert.equal(original.body.questions.length, 3);
+    assert.equal(original.body.score, null);
+    assert.equal((await start('unknown-source', JSON.stringify({ reuseRunId: randomUUID() }))).status, 404);
+
+    const before = calls.length;
+    const submitted = await start('offline-replay', JSON.stringify({
+      reuseRunId: archive.original.runId,
+      eligibilityProfile: { primaryExploitation: 'TV', creativeDocumentary: true, fundingForProduction: true },
+    }));
+    assert.equal(submitted.status, 202);
+    const done = await finish(submitted.body.id);
+    assert.equal(done.status, 'PARTIAL_SUCCESS');
+    assert.equal(done.diagnostics.reuseRunId, archive.original.runId);
+    assert.equal(done.diagnostics.metrics, undefined);
+    assert.equal(calls.length, before);
+    const updated = (await call(prefix + '/funding-opportunities')).body.find(({ program }) => program.id === eacea);
+    assert.notEqual(updated.id, originalId);
+    const runtime = updated.rules.find(({ id }) => id === 'documentary-runtime');
+    assert.equal(runtime.status, 'PASS');
+    assert.equal(runtime.actual, 72);
+    assert.equal(runtime.evidence[0].page, 12);
+    assert.equal(updated.eligibility, 'NEEDS_REVIEW');
+    assert.equal(updated.score, null);
+    assert.ok(updated.reviewBlockers.includes('MANDATORY_INVENTORY_INCOMPLETE'));
+    assert.deepEqual(await call(prefix + '/funding-opportunities/' + originalId), original);
+
+    test.mock.timers.setTime(now + 25 * 60 * 60_000);
+    const stale = await start('stale', JSON.stringify({ reuseRunId: done.id }));
+    assert.equal(stale.status, 409);
+    assert.equal(stale.body.message, 'funding_evidence_stale');
+    assert.equal(calls.length, before);
   });
 
   await t.test('also deploys a clean database from migrations', () => {

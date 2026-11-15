@@ -27,7 +27,10 @@ const profileSchema = z.strictObject({
   hasCoproduction: z.boolean().nullish(),
 });
 export type EligibilityProfile = z.infer<typeof profileSchema>;
-export const fundingRunBody = z.strictObject({ eligibilityProfile: profileSchema.optional() });
+export const fundingRunBody = z.strictObject({
+  eligibilityProfile: profileSchema.optional(),
+  reuseRunId: z.uuidv4().optional(),
+});
 
 export function mapFundingProject(
   project: Pick<FilmProject, 'country' | 'format' | 'stage' | 'budgetEur' | 'runtimeMinutes'>,
@@ -51,7 +54,8 @@ export function mapFundingProject(
       ...supplied,
       ...(creativeDocumentary != null ? { mandatoryRestrictions: { 'creative-documentary': creativeDocumentary } } : {}),
       ...(fundingForProduction != null || hasCoproduction != null ? { productionRequirements: {
-        'funding-for-production': fundingForProduction ?? undefined, 'has-coproduction': hasCoproduction ?? undefined,
+        ...(fundingForProduction != null ? { 'funding-for-production': fundingForProduction } : {}),
+        ...(hasCoproduction != null ? { 'has-coproduction': hasCoproduction } : {}),
       } } : {}),
     },
   };

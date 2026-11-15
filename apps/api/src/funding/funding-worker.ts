@@ -1,9 +1,9 @@
-import { Injectable, Logger, OnApplicationBootstrap, OnModuleDestroy } from '@nestjs/common';
+import { HttpException, Injectable, Logger, OnApplicationBootstrap, OnModuleDestroy } from '@nestjs/common';
 import type { FundingRun } from '@prisma/client';
 import { FundingEngineClient, FundingEngineError } from './funding-engine.client';
 import type { FundingAnalysis } from './funding-contract';
-import type { mapFundingProject } from './funding-project';
-import { FundingStore, maxAttempts } from './funding-store';
+import { evaluatePersistedFunding } from './funding-replay';
+import { FundingStore, maxAttempts, type FundingJobInput } from './funding-store';
 
 @Injectable()
 export class FundingWorker implements OnApplicationBootstrap, OnModuleDestroy {
@@ -49,10 +49,17 @@ export class FundingWorker implements OnApplicationBootstrap, OnModuleDestroy {
   }
 
   private async execute(run: FundingRun, signal: AbortSignal) {
-    const input = run.input as unknown as ReturnType<typeof mapFundingProject>;
+    const input = run.input as unknown as FundingJobInput;
     let analysis: FundingAnalysis | undefined;
     try {
       signal.throwIfAborted();
+      if (input.reuseRunId) {
+        const saved = await this.store.reusableAnalysis(run.projectId, input.reuseRunId);
+        const replay = await evaluatePersistedFunding(input.evaluation, saved);
+        signal.throwIfAborted();
+        await this.store.finish(run, replay.analysis, replay.evaluation, null);
+        return;
+      }
       analysis = await this.engine.analyze(input, signal);
       const codes = new Set([
         ...analysis.warnings.map(({ code }) => code),
@@ -68,7 +75,9 @@ export class FundingWorker implements OnApplicationBootstrap, OnModuleDestroy {
       signal.throwIfAborted();
       await this.store.finish(run, analysis, result, null);
     } catch (error) {
-      const failure = error instanceof FundingEngineError ? error : new FundingEngineError('FUNDING_JOB_FAILED');
+      const failure = error instanceof FundingEngineError ? error : new FundingEngineError(
+        input.reuseRunId && error instanceof HttpException ? error.message : 'FUNDING_JOB_FAILED',
+      );
       if (this.shutdown.signal.aborted && run.attempts < maxAttempts) {
         await this.store.requeue(run, 'FUNDING_RUN_INTERRUPTED', 0);
       } else if (!signal.aborted && failure.retryable && run.attempts < maxAttempts) {

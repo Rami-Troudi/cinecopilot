@@ -1,5 +1,7 @@
 # Funding Intelligence API
 
+For the shareable demo database, exact frontend contract and offline re-evaluation, see the [frontend handoff](FUNDING_HANDOFF.md).
+
 ## SQLite setup
 
 Use a new SQLite database or upgrade the existing CineCopilot database in place. `DATABASE_URL` defaults to `file:./dev.db`, resolved relative to `apps/api/prisma/schema.prisma`. An absolute SQLite path works for an isolated test.
@@ -57,7 +59,7 @@ if ($items.Count) { Invoke-RestMethod "$base/funding-opportunities/$($items[0].i
 
 New evaluations return `reviewBlockers` for missing official evidence, historical or unknown editions, incomplete mandatory inventories, source conflicts, unresolved scope, and missing project data. The `questions` array attaches a prompt, stable `field`, input `type`, optional `options` and `profileField`, and the affected `ruleIds`. The UI can render these questions independently of the editorial actions that require current official evidence.
 
-After answering, use a new idempotency key and send the supplied fields in `eligibilityProfile`. Saved project fields such as `stage` and `runtimeMinutes` still come from the project. Leave unanswered fields absent or null.
+After answering, use a new idempotency key and send the supplied fields in `eligibilityProfile`. Include the original backend `reuseRunId` to evaluate saved evidence less than 24 hours old without repeating research. Saved project fields such as `stage` and `runtimeMinutes` still come from the project. Leave unanswered fields absent or null.
 
 ```json
 {

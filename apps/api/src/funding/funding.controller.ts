@@ -52,7 +52,9 @@ export class FundingController {
   @Post('funding-runs')
   @HttpCode(202)
   @ApiOperation({ summary: 'Queue a funding analysis and evaluation' })
-  @ApiBody({ required: false, schema: { type: 'object', example: { eligibilityProfile: { primaryExploitation: 'TV' } } } })
+  @ApiBody({ required: false, schema: { type: 'object', example: {
+    reuseRunId: '69d5db85-f3ab-4cae-9534-3dbdf843aee5', eligibilityProfile: { primaryExploitation: 'TV' },
+  } } })
   @ApiHeader({ name: 'Idempotency-Key', required: false })
   start(@Param('projectId') projectId: string, @Headers('idempotency-key') key?: string, @Body() body?: unknown) {
     const parsed = fundingRunBody.safeParse(body === undefined ? {} : body);
@@ -60,7 +62,7 @@ export class FundingController {
     if (key !== undefined && (typeof key !== 'string' || !resourceKey.test(key))) {
       throw new BadRequestException('invalid_idempotency_key');
     }
-    return this.store.enqueue(validateProjectId(projectId), key, parsed.data.eligibilityProfile);
+    return this.store.enqueue(validateProjectId(projectId), key, parsed.data.eligibilityProfile, parsed.data.reuseRunId);
   }
 
   @Get('funding-runs/:runId')

@@ -2,10 +2,11 @@ import { ConflictException, Injectable, NotFoundException, ServiceUnavailableExc
 import { Prisma, type FundingRun } from '@prisma/client';
 import { randomUUID } from 'node:crypto';
 import { PrismaService } from '../prisma.service';
-import type { FundingAnalysis, FundingEngineEvaluation } from './funding-contract';
+import { analysisSchema, type FundingAnalysis, type FundingEngineEvaluation } from './funding-contract';
 import { mapFundingProject, type EligibilityProfile } from './funding-project';
 
 export const maxAttempts = 3;
+export const maxEvidenceAge = 24 * 60 * 60_000;
 const leaseMs = 45_000;
 const maxActive = 16;
 const jobFields = {
@@ -16,6 +17,37 @@ const callInclude = { call: { include: { program: true } } } satisfies Prisma.Fu
 type StoredEvaluation = Prisma.FundingEvaluationGetPayload<{ include: typeof callInclude }>;
 const label = (value: unknown) => typeof value === 'string' && value.trim() ? value : null;
 const json = (value: object) => JSON.parse(JSON.stringify(value)) as Prisma.InputJsonObject;
+export type FundingJobInput = ReturnType<typeof mapFundingProject> & {
+  reuseRunId?: string;
+  archive?: { capturedAt: string; sourceAuditSha256: string; scenario: 'ORIGINAL' | 'HYPOTHETICAL_ANSWERS' };
+};
+
+async function loadEvidence(db: Prisma.TransactionClient, projectId: string, id: string, now = Date.now()) {
+  const run = await db.fundingRun.findFirst({
+    where: { id, projectId },
+    select: { status: true, engineRunId: true, diagnostics: true,
+      documents: { select: { snapshot: true } }, evaluations: { select: { snapshot: true } } },
+  });
+  if (!run) throw new NotFoundException('funding_source_run_not_found');
+  const metadata = run.diagnostics as { analysisStatus?: string; demo?: boolean; warnings?: string[] } | null;
+  if (!['COMPLETED', 'PARTIAL_SUCCESS'].includes(run.status) || !run.evaluations.length || !metadata) {
+    throw new ConflictException('funding_evidence_unavailable');
+  }
+  const program = (snapshot: Prisma.JsonValue) => (snapshot as { program?: unknown } | null)?.program;
+  const analysis = analysisSchema.safeParse({
+    mode: 'ANALYZE', runId: run.engineRunId, status: metadata.analysisStatus, demo: metadata.demo,
+    documents: run.documents.map(({ snapshot }) => snapshot),
+    results: run.evaluations.map(({ snapshot }) => program(snapshot)),
+    warnings: (metadata.warnings ?? []).map((code) => ({ code })),
+  });
+  if (!analysis.success) throw new ConflictException('funding_evidence_unavailable');
+  const collected = analysis.data.documents.filter(({ status }) => status === 'COLLECTED');
+  if (!collected.length || collected.some(({ retrievedAt }) => {
+    const retrieved = Date.parse(retrievedAt ?? '');
+    return !Number.isFinite(retrieved) || retrieved > now || now - retrieved >= maxEvidenceAge;
+  })) throw new ConflictException('funding_evidence_stale');
+  return analysis.data;
+}
 
 function publicEvaluation(projectId: string, row: StoredEvaluation) {
   const { call, snapshot } = row;
@@ -41,7 +73,7 @@ function publicEvaluation(projectId: string, row: StoredEvaluation) {
 export class FundingStore {
   constructor(private readonly prisma: PrismaService) {}
 
-  async enqueue(projectId: string, idempotencyKey?: string, eligibilityProfile?: EligibilityProfile) {
+  async enqueue(projectId: string, idempotencyKey?: string, eligibilityProfile?: EligibilityProfile, reuseRunId?: string) {
     for (let attempt = 0; attempt < 3; attempt++) {
       try {
         return await this.prisma.$transaction(async (tx) => {
@@ -56,10 +88,13 @@ export class FundingStore {
           }
           const project = await tx.filmProject.findUnique({ where: { id: projectId } });
           if (!project) throw new NotFoundException('funding_project_not_found');
+          if (reuseRunId) await loadEvidence(tx, projectId, reuseRunId);
           const count = await tx.fundingRun.count({ where: { activeProjectId: { not: null } } });
           if (count >= maxActive) throw new ServiceUnavailableException('funding_queue_full');
           return tx.fundingRun.create({
-            data: { projectId, activeProjectId: projectId, idempotencyKey, input: json(mapFundingProject(project, eligibilityProfile)) }, select: jobFields,
+            data: { projectId, activeProjectId: projectId, idempotencyKey, availableAt: new Date(),
+              input: json({ ...mapFundingProject(project, eligibilityProfile), reuseRunId }),
+              ...(reuseRunId ? { diagnostics: { reuseRunId } } : {}) }, select: jobFields,
           });
         });
       } catch (error) {
@@ -69,6 +104,10 @@ export class FundingStore {
       }
     }
     throw new ServiceUnavailableException('funding_queue_busy');
+  }
+
+  reusableAnalysis(projectId: string, runId: string) {
+    return loadEvidence(this.prisma, projectId, runId);
   }
 
   async job(projectId: string, id: string) {
@@ -136,11 +175,14 @@ export class FundingStore {
   }
 
   async finish(run: FundingRun, analysis: FundingAnalysis | undefined, result: FundingEngineEvaluation | undefined, errorCode: string | null) {
+    const { reuseRunId, archive } = run.input as unknown as FundingJobInput;
     const diagnostics = analysis ? json({
       analysisStatus: analysis.status, demo: analysis.demo, programs: analysis.results.length,
       warnings: analysis.warnings.map(({ code }) => code),
       extractionErrors: [...new Set(analysis.documents.flatMap((doc) => (doc.extractionErrors ?? []).map(({ code }) => code)))],
       metrics: analysis.metrics,
+      reuseRunId,
+      archive,
     }) : undefined;
     const status = errorCode ? 'FAILED' : analysis?.status === 'PARTIAL_SUCCESS' ? 'PARTIAL_SUCCESS' : 'COMPLETED';
     await this.prisma.$transaction(async (tx) => {
