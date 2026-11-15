@@ -37,6 +37,18 @@ existante. Ports et dossier de données sont paramétrables.
 
 Pour l’interface seule en développement : `npm ci` puis `npm run dev:web`.
 
+### Ouvrir depuis un autre appareil du tailnet
+
+```powershell
+tailscale cert --cert-file D:agora-tlsagora.crt --key-file D:agora-tlsagora.key <machine>.<tailnet>.ts.net
+node scripts/tailnet-proxy.mjs --cert D:agora-tlsagora.crt --key D:agora-tlsagora.key --host <machine>.<tailnet>.ts.net --bind <IP Tailscale>
+```
+
+Le relais HTTPS n’écoute que sur l’adresse Tailscale et ne relaie que l’interface
+(port 3000). Il refuse les requêtes d’une autre origine ; l’API et les services
+d’IA restent en boucle locale. HTTPS est nécessaire : hors localhost, le navigateur
+bloque les fonctions cryptographiques utilisées pour créer projets et contacts.
+
 ## Ce que fait Agora
 
 - **Accueil** : une demande en langage courant (lieux, financements, festivals)
