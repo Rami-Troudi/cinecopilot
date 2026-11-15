@@ -8,6 +8,10 @@ import { IntelligenceController } from './intelligence.controller';
 import { PrismaService } from './prisma.service';
 import { DomainService } from './domain.service';
 import { IntelligenceService } from './intelligence.service';
+import { FundingController, LocalFundingGuard } from './funding/funding.controller';
+import { FundingEngineClient } from './funding/funding-engine.client';
+import { FundingStore } from './funding/funding-store';
+import { FundingWorker } from './funding/funding-worker';
 
 @Module({
   controllers: [
@@ -17,7 +21,8 @@ import { IntelligenceService } from './intelligence.service';
     LocationsController,
     NetworkController,
     IntelligenceController,
+    FundingController,
   ],
-  providers: [PrismaService, DomainService, IntelligenceService],
+  providers: [PrismaService, DomainService, IntelligenceService, FundingStore, FundingWorker, FundingEngineClient, LocalFundingGuard],
 })
 export class AppModule {}

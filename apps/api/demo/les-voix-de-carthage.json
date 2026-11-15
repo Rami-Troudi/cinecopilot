@@ -1,0 +1,1848 @@
+{
+  "capturedAt": "2026-11-15T17:08:00.311Z",
+  "sourceAuditSha256": "094b3f746f5d2a77676f03cca21f1c48a118e40e59c428bcdc672ad7bd6cea34",
+  "analysis": {
+    "runId": "a8529d96-0619-4df9-88f8-51cf3fdf5d5a",
+    "mode": "ANALYZE",
+    "demo": false,
+    "status": "PARTIAL_SUCCESS",
+    "warnings": [
+      {
+        "code": "COLLECTION_INCOMPLETE",
+        "message": "The collection budget left official documents unchecked."
+      }
+    ],
+    "metrics": {
+      "totalMs": 254789,
+      "searchMs": 690,
+      "collectionMs": 35484,
+      "discoveredPrograms": [
+        "eacea:tv-online-documentary",
+        "oif:fonds-image",
+        "afac:documentary-film",
+        "idfa:ibf-classic",
+        "idfa:ibf-europe",
+        "berlinale:wcf-classic",
+        "sundance:documentary-fund",
+        "cnc:cinemas-du-monde"
+      ],
+      "evaluatedCandidates": 5,
+      "modelRequests": 10,
+      "cacheHits": 0,
+      "modelMs": 218610
+    },
+    "documents": [
+      {
+        "requestedUrl": "https://ec.europa.eu/info/funding-tenders/opportunities/docs/2021-2027/crea/wp-call/2027/call-fiche_crea-media-2027-tvonline_en.pdf",
+        "sourceRegistryId": "eacea",
+        "programKey": "eacea:tv-online-documentary",
+        "directory": false,
+        "sourceQuality": "OFFICIAL",
+        "discoveryPath": {
+          "kind": "REGISTRY"
+        },
+        "demo": false,
+        "title": null,
+        "totalPages": 28,
+        "pagesWithoutText": [],
+        "truncated": true,
+        "language": null,
+        "contentType": "application/pdf",
+        "finalUrl": "https://ec.europa.eu/info/funding-tenders/opportunities/docs/2021-2027/crea/wp-call/2027/call-fiche_crea-media-2027-tvonline_en.pdf",
+        "retrievedAt": "2026-11-15T17:03:50.627Z",
+        "lastModified": "Wed, 30 Sep 2026 09:04:03 GMT",
+        "sha256": "e4fb3d3b288efa49dae4f7c9d12c658c5cc3ce502f5036772cdf3c53c937ac04",
+        "cached": false,
+        "status": "COLLECTED",
+        "extractionStatus": "PARTIAL",
+        "applicability": {
+          "organization": "European Education and Culture Executive Agency",
+          "program": "Creative Europe MEDIA · TV and online content · Documentary projects",
+          "cycle": "CREA-MEDIA-2027-TVONLINE-2",
+          "edition": "1.0",
+          "documentType": "PDF",
+          "documentRole": "CALL_REGULATIONS",
+          "publishedOn": "2026-09-30",
+          "effectiveOn": null,
+          "officialUrl": "https://ec.europa.eu/info/funding-tenders/opportunities/docs/2021-2027/crea/wp-call/2027/call-fiche_crea-media-2027-tvonline_en.pdf",
+          "retrievedAt": "2026-11-15T17:03:50.627Z",
+          "status": "CURRENT",
+          "reason": "VERIFIED_EDITION_AND_WINDOW",
+          "evidence": [
+            {
+              "page": 2,
+              "excerpt": "V1.0 – 30.09.2026"
+            },
+            {
+              "page": 8,
+              "excerpt": "Call opening: 30 September 202 6 Deadline for submission: 10 February 2027 – 17:00:00 CET (Brussels) 15 September 2027 – 17:00:00 CET (Brussels)"
+            },
+            {
+              "page": 12,
+              "excerpt": "CREA - MEDIA - 202 7 - TVONLINE - 2: creative documentaries (one - off or series) of a total duration of minimum 50 minutes."
+            }
+          ],
+          "application": {
+            "opensOn": "2026-09-30",
+            "closesOn": "2027-09-15",
+            "timezone": "Europe/Brussels"
+          }
+        },
+        "documentKind": "PROGRAM_SOURCE",
+        "extractionScope": {
+          "page": 12,
+          "fields": [
+            "allowedFormats",
+            "runtimeMin"
+          ],
+          "context": "Only the production activities for the following works intended primarily for the purposes of television or online exploitation are eligible:"
+        },
+        "extractionErrors": [
+          {
+            "code": "EVIDENCE_MISMATCH",
+            "message": "Quote not found for name."
+          },
+          {
+            "code": "EXTRACTION_INVALID",
+            "message": "Invalid field: otherRequirements."
+          }
+        ],
+        "extractedChunks": 1,
+        "informativeChunks": 1,
+        "extractionAttempts": 1,
+        "extractionCacheHits": 0,
+        "extractionMs": 6774,
+        "plannedChunks": 1
+      },
+      {
+        "requestedUrl": "https://www.francophonie.org/industries-culturelles-les-appels-a-projets-2026-8384",
+        "sourceRegistryId": "oif",
+        "programKey": "oif:fonds-image",
+        "directory": true,
+        "sourceQuality": "OFFICIAL",
+        "discoveryPath": {
+          "kind": "REGISTRY"
+        },
+        "demo": false,
+        "title": "Industries culturelles : les appels à projets 2026",
+        "language": "fr",
+        "contentType": "text/html",
+        "finalUrl": "https://www.francophonie.org/industries-culturelles-les-appels-a-projets-2026-8384",
+        "retrievedAt": "2026-11-15T17:03:51.984Z",
+        "lastModified": null,
+        "sha256": "f8c591dcbc1a93dc90eacf69c0af4901334549b94b8e57da71eea8b70da6ef68",
+        "cached": false,
+        "status": "COLLECTED",
+        "extractionStatus": "NOT_REQUESTED",
+        "applicability": {
+          "organization": "Organisation internationale de la Francophonie",
+          "program": "fonds-image",
+          "cycle": null,
+          "edition": null,
+          "documentType": "HTML",
+          "documentRole": null,
+          "publishedOn": null,
+          "effectiveOn": null,
+          "officialUrl": "https://www.francophonie.org/industries-culturelles-les-appels-a-projets-2026-8384",
+          "retrievedAt": "2026-11-15T17:03:51.984Z",
+          "status": "UNKNOWN",
+          "reason": "EDITION_UNRESOLVED",
+          "evidence": []
+        },
+        "documentKind": "DIRECTORY"
+      },
+      {
+        "requestedUrl": "https://www.imagesfrancophones.org/soutiens/fonds-image-de-la-francophonie/reglement",
+        "sourceRegistryId": "oif",
+        "programKey": "oif:fonds-image",
+        "directory": false,
+        "sourceQuality": "OFFICIAL",
+        "discoveryPath": {
+          "kind": "REGISTRY"
+        },
+        "demo": false,
+        "status": "FAILED",
+        "error": {
+          "code": "SOURCE_ACCESS_RESTRICTED",
+          "message": "robots.txt policy could not be checked (HTTP 200)."
+        }
+      },
+      {
+        "requestedUrl": "https://www.francophonie.org/sites/default/files/2026-03/fif_reglement_0226.pdf",
+        "sourceRegistryId": "oif",
+        "programKey": "oif:fonds-image",
+        "directory": true,
+        "sourceQuality": "OFFICIAL",
+        "discoveryPath": {
+          "kind": "REGISTRY"
+        },
+        "demo": false,
+        "title": null,
+        "totalPages": 11,
+        "pagesWithoutText": [],
+        "truncated": false,
+        "language": null,
+        "contentType": "application/pdf",
+        "finalUrl": "https://www.francophonie.org/sites/default/files/2026-03/fif_reglement_0226.pdf",
+        "retrievedAt": "2026-11-15T17:03:54.071Z",
+        "lastModified": "Tue, 10 Mar 2026 10:31:38 GMT",
+        "sha256": "dab8677151d0cda7bb55bdc0f91a6e82b91053a6bb6111207ff5094e05099650",
+        "cached": false,
+        "status": "COLLECTED",
+        "extractionStatus": "SKIPPED_REFERENCE",
+        "applicability": {
+          "organization": "Organisation internationale de la Francophonie",
+          "program": "Fonds Image de la Francophonie",
+          "cycle": null,
+          "edition": "2026-03-02",
+          "documentType": "PDF",
+          "documentRole": "GENERAL_REGULATIONS",
+          "publishedOn": null,
+          "effectiveOn": "2026-03-02",
+          "officialUrl": "https://www.francophonie.org/sites/default/files/2026-03/fif_reglement_0226.pdf",
+          "retrievedAt": "2026-11-15T17:03:54.071Z",
+          "status": "UNKNOWN",
+          "reason": "EDITION_UNRESOLVED",
+          "evidence": [
+            {
+              "page": 1,
+              "excerpt": "Règlement en vigueur à compter du 2 mars 2026"
+            }
+          ]
+        },
+        "documentKind": "REFERENCE"
+      },
+      {
+        "requestedUrl": "https://www.arabculturefund.org/Programs/7/",
+        "sourceRegistryId": "afac",
+        "programKey": "afac:documentary-film",
+        "directory": false,
+        "sourceQuality": "OFFICIAL",
+        "discoveryPath": {
+          "kind": "REGISTRY"
+        },
+        "demo": false,
+        "status": "FAILED",
+        "error": {
+          "code": "SOURCE_ACCESS_RESTRICTED",
+          "message": "Access is disallowed by robots.txt."
+        }
+      },
+      {
+        "requestedUrl": "https://professionals.idfa.nl/en/training-funding/funding/fonds-idfa-bertha-classic/",
+        "sourceRegistryId": "idfa",
+        "programKey": "idfa:ibf-classic",
+        "directory": false,
+        "sourceQuality": "OFFICIAL",
+        "discoveryPath": {
+          "kind": "REGISTRY"
+        },
+        "demo": false,
+        "title": "IDFA Professionals | IBF Classic (en Français)",
+        "language": "en",
+        "contentType": "text/html",
+        "finalUrl": "https://professionals.idfa.nl/en/training-funding/funding/fonds-idfa-bertha-classic/",
+        "retrievedAt": "2026-11-15T17:03:56.109Z",
+        "lastModified": null,
+        "sha256": "0e1c51b372656ec0dc18139e38c4cd06a55e0b9628a25dafda9ed2f134e2fd32",
+        "cached": false,
+        "status": "COLLECTED",
+        "extractionStatus": "PARTIAL",
+        "applicability": {
+          "organization": "IDFA Bertha Fund",
+          "program": "ibf-classic",
+          "cycle": null,
+          "edition": null,
+          "documentType": "HTML",
+          "documentRole": null,
+          "publishedOn": null,
+          "effectiveOn": null,
+          "officialUrl": "https://professionals.idfa.nl/en/training-funding/funding/fonds-idfa-bertha-classic/",
+          "retrievedAt": "2026-11-15T17:03:56.109Z",
+          "status": "UNKNOWN",
+          "reason": "EDITION_UNRESOLVED",
+          "evidence": []
+        },
+        "documentKind": "PROGRAM_SOURCE",
+        "extractionErrors": [
+          {
+            "code": "EVIDENCE_MISMATCH",
+            "message": "cycle: The citation does not identify a funding edition."
+          },
+          {
+            "code": "EVIDENCE_MISMATCH",
+            "message": "deadline: The citation does not establish this application date and precision."
+          },
+          {
+            "code": "EXTRACTION_INVALID",
+            "message": "Invalid field: fundingType."
+          },
+          {
+            "code": "EVIDENCE_MISMATCH",
+            "message": "grantAmountMin: The citation does not state this amount as a program-wide bound."
+          },
+          {
+            "code": "EVIDENCE_MISMATCH",
+            "message": "grantAmountMax: The citation does not state this amount as a program-wide bound."
+          },
+          {
+            "code": "EVIDENCE_MISMATCH",
+            "message": "allowedStages: The citation does not explicitly name every listed stage."
+          },
+          {
+            "code": "EVIDENCE_MISMATCH",
+            "message": "runtimeMin: The duration applies to submitted material or to a cut, rather than to the film."
+          },
+          {
+            "code": "EVIDENCE_MISMATCH",
+            "message": "runtimeMax: The duration applies to submitted material or to a cut, rather than to the film."
+          },
+          {
+            "code": "EVIDENCE_MISMATCH",
+            "message": "allowedProjectCountries: The citation does not name these places for the stated role."
+          },
+          {
+            "code": "EVIDENCE_MISMATCH",
+            "message": "allowedApplicantCountries: The citation does not name these places for the stated role."
+          },
+          {
+            "code": "EVIDENCE_MISMATCH",
+            "message": "requiredDirectorNationality: The citation does not name these places for the stated role."
+          },
+          {
+            "code": "EXTRACTION_INVALID",
+            "message": "Invalid field: requiredResidence."
+          },
+          {
+            "code": "EXTRACTION_INVALID",
+            "message": "Invalid field: legalEntityRequirement."
+          },
+          {
+            "code": "EVIDENCE_MISMATCH",
+            "message": "coproductionRestrictions: Each listed requirement must appear in the same citation with its source wording."
+          },
+          {
+            "code": "EVIDENCE_MISMATCH",
+            "message": "Quote not found for priorFinancingRequirements."
+          },
+          {
+            "code": "EXTRACTION_INVALID",
+            "message": "Invalid field: priorRecipientRestrictions."
+          },
+          {
+            "code": "EXTRACTION_INVALID",
+            "message": "Invalid field: requiredDocuments."
+          },
+          {
+            "code": "EXTRACTION_INVALID",
+            "message": "Invalid field: otherRequirements."
+          },
+          {
+            "code": "EVIDENCE_MISMATCH",
+            "message": "name: The named entity is not stated in the citation."
+          },
+          {
+            "code": "EVIDENCE_MISMATCH",
+            "message": "name: The named entity is not stated in the citation."
+          },
+          {
+            "code": "EVIDENCE_MISMATCH",
+            "message": "Quote not found for allowedFormats."
+          },
+          {
+            "code": "EVIDENCE_MISMATCH",
+            "message": "Quote not found for allowedStages."
+          },
+          {
+            "code": "EVIDENCE_MISMATCH",
+            "message": "Quote not found for runtimeMin."
+          },
+          {
+            "code": "EVIDENCE_MISMATCH",
+            "message": "Quote not found for runtimeMax."
+          },
+          {
+            "code": "EVIDENCE_MISMATCH",
+            "message": "Quote not found for requiredDocuments."
+          },
+          {
+            "code": "EVIDENCE_MISMATCH",
+            "message": "Quote not found for otherRequirements."
+          },
+          {
+            "code": "EVIDENCE_MISMATCH",
+            "message": "The name does not match the program heading."
+          }
+        ],
+        "extractedChunks": 2,
+        "informativeChunks": 1,
+        "extractionAttempts": 4,
+        "extractionCacheHits": 0,
+        "extractionMs": 123029,
+        "plannedChunks": 4,
+        "truncated": false
+      },
+      {
+        "requestedUrl": "https://professionals.idfa.nl/stories/call-for-entries-ibf-europe-minority-co-production/",
+        "sourceRegistryId": "idfa",
+        "programKey": "idfa:ibf-europe",
+        "directory": false,
+        "sourceQuality": "OFFICIAL",
+        "discoveryPath": {
+          "kind": "REGISTRY"
+        },
+        "demo": false,
+        "title": "IDFA Professionals | Call for entries: IBF Europe – Minority Co-Production",
+        "language": "en",
+        "contentType": "text/html",
+        "finalUrl": "https://professionals.idfa.nl/stories/call-for-entries-ibf-europe-minority-co-production/",
+        "retrievedAt": "2026-11-15T17:03:56.646Z",
+        "lastModified": null,
+        "sha256": "fafde6799a7eef17c8aa6ee0bd24cc76f1d305bf29e8ea3ca6259a6897703b2c",
+        "cached": false,
+        "status": "COLLECTED",
+        "extractionStatus": "PARTIAL",
+        "applicability": {
+          "organization": "IDFA Bertha Fund",
+          "program": "IBF Europe – Minority Co-production",
+          "cycle": "2027-01",
+          "edition": "January 2027 official call",
+          "documentType": "HTML",
+          "documentRole": "CALL_ANNOUNCEMENT",
+          "publishedOn": null,
+          "effectiveOn": null,
+          "officialUrl": "https://professionals.idfa.nl/stories/call-for-entries-ibf-europe-minority-co-production/",
+          "retrievedAt": "2026-11-15T17:03:56.646Z",
+          "status": "CURRENT",
+          "reason": "VERIFIED_EDITION_AND_WINDOW",
+          "evidence": [
+            {
+              "page": null,
+              "excerpt": "The IDFA Bertha Fund is now accepting project entries to the IBF Europe – Minority Co-production funding scheme. The deadline is January 15, 2027."
+            },
+            {
+              "page": null,
+              "excerpt": "For the upcoming selection round, projects must be in post-production, from the editing stage through to rough cut."
+            }
+          ],
+          "contentSha256": "263241037e53f7064ff191ff6f2bac9646086407a4bbfcb68c4c7f6bfcddaa91",
+          "application": {
+            "opensOn": "2026-11-15",
+            "closesOn": "2027-01-15",
+            "timezone": "APPLICANT_LOCAL"
+          }
+        },
+        "documentKind": "PROGRAM_SOURCE",
+        "extractionScope": {
+          "page": null,
+          "fields": [
+            "allowedStages"
+          ],
+          "context": "The IDFA Bertha Fund is now accepting project entries to the IBF Europe – Minority Co-production funding scheme. The deadline is January 15, 2027."
+        },
+        "extractionErrors": [],
+        "extractedChunks": 1,
+        "informativeChunks": 1,
+        "extractionAttempts": 1,
+        "extractionCacheHits": 0,
+        "extractionMs": 1316,
+        "plannedChunks": 1,
+        "truncated": false
+      },
+      {
+        "requestedUrl": "https://cdn2.assets-servd.host/idfa-cms/production/uploads/Professionals-Training-and-Funding/IBF-Europe-Country-List-2027.pdf?dm=1791887236",
+        "sourceRegistryId": "idfa",
+        "programKey": "idfa:ibf-europe",
+        "directory": true,
+        "sourceQuality": "OFFICIAL",
+        "discoveryPath": {
+          "kind": "REGISTRY"
+        },
+        "demo": false,
+        "title": null,
+        "totalPages": 4,
+        "pagesWithoutText": [],
+        "truncated": false,
+        "language": null,
+        "contentType": "application/pdf",
+        "finalUrl": "https://cdn2.assets-servd.host/idfa-cms/production/uploads/Professionals-Training-and-Funding/IBF-Europe-Country-List-2027.pdf?dm=1791887236",
+        "retrievedAt": "2026-11-15T17:03:58.998Z",
+        "lastModified": "Wed, 11 Nov 2026 00:36:39 GMT",
+        "sha256": "95e90f4535cc578e954e29489fc20c932a4676c6be1089b022952f85d1c7390a",
+        "cached": false,
+        "status": "COLLECTED",
+        "extractionStatus": "SKIPPED_REFERENCE",
+        "applicability": {
+          "organization": "IDFA Bertha Fund",
+          "program": "IBF Europe – Minority Co-production",
+          "cycle": "2027-01",
+          "edition": "2027 country list",
+          "documentType": "PDF",
+          "documentRole": "ELIGIBLE_COUNTRY_ANNEX",
+          "publishedOn": null,
+          "effectiveOn": null,
+          "officialUrl": "https://cdn2.assets-servd.host/idfa-cms/production/uploads/Professionals-Training-and-Funding/IBF-Europe-Country-List-2027.pdf?dm=1791887236",
+          "retrievedAt": "2026-11-15T17:03:58.998Z",
+          "status": "UNKNOWN",
+          "reason": "EDITION_UNRESOLVED",
+          "evidence": [
+            {
+              "page": 1,
+              "excerpt": "IBF Europe : list of eligible countries"
+            }
+          ]
+        },
+        "documentKind": "REFERENCE"
+      },
+      {
+        "requestedUrl": "https://www.berlinale.de/en/wcf/home/welcome.html",
+        "sourceRegistryId": "berlinale",
+        "programKey": null,
+        "directory": true,
+        "sourceQuality": "OFFICIAL",
+        "discoveryPath": {
+          "kind": "REGISTRY"
+        },
+        "demo": false,
+        "status": "FAILED",
+        "error": {
+          "code": "SOURCE_ACCESS_RESTRICTED",
+          "message": "robots.txt policy could not be checked (HTTP 503)."
+        }
+      },
+      {
+        "requestedUrl": "https://www.berlinale.de/en/wcf/funding-programmes/production-support/wcf-classic.html",
+        "sourceRegistryId": "berlinale",
+        "programKey": "berlinale:wcf-classic",
+        "directory": false,
+        "sourceQuality": "OFFICIAL",
+        "discoveryPath": {
+          "kind": "REGISTRY"
+        },
+        "demo": false,
+        "status": "FAILED",
+        "error": {
+          "code": "SOURCE_ACCESS_RESTRICTED",
+          "message": "robots.txt policy could not be checked (HTTP 503)."
+        }
+      },
+      {
+        "requestedUrl": "https://iffr.com/en/hubert-bals-fund/funding-schemes",
+        "sourceRegistryId": "iffr",
+        "programKey": null,
+        "directory": true,
+        "sourceQuality": "OFFICIAL",
+        "discoveryPath": {
+          "kind": "REGISTRY"
+        },
+        "demo": false,
+        "status": "FAILED",
+        "error": {
+          "code": "SOURCE_TIMEOUT",
+          "message": "Public source request timed out."
+        }
+      },
+      {
+        "requestedUrl": "https://www.sundance.org/documentary-fund/",
+        "sourceRegistryId": "sundance",
+        "programKey": "sundance:documentary-fund",
+        "directory": false,
+        "sourceQuality": "OFFICIAL",
+        "discoveryPath": {
+          "kind": "REGISTRY"
+        },
+        "demo": false,
+        "title": "Documentary Fund - sundance.org",
+        "language": "en-US",
+        "contentType": "text/html",
+        "finalUrl": "https://www.sundance.org/documentary-fund/",
+        "retrievedAt": "2026-11-15T17:04:18.101Z",
+        "lastModified": null,
+        "sha256": "c562dbb1189a6b7a9e0b16a8cf82094352105a2917ae56432d13e6b25cfbb5ee",
+        "cached": false,
+        "status": "COLLECTED",
+        "extractionStatus": "PARTIAL",
+        "applicability": {
+          "organization": "Sundance Institute",
+          "program": "documentary-fund",
+          "cycle": null,
+          "edition": null,
+          "documentType": "HTML",
+          "documentRole": null,
+          "publishedOn": null,
+          "effectiveOn": null,
+          "officialUrl": "https://www.sundance.org/documentary-fund/",
+          "retrievedAt": "2026-11-15T17:04:18.101Z",
+          "status": "UNKNOWN",
+          "reason": "EDITION_UNRESOLVED",
+          "evidence": []
+        },
+        "documentKind": "PROGRAM_SOURCE",
+        "extractionErrors": [
+          {
+            "code": "EVIDENCE_MISMATCH",
+            "message": "allowedStages: The citation does not explicitly name every listed stage."
+          },
+          {
+            "code": "EVIDENCE_MISMATCH",
+            "message": "grantAmountMax: The citation does not state this amount as a program-wide bound."
+          },
+          {
+            "code": "EVIDENCE_MISMATCH",
+            "message": "currency: The currency is not tied to an award in the citation."
+          },
+          {
+            "code": "EXTRACTION_INVALID",
+            "message": "Invalid field: otherRequirements."
+          }
+        ],
+        "extractedChunks": 1,
+        "informativeChunks": 1,
+        "extractionAttempts": 1,
+        "extractionCacheHits": 0,
+        "extractionMs": 12139,
+        "plannedChunks": 1,
+        "truncated": false
+      },
+      {
+        "requestedUrl": "https://www.cnc.fr/professionnels/aides-et-financements/multi-sectoriel/production/aide-aux-cinemas-du-monde_190862",
+        "sourceRegistryId": "cnc",
+        "programKey": "cnc:cinemas-du-monde",
+        "directory": false,
+        "sourceQuality": "OFFICIAL",
+        "discoveryPath": {
+          "kind": "REGISTRY"
+        },
+        "demo": false,
+        "title": "Aide aux cinémas du monde (ACM) | CNC",
+        "language": "fr-FR",
+        "contentType": "text/html",
+        "finalUrl": "https://www.cnc.fr/professionnels/aides-et-financements/multi-sectoriel/production/aide-aux-cinemas-du-monde_190862",
+        "retrievedAt": "2026-11-15T17:04:19.802Z",
+        "lastModified": null,
+        "sha256": "855cc4e8eb4a2d5f467ed0f715bc32fc83028bbe3fa9d960ebcc5cdba01b40b1",
+        "cached": false,
+        "status": "COLLECTED",
+        "extractionStatus": "PARTIAL",
+        "applicability": {
+          "organization": "Centre national du cinéma et de l’image animée",
+          "program": "cinemas-du-monde",
+          "cycle": null,
+          "edition": null,
+          "documentType": "HTML",
+          "documentRole": null,
+          "publishedOn": null,
+          "effectiveOn": null,
+          "officialUrl": "https://www.cnc.fr/professionnels/aides-et-financements/multi-sectoriel/production/aide-aux-cinemas-du-monde_190862",
+          "retrievedAt": "2026-11-15T17:04:19.802Z",
+          "status": "UNKNOWN",
+          "reason": "EDITION_UNRESOLVED",
+          "evidence": []
+        },
+        "documentKind": "PROGRAM_SOURCE",
+        "extractionErrors": [
+          {
+            "code": "EVIDENCE_MISMATCH",
+            "message": "Quote not found for allowedStages."
+          },
+          {
+            "code": "EVIDENCE_MISMATCH",
+            "message": "runtimeMin: The duration applies to submitted material or to a cut, rather than to the film."
+          },
+          {
+            "code": "EVIDENCE_MISMATCH",
+            "message": "grantAmountMax: The citation does not state this amount as a program-wide bound."
+          },
+          {
+            "code": "EVIDENCE_MISMATCH",
+            "message": "grantAmountMin: The citation does not state this amount as a program-wide bound."
+          },
+          {
+            "code": "EVIDENCE_MISMATCH",
+            "message": "Quote not found for allowedApplicantCountries."
+          },
+          {
+            "code": "EVIDENCE_MISMATCH",
+            "message": "Quote not found for allowedProjectCountries."
+          },
+          {
+            "code": "EVIDENCE_MISMATCH",
+            "message": "requiredDirectorNationality: The citation does not name these places for the stated role."
+          },
+          {
+            "code": "EVIDENCE_MISMATCH",
+            "message": "languageRequirements: Each listed requirement must appear in the same citation with its source wording."
+          },
+          {
+            "code": "EVIDENCE_MISMATCH",
+            "message": "coproductionRestrictions: Each listed requirement must appear in the same citation with its source wording."
+          },
+          {
+            "code": "EVIDENCE_MISMATCH",
+            "message": "Quote not found for priorFinancingRequirements."
+          },
+          {
+            "code": "EVIDENCE_MISMATCH",
+            "message": "priorRecipientRestrictions: The citation does not establish previous receipt of funding or an award."
+          },
+          {
+            "code": "EVIDENCE_MISMATCH",
+            "message": "Quote not found for otherRequirements."
+          },
+          {
+            "code": "EVIDENCE_MISMATCH",
+            "message": "name: The named entity is not stated in the citation."
+          },
+          {
+            "code": "EVIDENCE_MISMATCH",
+            "message": "openDate: The citation does not establish this application date and precision."
+          },
+          {
+            "code": "EVIDENCE_MISMATCH",
+            "message": "deadline: The citation does not establish this application date and precision."
+          },
+          {
+            "code": "EVIDENCE_MISMATCH",
+            "message": "deadlineTimezone: The citation does not explicitly state this time zone for submission."
+          },
+          {
+            "code": "EVIDENCE_MISMATCH",
+            "message": "Quote not found for allowedFormats."
+          },
+          {
+            "code": "EVIDENCE_MISMATCH",
+            "message": "Quote not found for allowedStages."
+          },
+          {
+            "code": "EXTRACTION_INVALID",
+            "message": "Invalid field: priorFinancingRequirements."
+          },
+          {
+            "code": "EXTRACTION_INVALID",
+            "message": "Invalid field: priorRecipientRestrictions."
+          },
+          {
+            "code": "EXTRACTION_INVALID",
+            "message": "Invalid field: otherRequirements."
+          },
+          {
+            "code": "EVIDENCE_MISMATCH",
+            "message": "An extracted URL is missing from its citation or is not public."
+          }
+        ],
+        "extractedChunks": 3,
+        "informativeChunks": 2,
+        "extractionAttempts": 3,
+        "extractionCacheHits": 0,
+        "extractionMs": 75352,
+        "plannedChunks": 3,
+        "truncated": false
+      },
+      {
+        "requestedUrl": "https://www.cnc.fr/professionnels/aides-et-financements/aide-a-la-coproduction-doeuvres-cinematographiques-francotunisiennes_190766",
+        "sourceRegistryId": "cnc",
+        "programKey": "cnc:franco-tunisian-coproduction",
+        "directory": true,
+        "sourceQuality": "OFFICIAL",
+        "discoveryPath": {
+          "kind": "REGISTRY"
+        },
+        "demo": false,
+        "title": "Aide à la coproduction d’œuvres cinématographiques franco-tunisiennes | CNC",
+        "language": "fr-FR",
+        "contentType": "text/html",
+        "finalUrl": "https://www.cnc.fr/professionnels/aides-et-financements/aide-a-la-coproduction-doeuvres-cinematographiques-francotunisiennes_190766",
+        "retrievedAt": "2026-11-15T17:04:20.701Z",
+        "lastModified": null,
+        "sha256": "b0d564ce5da4bf41e83d16940b196a2673518d54fd2778fab4e582d4b0a9c7cf",
+        "cached": false,
+        "status": "COLLECTED",
+        "extractionStatus": "SKIPPED_HISTORICAL",
+        "applicability": {
+          "organization": "Centre national du cinéma et de l’image animée",
+          "program": "franco-tunisian-coproduction",
+          "cycle": null,
+          "edition": null,
+          "documentType": "HTML",
+          "documentRole": null,
+          "publishedOn": null,
+          "effectiveOn": null,
+          "officialUrl": "https://www.cnc.fr/professionnels/aides-et-financements/aide-a-la-coproduction-doeuvres-cinematographiques-francotunisiennes_190766",
+          "retrievedAt": "2026-11-15T17:04:20.701Z",
+          "status": "UNKNOWN",
+          "reason": "EDITION_UNRESOLVED",
+          "evidence": []
+        },
+        "documentKind": "ARCHIVED_CALL",
+        "callStatus": "CLOSED",
+        "callStatusEvidence": {
+          "excerpt": "Le fonds est désormais clos.",
+          "page": null,
+          "section": "Prochaines Commissions"
+        }
+      },
+      {
+        "requestedUrl": "https://www.imagesfrancophones.org/soutiens/fonds-image-de-la-francophonie/presentation",
+        "sourceRegistryId": "oif",
+        "programKey": "oif:fonds-image",
+        "directory": false,
+        "sourceQuality": "OFFICIAL",
+        "discoveryPath": {
+          "kind": "SEARXNG"
+        },
+        "demo": false,
+        "status": "FAILED",
+        "error": {
+          "code": "SOURCE_ACCESS_RESTRICTED",
+          "message": "robots.txt policy could not be checked (HTTP 200)."
+        }
+      },
+      {
+        "requestedUrl": "https://cdn2.assets-servd.host/idfa-cms/production/uploads/Professionals-Training-and-Funding/IBF-Classic-Country-List-2026.pdf?dm=1767799815",
+        "sourceRegistryId": "idfa",
+        "programKey": "idfa:ibf-classic",
+        "directory": false,
+        "sourceQuality": "OFFICIAL",
+        "discoveryPath": {
+          "kind": "OFFICIAL_LINK",
+          "sourceUrl": "https://professionals.idfa.nl/en/training-funding/funding/fonds-idfa-bertha-classic/",
+          "label": ".css-ibnmnk-Body{white-space:pre-line;font-size:var(--syntax-body-text-l-regular-font-size);line-height:var(--syntax-body-text-l-regular-line-height);font-family:var(--syntax-body-text-l-regular-font-"
+        },
+        "demo": false,
+        "title": null,
+        "totalPages": 5,
+        "pagesWithoutText": [],
+        "truncated": false,
+        "language": null,
+        "contentType": "application/pdf",
+        "finalUrl": "https://cdn2.assets-servd.host/idfa-cms/production/uploads/Professionals-Training-and-Funding/IBF-Classic-Country-List-2026.pdf?dm=1767799815",
+        "retrievedAt": "2026-11-15T17:04:21.680Z",
+        "lastModified": "Sat, 14 Nov 2026 22:58:25 GMT",
+        "sha256": "22816f8b7c759d7eb13f2fc6c7a58eef7294298c20f846aacb5276ee29e7453f",
+        "cached": false,
+        "status": "COLLECTED",
+        "extractionStatus": "SKIPPED_HISTORICAL",
+        "applicability": {
+          "organization": "IDFA Bertha Fund",
+          "program": "IBF Classic",
+          "cycle": "2026",
+          "edition": "Classic 2026",
+          "documentType": "PDF",
+          "documentRole": "ELIGIBLE_COUNTRY_ANNEX",
+          "publishedOn": null,
+          "effectiveOn": null,
+          "officialUrl": "https://cdn2.assets-servd.host/idfa-cms/production/uploads/Professionals-Training-and-Funding/IBF-Classic-Country-List-2026.pdf?dm=1767799815",
+          "retrievedAt": "2026-11-15T17:04:21.680Z",
+          "status": "HISTORICAL",
+          "reason": "SUPERSEDED_CYCLE",
+          "evidence": [
+            {
+              "page": 1,
+              "excerpt": "IDFA Bertha Fund – Classic 2026"
+            }
+          ],
+          "supersededBy": {
+            "cycle": "2027",
+            "officialUrl": "https://professionals.idfa.nl/attending/practical-information/key-dates-for-professionals/",
+            "excerpt": "IBF Classic entries: December – February 10, 2027",
+            "reviewedOn": "2026-11-15"
+          }
+        },
+        "documentKind": "PROGRAM_SOURCE"
+      }
+    ],
+    "results": [
+      {
+        "programKey": "eacea:tv-online-documentary",
+        "sourceRegistryId": "eacea",
+        "nonNullFields": 2,
+        "missingFields": [
+          "name",
+          "organization",
+          "cycle",
+          "officialUrl",
+          "rulesUrl",
+          "openDate",
+          "deadline",
+          "deadlineTimezone",
+          "fundingType",
+          "grantAmountMin",
+          "grantAmountMax",
+          "currency",
+          "allowedProjectCountries",
+          "allowedApplicantCountries",
+          "requiredDirectorNationality",
+          "requiredResidence",
+          "legalEntityRequirement",
+          "allowedStages",
+          "runtimeMax",
+          "languageRequirements",
+          "coproductionRestrictions",
+          "priorFinancingRequirements",
+          "priorRecipientRestrictions",
+          "requiredDocuments",
+          "applicationUrl",
+          "otherRequirements"
+        ],
+        "conflicts": [],
+        "editionConflict": false,
+        "extractionCoverage": "PARTIAL",
+        "callStatus": "UNKNOWN",
+        "facts": {
+          "name": null,
+          "organization": null,
+          "cycle": null,
+          "officialUrl": null,
+          "rulesUrl": null,
+          "openDate": null,
+          "deadline": null,
+          "deadlineTimezone": null,
+          "fundingType": null,
+          "grantAmountMin": null,
+          "grantAmountMax": null,
+          "currency": null,
+          "allowedProjectCountries": null,
+          "allowedApplicantCountries": null,
+          "requiredDirectorNationality": null,
+          "requiredResidence": null,
+          "legalEntityRequirement": null,
+          "allowedFormats": [
+            "DOCUMENTARY"
+          ],
+          "allowedStages": null,
+          "runtimeMin": 50,
+          "runtimeMax": null,
+          "languageRequirements": null,
+          "coproductionRestrictions": null,
+          "priorFinancingRequirements": null,
+          "priorRecipientRestrictions": null,
+          "requiredDocuments": null,
+          "applicationUrl": null,
+          "otherRequirements": null
+        },
+        "currentFacts": {
+          "name": null,
+          "organization": null,
+          "cycle": null,
+          "officialUrl": null,
+          "rulesUrl": null,
+          "openDate": null,
+          "deadline": null,
+          "deadlineTimezone": null,
+          "fundingType": null,
+          "grantAmountMin": null,
+          "grantAmountMax": null,
+          "currency": null,
+          "allowedProjectCountries": null,
+          "allowedApplicantCountries": null,
+          "requiredDirectorNationality": null,
+          "requiredResidence": null,
+          "legalEntityRequirement": null,
+          "allowedFormats": [
+            "DOCUMENTARY"
+          ],
+          "allowedStages": null,
+          "runtimeMin": 50,
+          "runtimeMax": null,
+          "languageRequirements": null,
+          "coproductionRestrictions": null,
+          "priorFinancingRequirements": null,
+          "priorRecipientRestrictions": null,
+          "requiredDocuments": null,
+          "applicationUrl": null,
+          "otherRequirements": null
+        },
+        "evidence": {
+          "allowedFormats": [
+            {
+              "value": [
+                "DOCUMENTARY"
+              ],
+              "excerpt": "creative documentaries (one - off or series)",
+              "sourceUrl": "https://ec.europa.eu/info/funding-tenders/opportunities/docs/2021-2027/crea/wp-call/2027/call-fiche_crea-media-2027-tvonline_en.pdf",
+              "retrievedAt": "2026-11-15T17:03:50.627Z",
+              "verifiedAt": "2026-11-15T17:04:28.453Z",
+              "extractedAt": "2026-11-15T17:04:28.453Z",
+              "page": 12,
+              "section": null,
+              "documentApplicability": {
+                "organization": "European Education and Culture Executive Agency",
+                "program": "Creative Europe MEDIA · TV and online content · Documentary projects",
+                "cycle": "CREA-MEDIA-2027-TVONLINE-2",
+                "edition": "1.0",
+                "documentType": "PDF",
+                "documentRole": "CALL_REGULATIONS",
+                "publishedOn": "2026-09-30",
+                "effectiveOn": null,
+                "officialUrl": "https://ec.europa.eu/info/funding-tenders/opportunities/docs/2021-2027/crea/wp-call/2027/call-fiche_crea-media-2027-tvonline_en.pdf",
+                "retrievedAt": "2026-11-15T17:03:50.627Z",
+                "status": "CURRENT",
+                "reason": "VERIFIED_EDITION_AND_WINDOW",
+                "evidence": [
+                  {
+                    "page": 2,
+                    "excerpt": "V1.0 – 30.09.2026"
+                  },
+                  {
+                    "page": 8,
+                    "excerpt": "Call opening: 30 September 202 6 Deadline for submission: 10 February 2027 – 17:00:00 CET (Brussels) 15 September 2027 – 17:00:00 CET (Brussels)"
+                  },
+                  {
+                    "page": 12,
+                    "excerpt": "CREA - MEDIA - 202 7 - TVONLINE - 2: creative documentaries (one - off or series) of a total duration of minimum 50 minutes."
+                  }
+                ],
+                "application": {
+                  "opensOn": "2026-09-30",
+                  "closesOn": "2027-09-15",
+                  "timezone": "Europe/Brussels"
+                }
+              },
+              "scopeContext": {
+                "page": 12,
+                "excerpt": "Only the production activities for the following works intended primarily for the purposes of television or online exploitation are eligible:",
+                "rule": "CREA - MEDIA - 202 7 - TVONLINE - 2: creative documentaries (one - off or series) of a total duration of minimum 50 minutes."
+              }
+            }
+          ],
+          "runtimeMin": [
+            {
+              "value": 50,
+              "excerpt": "of a total duration of minimum 50 minutes.",
+              "sourceUrl": "https://ec.europa.eu/info/funding-tenders/opportunities/docs/2021-2027/crea/wp-call/2027/call-fiche_crea-media-2027-tvonline_en.pdf",
+              "retrievedAt": "2026-11-15T17:03:50.627Z",
+              "verifiedAt": "2026-11-15T17:04:28.453Z",
+              "extractedAt": "2026-11-15T17:04:28.453Z",
+              "page": 12,
+              "section": null,
+              "documentApplicability": {
+                "organization": "European Education and Culture Executive Agency",
+                "program": "Creative Europe MEDIA · TV and online content · Documentary projects",
+                "cycle": "CREA-MEDIA-2027-TVONLINE-2",
+                "edition": "1.0",
+                "documentType": "PDF",
+                "documentRole": "CALL_REGULATIONS",
+                "publishedOn": "2026-09-30",
+                "effectiveOn": null,
+                "officialUrl": "https://ec.europa.eu/info/funding-tenders/opportunities/docs/2021-2027/crea/wp-call/2027/call-fiche_crea-media-2027-tvonline_en.pdf",
+                "retrievedAt": "2026-11-15T17:03:50.627Z",
+                "status": "CURRENT",
+                "reason": "VERIFIED_EDITION_AND_WINDOW",
+                "evidence": [
+                  {
+                    "page": 2,
+                    "excerpt": "V1.0 – 30.09.2026"
+                  },
+                  {
+                    "page": 8,
+                    "excerpt": "Call opening: 30 September 202 6 Deadline for submission: 10 February 2027 – 17:00:00 CET (Brussels) 15 September 2027 – 17:00:00 CET (Brussels)"
+                  },
+                  {
+                    "page": 12,
+                    "excerpt": "CREA - MEDIA - 202 7 - TVONLINE - 2: creative documentaries (one - off or series) of a total duration of minimum 50 minutes."
+                  }
+                ],
+                "application": {
+                  "opensOn": "2026-09-30",
+                  "closesOn": "2027-09-15",
+                  "timezone": "Europe/Brussels"
+                }
+              },
+              "scopeContext": {
+                "page": 12,
+                "excerpt": "Only the production activities for the following works intended primarily for the purposes of television or online exploitation are eligible:",
+                "rule": "CREA - MEDIA - 202 7 - TVONLINE - 2: creative documentaries (one - off or series) of a total duration of minimum 50 minutes."
+              }
+            }
+          ]
+        },
+        "registeredOrganization": "European Education and Culture Executive Agency",
+        "officialProgramUrl": null,
+        "sourceQuality": "OFFICIAL",
+        "demo": false
+      },
+      {
+        "programKey": "idfa:ibf-classic",
+        "sourceRegistryId": "idfa",
+        "nonNullFields": 3,
+        "missingFields": [
+          "organization",
+          "cycle",
+          "officialUrl",
+          "rulesUrl",
+          "openDate",
+          "deadline",
+          "deadlineTimezone",
+          "fundingType",
+          "grantAmountMin",
+          "grantAmountMax",
+          "allowedProjectCountries",
+          "allowedApplicantCountries",
+          "requiredDirectorNationality",
+          "requiredResidence",
+          "legalEntityRequirement",
+          "allowedStages",
+          "runtimeMin",
+          "runtimeMax",
+          "languageRequirements",
+          "coproductionRestrictions",
+          "priorFinancingRequirements",
+          "priorRecipientRestrictions",
+          "requiredDocuments",
+          "applicationUrl",
+          "otherRequirements"
+        ],
+        "conflicts": [],
+        "editionConflict": false,
+        "extractionCoverage": "PARTIAL",
+        "callStatus": "UNKNOWN",
+        "facts": {
+          "name": "IBF Classic",
+          "organization": null,
+          "cycle": null,
+          "officialUrl": null,
+          "rulesUrl": null,
+          "openDate": null,
+          "deadline": null,
+          "deadlineTimezone": null,
+          "fundingType": null,
+          "grantAmountMin": null,
+          "grantAmountMax": null,
+          "currency": "EUR",
+          "allowedProjectCountries": null,
+          "allowedApplicantCountries": null,
+          "requiredDirectorNationality": null,
+          "requiredResidence": null,
+          "legalEntityRequirement": null,
+          "allowedFormats": [
+            "DOCUMENTARY"
+          ],
+          "allowedStages": null,
+          "runtimeMin": null,
+          "runtimeMax": null,
+          "languageRequirements": null,
+          "coproductionRestrictions": null,
+          "priorFinancingRequirements": null,
+          "priorRecipientRestrictions": null,
+          "requiredDocuments": null,
+          "applicationUrl": null,
+          "otherRequirements": null
+        },
+        "currentFacts": {
+          "name": null,
+          "organization": null,
+          "cycle": null,
+          "officialUrl": null,
+          "rulesUrl": null,
+          "openDate": null,
+          "deadline": null,
+          "deadlineTimezone": null,
+          "fundingType": null,
+          "grantAmountMin": null,
+          "grantAmountMax": null,
+          "currency": null,
+          "allowedProjectCountries": null,
+          "allowedApplicantCountries": null,
+          "requiredDirectorNationality": null,
+          "requiredResidence": null,
+          "legalEntityRequirement": null,
+          "allowedFormats": null,
+          "allowedStages": null,
+          "runtimeMin": null,
+          "runtimeMax": null,
+          "languageRequirements": null,
+          "coproductionRestrictions": null,
+          "priorFinancingRequirements": null,
+          "priorRecipientRestrictions": null,
+          "requiredDocuments": null,
+          "applicationUrl": null,
+          "otherRequirements": null
+        },
+        "evidence": {
+          "name": [
+            {
+              "value": "IBF Classic",
+              "excerpt": "Le fonds de soutien IBF Classic propose des financements aux cinéastes originaires de et résidant dans l’un des pays figurant sur la liste des pays IBF Classic.",
+              "sourceUrl": "https://professionals.idfa.nl/en/training-funding/funding/fonds-idfa-bertha-classic/",
+              "retrievedAt": "2026-11-15T17:03:56.109Z",
+              "verifiedAt": "2026-11-15T17:05:21.834Z",
+              "extractedAt": "2026-11-15T17:05:21.834Z",
+              "page": null,
+              "section": "IBF Classic (en Français)",
+              "documentApplicability": {
+                "organization": "IDFA Bertha Fund",
+                "program": "ibf-classic",
+                "cycle": null,
+                "edition": null,
+                "documentType": "HTML",
+                "documentRole": null,
+                "publishedOn": null,
+                "effectiveOn": null,
+                "officialUrl": "https://professionals.idfa.nl/en/training-funding/funding/fonds-idfa-bertha-classic/",
+                "retrievedAt": "2026-11-15T17:03:56.109Z",
+                "status": "UNKNOWN",
+                "reason": "EDITION_UNRESOLVED",
+                "evidence": []
+              }
+            }
+          ],
+          "currency": [
+            {
+              "value": "EUR",
+              "excerpt": "Le soutien à cette phase de développement va jusqu'à 7 500 euros.",
+              "sourceUrl": "https://professionals.idfa.nl/en/training-funding/funding/fonds-idfa-bertha-classic/",
+              "retrievedAt": "2026-11-15T17:03:56.109Z",
+              "verifiedAt": "2026-11-15T17:05:21.834Z",
+              "extractedAt": "2026-11-15T17:05:21.834Z",
+              "page": null,
+              "section": "Catégories IBF Classic",
+              "documentApplicability": {
+                "organization": "IDFA Bertha Fund",
+                "program": "ibf-classic",
+                "cycle": null,
+                "edition": null,
+                "documentType": "HTML",
+                "documentRole": null,
+                "publishedOn": null,
+                "effectiveOn": null,
+                "officialUrl": "https://professionals.idfa.nl/en/training-funding/funding/fonds-idfa-bertha-classic/",
+                "retrievedAt": "2026-11-15T17:03:56.109Z",
+                "status": "UNKNOWN",
+                "reason": "EDITION_UNRESOLVED",
+                "evidence": []
+              }
+            }
+          ],
+          "allowedFormats": [
+            {
+              "value": [
+                "DOCUMENTARY"
+              ],
+              "excerpt": "Le programme cible les projets de documentaires tout au long de leur évolution, de la phase de développement jusqu'aux étapes finales de post-production.",
+              "sourceUrl": "https://professionals.idfa.nl/en/training-funding/funding/fonds-idfa-bertha-classic/",
+              "retrievedAt": "2026-11-15T17:03:56.109Z",
+              "verifiedAt": "2026-11-15T17:05:21.834Z",
+              "extractedAt": "2026-11-15T17:05:21.834Z",
+              "page": null,
+              "section": "IBF Classic (en Français)",
+              "documentApplicability": {
+                "organization": "IDFA Bertha Fund",
+                "program": "ibf-classic",
+                "cycle": null,
+                "edition": null,
+                "documentType": "HTML",
+                "documentRole": null,
+                "publishedOn": null,
+                "effectiveOn": null,
+                "officialUrl": "https://professionals.idfa.nl/en/training-funding/funding/fonds-idfa-bertha-classic/",
+                "retrievedAt": "2026-11-15T17:03:56.109Z",
+                "status": "UNKNOWN",
+                "reason": "EDITION_UNRESOLVED",
+                "evidence": []
+              }
+            }
+          ]
+        },
+        "registeredOrganization": "IDFA Bertha Fund",
+        "officialProgramUrl": "https://professionals.idfa.nl/en/training-funding/funding/fonds-idfa-bertha-classic/",
+        "sourceQuality": "OFFICIAL",
+        "demo": false
+      },
+      {
+        "programKey": "idfa:ibf-europe",
+        "sourceRegistryId": "idfa",
+        "nonNullFields": 1,
+        "missingFields": [
+          "name",
+          "organization",
+          "cycle",
+          "officialUrl",
+          "rulesUrl",
+          "openDate",
+          "deadline",
+          "deadlineTimezone",
+          "fundingType",
+          "grantAmountMin",
+          "grantAmountMax",
+          "currency",
+          "allowedProjectCountries",
+          "allowedApplicantCountries",
+          "requiredDirectorNationality",
+          "requiredResidence",
+          "legalEntityRequirement",
+          "allowedFormats",
+          "runtimeMin",
+          "runtimeMax",
+          "languageRequirements",
+          "coproductionRestrictions",
+          "priorFinancingRequirements",
+          "priorRecipientRestrictions",
+          "requiredDocuments",
+          "applicationUrl",
+          "otherRequirements"
+        ],
+        "conflicts": [],
+        "editionConflict": false,
+        "extractionCoverage": "PARTIAL",
+        "callStatus": "UNKNOWN",
+        "facts": {
+          "name": null,
+          "organization": null,
+          "cycle": null,
+          "officialUrl": null,
+          "rulesUrl": null,
+          "openDate": null,
+          "deadline": null,
+          "deadlineTimezone": null,
+          "fundingType": null,
+          "grantAmountMin": null,
+          "grantAmountMax": null,
+          "currency": null,
+          "allowedProjectCountries": null,
+          "allowedApplicantCountries": null,
+          "requiredDirectorNationality": null,
+          "requiredResidence": null,
+          "legalEntityRequirement": null,
+          "allowedFormats": null,
+          "allowedStages": [
+            "POST_PRODUCTION"
+          ],
+          "runtimeMin": null,
+          "runtimeMax": null,
+          "languageRequirements": null,
+          "coproductionRestrictions": null,
+          "priorFinancingRequirements": null,
+          "priorRecipientRestrictions": null,
+          "requiredDocuments": null,
+          "applicationUrl": null,
+          "otherRequirements": null
+        },
+        "currentFacts": {
+          "name": null,
+          "organization": null,
+          "cycle": null,
+          "officialUrl": null,
+          "rulesUrl": null,
+          "openDate": null,
+          "deadline": null,
+          "deadlineTimezone": null,
+          "fundingType": null,
+          "grantAmountMin": null,
+          "grantAmountMax": null,
+          "currency": null,
+          "allowedProjectCountries": null,
+          "allowedApplicantCountries": null,
+          "requiredDirectorNationality": null,
+          "requiredResidence": null,
+          "legalEntityRequirement": null,
+          "allowedFormats": null,
+          "allowedStages": [
+            "POST_PRODUCTION"
+          ],
+          "runtimeMin": null,
+          "runtimeMax": null,
+          "languageRequirements": null,
+          "coproductionRestrictions": null,
+          "priorFinancingRequirements": null,
+          "priorRecipientRestrictions": null,
+          "requiredDocuments": null,
+          "applicationUrl": null,
+          "otherRequirements": null
+        },
+        "evidence": {
+          "allowedStages": [
+            {
+              "value": [
+                "POST_PRODUCTION"
+              ],
+              "excerpt": "projects must be in post-production, from the editing stage through to rough cut.",
+              "sourceUrl": "https://professionals.idfa.nl/stories/call-for-entries-ibf-europe-minority-co-production/",
+              "retrievedAt": "2026-11-15T17:03:56.646Z",
+              "verifiedAt": "2026-11-15T17:05:23.151Z",
+              "extractedAt": "2026-11-15T17:05:23.151Z",
+              "page": null,
+              "section": "Call for entries: IBF Europe – Minority Co-Production",
+              "documentApplicability": {
+                "organization": "IDFA Bertha Fund",
+                "program": "IBF Europe – Minority Co-production",
+                "cycle": "2027-01",
+                "edition": "January 2027 official call",
+                "documentType": "HTML",
+                "documentRole": "CALL_ANNOUNCEMENT",
+                "publishedOn": null,
+                "effectiveOn": null,
+                "officialUrl": "https://professionals.idfa.nl/stories/call-for-entries-ibf-europe-minority-co-production/",
+                "retrievedAt": "2026-11-15T17:03:56.646Z",
+                "status": "CURRENT",
+                "reason": "VERIFIED_EDITION_AND_WINDOW",
+                "evidence": [
+                  {
+                    "page": null,
+                    "excerpt": "The IDFA Bertha Fund is now accepting project entries to the IBF Europe – Minority Co-production funding scheme. The deadline is January 15, 2027."
+                  },
+                  {
+                    "page": null,
+                    "excerpt": "For the upcoming selection round, projects must be in post-production, from the editing stage through to rough cut."
+                  }
+                ],
+                "contentSha256": "263241037e53f7064ff191ff6f2bac9646086407a4bbfcb68c4c7f6bfcddaa91",
+                "application": {
+                  "opensOn": "2026-11-15",
+                  "closesOn": "2027-01-15",
+                  "timezone": "APPLICANT_LOCAL"
+                }
+              },
+              "scopeContext": {
+                "page": null,
+                "excerpt": "The IDFA Bertha Fund is now accepting project entries to the IBF Europe – Minority Co-production funding scheme. The deadline is January 15, 2027.",
+                "rule": "For the upcoming selection round, projects must be in post-production, from the editing stage through to rough cut."
+              }
+            }
+          ]
+        },
+        "registeredOrganization": "IDFA Bertha Fund",
+        "officialProgramUrl": "https://professionals.idfa.nl/stories/call-for-entries-ibf-europe-minority-co-production/",
+        "sourceQuality": "OFFICIAL",
+        "demo": false
+      },
+      {
+        "programKey": "sundance:documentary-fund",
+        "sourceRegistryId": "sundance",
+        "nonNullFields": 3,
+        "missingFields": [
+          "organization",
+          "cycle",
+          "officialUrl",
+          "rulesUrl",
+          "openDate",
+          "deadline",
+          "deadlineTimezone",
+          "fundingType",
+          "grantAmountMin",
+          "grantAmountMax",
+          "currency",
+          "allowedProjectCountries",
+          "allowedApplicantCountries",
+          "requiredDirectorNationality",
+          "requiredResidence",
+          "legalEntityRequirement",
+          "allowedStages",
+          "runtimeMax",
+          "languageRequirements",
+          "coproductionRestrictions",
+          "priorFinancingRequirements",
+          "priorRecipientRestrictions",
+          "requiredDocuments",
+          "applicationUrl",
+          "otherRequirements"
+        ],
+        "conflicts": [],
+        "editionConflict": false,
+        "extractionCoverage": "PARTIAL",
+        "callStatus": "UNKNOWN",
+        "facts": {
+          "name": "Sundance Institute Documentary Fund",
+          "organization": null,
+          "cycle": null,
+          "officialUrl": null,
+          "rulesUrl": null,
+          "openDate": null,
+          "deadline": null,
+          "deadlineTimezone": null,
+          "fundingType": null,
+          "grantAmountMin": null,
+          "grantAmountMax": null,
+          "currency": null,
+          "allowedProjectCountries": null,
+          "allowedApplicantCountries": null,
+          "requiredDirectorNationality": null,
+          "requiredResidence": null,
+          "legalEntityRequirement": null,
+          "allowedFormats": [
+            "DOCUMENTARY"
+          ],
+          "allowedStages": null,
+          "runtimeMin": 52,
+          "runtimeMax": null,
+          "languageRequirements": null,
+          "coproductionRestrictions": null,
+          "priorFinancingRequirements": null,
+          "priorRecipientRestrictions": null,
+          "requiredDocuments": null,
+          "applicationUrl": null,
+          "otherRequirements": null
+        },
+        "currentFacts": {
+          "name": null,
+          "organization": null,
+          "cycle": null,
+          "officialUrl": null,
+          "rulesUrl": null,
+          "openDate": null,
+          "deadline": null,
+          "deadlineTimezone": null,
+          "fundingType": null,
+          "grantAmountMin": null,
+          "grantAmountMax": null,
+          "currency": null,
+          "allowedProjectCountries": null,
+          "allowedApplicantCountries": null,
+          "requiredDirectorNationality": null,
+          "requiredResidence": null,
+          "legalEntityRequirement": null,
+          "allowedFormats": null,
+          "allowedStages": null,
+          "runtimeMin": null,
+          "runtimeMax": null,
+          "languageRequirements": null,
+          "coproductionRestrictions": null,
+          "priorFinancingRequirements": null,
+          "priorRecipientRestrictions": null,
+          "requiredDocuments": null,
+          "applicationUrl": null,
+          "otherRequirements": null
+        },
+        "evidence": {
+          "name": [
+            {
+              "value": "Sundance Institute Documentary Fund",
+              "excerpt": "The Sundance Institute Documentary Fund is a global granting opportunity that supports independent filmmakers of cinematic documentaries",
+              "sourceUrl": "https://www.sundance.org/documentary-fund/",
+              "retrievedAt": "2026-11-15T17:04:18.101Z",
+              "verifiedAt": "2026-11-15T17:05:35.290Z",
+              "extractedAt": "2026-11-15T17:05:35.290Z",
+              "page": null,
+              "section": "Documentary Fund",
+              "documentApplicability": {
+                "organization": "Sundance Institute",
+                "program": "documentary-fund",
+                "cycle": null,
+                "edition": null,
+                "documentType": "HTML",
+                "documentRole": null,
+                "publishedOn": null,
+                "effectiveOn": null,
+                "officialUrl": "https://www.sundance.org/documentary-fund/",
+                "retrievedAt": "2026-11-15T17:04:18.101Z",
+                "status": "UNKNOWN",
+                "reason": "EDITION_UNRESOLVED",
+                "evidence": []
+              }
+            }
+          ],
+          "allowedFormats": [
+            {
+              "value": [
+                "DOCUMENTARY"
+              ],
+              "excerpt": "We support independent, feature-length documentary films",
+              "sourceUrl": "https://www.sundance.org/documentary-fund/",
+              "retrievedAt": "2026-11-15T17:04:18.101Z",
+              "verifiedAt": "2026-11-15T17:05:35.290Z",
+              "extractedAt": "2026-11-15T17:05:35.290Z",
+              "page": null,
+              "section": "Guidelines & Eligibility",
+              "documentApplicability": {
+                "organization": "Sundance Institute",
+                "program": "documentary-fund",
+                "cycle": null,
+                "edition": null,
+                "documentType": "HTML",
+                "documentRole": null,
+                "publishedOn": null,
+                "effectiveOn": null,
+                "officialUrl": "https://www.sundance.org/documentary-fund/",
+                "retrievedAt": "2026-11-15T17:04:18.101Z",
+                "status": "UNKNOWN",
+                "reason": "EDITION_UNRESOLVED",
+                "evidence": []
+              }
+            }
+          ],
+          "runtimeMin": [
+            {
+              "value": 52,
+              "excerpt": "We support independent, feature-length documentary films (52 minutes and longer)",
+              "sourceUrl": "https://www.sundance.org/documentary-fund/",
+              "retrievedAt": "2026-11-15T17:04:18.101Z",
+              "verifiedAt": "2026-11-15T17:05:35.290Z",
+              "extractedAt": "2026-11-15T17:05:35.290Z",
+              "page": null,
+              "section": "Guidelines & Eligibility",
+              "documentApplicability": {
+                "organization": "Sundance Institute",
+                "program": "documentary-fund",
+                "cycle": null,
+                "edition": null,
+                "documentType": "HTML",
+                "documentRole": null,
+                "publishedOn": null,
+                "effectiveOn": null,
+                "officialUrl": "https://www.sundance.org/documentary-fund/",
+                "retrievedAt": "2026-11-15T17:04:18.101Z",
+                "status": "UNKNOWN",
+                "reason": "EDITION_UNRESOLVED",
+                "evidence": []
+              }
+            }
+          ]
+        },
+        "registeredOrganization": "Sundance Institute",
+        "officialProgramUrl": "https://www.sundance.org/documentary-fund/",
+        "sourceQuality": "OFFICIAL",
+        "demo": false
+      },
+      {
+        "programKey": "cnc:cinemas-du-monde",
+        "sourceRegistryId": "cnc",
+        "nonNullFields": 5,
+        "missingFields": [
+          "cycle",
+          "officialUrl",
+          "rulesUrl",
+          "openDate",
+          "deadline",
+          "deadlineTimezone",
+          "fundingType",
+          "grantAmountMin",
+          "grantAmountMax",
+          "allowedProjectCountries",
+          "allowedApplicantCountries",
+          "requiredDirectorNationality",
+          "requiredResidence",
+          "allowedStages",
+          "runtimeMin",
+          "runtimeMax",
+          "languageRequirements",
+          "coproductionRestrictions",
+          "priorFinancingRequirements",
+          "priorRecipientRestrictions",
+          "requiredDocuments",
+          "applicationUrl",
+          "otherRequirements"
+        ],
+        "conflicts": [],
+        "editionConflict": false,
+        "extractionCoverage": "PARTIAL",
+        "callStatus": "UNKNOWN",
+        "facts": {
+          "name": "Aide aux cinémas du monde (ACM)",
+          "organization": "CNC",
+          "cycle": null,
+          "officialUrl": null,
+          "rulesUrl": null,
+          "openDate": null,
+          "deadline": null,
+          "deadlineTimezone": null,
+          "fundingType": null,
+          "grantAmountMin": null,
+          "grantAmountMax": null,
+          "currency": "EUR",
+          "allowedProjectCountries": null,
+          "allowedApplicantCountries": null,
+          "requiredDirectorNationality": null,
+          "requiredResidence": null,
+          "legalEntityRequirement": "Société de production établie en France",
+          "allowedFormats": [
+            "DOCUMENTARY",
+            "ANIMATION",
+            "FEATURE"
+          ],
+          "allowedStages": null,
+          "runtimeMin": null,
+          "runtimeMax": null,
+          "languageRequirements": null,
+          "coproductionRestrictions": null,
+          "priorFinancingRequirements": null,
+          "priorRecipientRestrictions": null,
+          "requiredDocuments": null,
+          "applicationUrl": null,
+          "otherRequirements": null
+        },
+        "currentFacts": {
+          "name": null,
+          "organization": null,
+          "cycle": null,
+          "officialUrl": null,
+          "rulesUrl": null,
+          "openDate": null,
+          "deadline": null,
+          "deadlineTimezone": null,
+          "fundingType": null,
+          "grantAmountMin": null,
+          "grantAmountMax": null,
+          "currency": null,
+          "allowedProjectCountries": null,
+          "allowedApplicantCountries": null,
+          "requiredDirectorNationality": null,
+          "requiredResidence": null,
+          "legalEntityRequirement": null,
+          "allowedFormats": null,
+          "allowedStages": null,
+          "runtimeMin": null,
+          "runtimeMax": null,
+          "languageRequirements": null,
+          "coproductionRestrictions": null,
+          "priorFinancingRequirements": null,
+          "priorRecipientRestrictions": null,
+          "requiredDocuments": null,
+          "applicationUrl": null,
+          "otherRequirements": null
+        },
+        "evidence": {
+          "name": [
+            {
+              "value": "Aide aux cinémas du monde (ACM)",
+              "excerpt": "Aide aux cinémas du monde (ACM) Créée en 2012, l'Aide aux cinémas du monde (ACM) a pour objectif d’encourager et de soutenir la coproduction internationale de longs métrages de cinéma entre la France et l’ensemble des pays du monde.",
+              "sourceUrl": "https://www.cnc.fr/professionnels/aides-et-financements/multi-sectoriel/production/aide-aux-cinemas-du-monde_190862",
+              "retrievedAt": "2026-11-15T17:04:19.802Z",
+              "verifiedAt": "2026-11-15T17:06:25.445Z",
+              "extractedAt": "2026-11-15T17:06:25.445Z",
+              "page": null,
+              "section": "Aide aux cinémas du monde (ACM)",
+              "documentApplicability": {
+                "organization": "Centre national du cinéma et de l’image animée",
+                "program": "cinemas-du-monde",
+                "cycle": null,
+                "edition": null,
+                "documentType": "HTML",
+                "documentRole": null,
+                "publishedOn": null,
+                "effectiveOn": null,
+                "officialUrl": "https://www.cnc.fr/professionnels/aides-et-financements/multi-sectoriel/production/aide-aux-cinemas-du-monde_190862",
+                "retrievedAt": "2026-11-15T17:04:19.802Z",
+                "status": "UNKNOWN",
+                "reason": "EDITION_UNRESOLVED",
+                "evidence": []
+              }
+            }
+          ],
+          "organization": [
+            {
+              "value": "CNC",
+              "excerpt": "L'attribution des aides est décidée par le Président du CNC après avis de commissions composées de personnalités reconnues de la profession.",
+              "sourceUrl": "https://www.cnc.fr/professionnels/aides-et-financements/multi-sectoriel/production/aide-aux-cinemas-du-monde_190862",
+              "retrievedAt": "2026-11-15T17:04:19.802Z",
+              "verifiedAt": "2026-11-15T17:06:25.445Z",
+              "extractedAt": "2026-11-15T17:06:25.445Z",
+              "page": null,
+              "section": "Descriptif",
+              "documentApplicability": {
+                "organization": "Centre national du cinéma et de l’image animée",
+                "program": "cinemas-du-monde",
+                "cycle": null,
+                "edition": null,
+                "documentType": "HTML",
+                "documentRole": null,
+                "publishedOn": null,
+                "effectiveOn": null,
+                "officialUrl": "https://www.cnc.fr/professionnels/aides-et-financements/multi-sectoriel/production/aide-aux-cinemas-du-monde_190862",
+                "retrievedAt": "2026-11-15T17:04:19.802Z",
+                "status": "UNKNOWN",
+                "reason": "EDITION_UNRESOLVED",
+                "evidence": []
+              }
+            }
+          ],
+          "currency": [
+            {
+              "value": "EUR",
+              "excerpt": "Le montant accordé est plafonné à 300 000 € pour l’aide avant réalisation",
+              "sourceUrl": "https://www.cnc.fr/professionnels/aides-et-financements/multi-sectoriel/production/aide-aux-cinemas-du-monde_190862",
+              "retrievedAt": "2026-11-15T17:04:19.802Z",
+              "verifiedAt": "2026-11-15T17:06:25.445Z",
+              "extractedAt": "2026-11-15T17:06:25.445Z",
+              "page": null,
+              "section": "Descriptif",
+              "documentApplicability": {
+                "organization": "Centre national du cinéma et de l’image animée",
+                "program": "cinemas-du-monde",
+                "cycle": null,
+                "edition": null,
+                "documentType": "HTML",
+                "documentRole": null,
+                "publishedOn": null,
+                "effectiveOn": null,
+                "officialUrl": "https://www.cnc.fr/professionnels/aides-et-financements/multi-sectoriel/production/aide-aux-cinemas-du-monde_190862",
+                "retrievedAt": "2026-11-15T17:04:19.802Z",
+                "status": "UNKNOWN",
+                "reason": "EDITION_UNRESOLVED",
+                "evidence": []
+              }
+            }
+          ],
+          "legalEntityRequirement": [
+            {
+              "value": "Société de production établie en France",
+              "excerpt": "« Chovoré » de M. Alejandro Loayza Grisi (BOLIVIE / ITALIE) Société de production établie en France : Promenades Films",
+              "sourceUrl": "https://www.cnc.fr/professionnels/aides-et-financements/multi-sectoriel/production/aide-aux-cinemas-du-monde_190862",
+              "retrievedAt": "2026-11-15T17:04:19.802Z",
+              "verifiedAt": "2026-11-15T17:07:05.916Z",
+              "extractedAt": "2026-11-15T17:07:05.916Z",
+              "page": null,
+              "section": "1er commission",
+              "documentApplicability": {
+                "organization": "Centre national du cinéma et de l’image animée",
+                "program": "cinemas-du-monde",
+                "cycle": null,
+                "edition": null,
+                "documentType": "HTML",
+                "documentRole": null,
+                "publishedOn": null,
+                "effectiveOn": null,
+                "officialUrl": "https://www.cnc.fr/professionnels/aides-et-financements/multi-sectoriel/production/aide-aux-cinemas-du-monde_190862",
+                "retrievedAt": "2026-11-15T17:04:19.802Z",
+                "status": "UNKNOWN",
+                "reason": "EDITION_UNRESOLVED",
+                "evidence": []
+              }
+            }
+          ],
+          "allowedFormats": [
+            {
+              "value": [
+                "DOCUMENTARY",
+                "ANIMATION",
+                "FEATURE"
+              ],
+              "excerpt": "Elle est réservée aux projets de long métrage de fiction, d’animation, ou de documentaire de création destinés, en France, à une première exploitation en salles.",
+              "sourceUrl": "https://www.cnc.fr/professionnels/aides-et-financements/multi-sectoriel/production/aide-aux-cinemas-du-monde_190862",
+              "retrievedAt": "2026-11-15T17:04:19.802Z",
+              "verifiedAt": "2026-11-15T17:06:25.445Z",
+              "extractedAt": "2026-11-15T17:06:25.445Z",
+              "page": null,
+              "section": "Descriptif",
+              "documentApplicability": {
+                "organization": "Centre national du cinéma et de l’image animée",
+                "program": "cinemas-du-monde",
+                "cycle": null,
+                "edition": null,
+                "documentType": "HTML",
+                "documentRole": null,
+                "publishedOn": null,
+                "effectiveOn": null,
+                "officialUrl": "https://www.cnc.fr/professionnels/aides-et-financements/multi-sectoriel/production/aide-aux-cinemas-du-monde_190862",
+                "retrievedAt": "2026-11-15T17:04:19.802Z",
+                "status": "UNKNOWN",
+                "reason": "EDITION_UNRESOLVED",
+                "evidence": []
+              }
+            }
+          ]
+        },
+        "registeredOrganization": "Centre national du cinéma et de l’image animée",
+        "officialProgramUrl": "https://www.cnc.fr/professionnels/aides-et-financements/multi-sectoriel/production/aide-aux-cinemas-du-monde_190862",
+        "sourceQuality": "OFFICIAL",
+        "demo": false
+      }
+    ]
+  },
+  "evaluatedAt": "2026-11-15T17:08:00.301Z",
+  "expected": {
+    "eacea:tv-online-documentary": "NEEDS_REVIEW",
+    "idfa:ibf-classic": "NEEDS_REVIEW",
+    "idfa:ibf-europe": "INELIGIBLE",
+    "sundance:documentary-fund": "NEEDS_REVIEW",
+    "cnc:cinemas-du-monde": "NEEDS_REVIEW"
+  }
+}
