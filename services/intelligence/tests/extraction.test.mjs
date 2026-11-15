@@ -142,6 +142,35 @@ test('distinguishes an annex edition and related program from the page title', (
   assert.equal(matchesProgramHeading('Sundance Institute Documentary Fund', ['Documentary Fund']), true);
 });
 
+test('a limit on repeat applications does not prove a restriction on prior funding recipients', () => {
+  assert.ok(claimIssue('priorRecipientRestrictions', {
+    value: ['No more than two submissions'],
+    excerpt: 'Un même projet du même réalisateur ne peut faire l’objet de plus de deux demandes.',
+  }));
+  assert.equal(claimIssue('priorRecipientRestrictions', {
+    value: ['Projects already awarded this grant cannot apply'],
+    excerpt: 'Projects already awarded this grant cannot apply.',
+  }), null);
+});
+
+test('an exact citation cannot support a different role or extra list items', () => {
+  assert.ok(claimIssue('allowedFormats', {
+    value: ['DOCUMENTARY'], excerpt: 'Selected filmmakers must display the grant logo in the credits of the documentary.',
+  }));
+  assert.ok(claimIssue('priorFinancingRequirements', {
+    value: ['un plan de financement'], excerpt: 'Le dossier doit comprendre un plan de financement.',
+  }));
+  assert.ok(claimIssue('requiredDocuments', {
+    value: ['un synopsis', 'un contrat de coproduction'], excerpt: 'La demande comprend un synopsis.',
+  }));
+  assert.ok(claimIssue('otherRequirements', {
+    value: ['carbon footprint report', 'minimum production budget'], excerpt: 'A carbon footprint report is required.',
+  }));
+  assert.equal(claimIssue('requiredDocuments', {
+    value: ['un synopsis'], excerpt: 'La demande comprend un synopsis.',
+  }), null);
+});
+
 test('rejects oversized source text and unlabelled demo metadata before requesting inference', async () => {
   const extract = createFundingExtractor({ chatStructured: () => assert.fail('Unexpected model request') });
   await assert.rejects(extract('é'.repeat(5001), source), { code: 'SOURCE_UNREADABLE' });

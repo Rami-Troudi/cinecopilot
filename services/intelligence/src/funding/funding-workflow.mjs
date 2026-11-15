@@ -9,6 +9,7 @@ import { searx } from '../research/searxng.mjs';
 import { canonicalUrl } from '../research/url-policy.mjs';
 import { collectDocument } from '../research/web-collector.mjs';
 import { getCallStatus } from './call-status.mjs';
+import { documentApplicability, reviewedEdition } from './document-applicability.mjs';
 import { evidenceChunks, excerptSection } from './evidence-chunks.mjs';
 import { extractFundingFacts } from './extract-funding.mjs';
 import { fundingFactsSchema } from './funding-schema.mjs';
@@ -50,6 +51,7 @@ function comparableUrl(fact) {
 
 function summarize(group, now, demo) {
   const facts = {};
+  const currentFacts = {};
   const evidence = Object.fromEntries(fields.map((field) => [field, []]));
   for (const [field, observation] of group.observations) {
     const entries = evidence[field];
@@ -59,22 +61,28 @@ function summarize(group, now, demo) {
     }
   }
   const conflicts = [];
+  const editionConflict = group.currentEditions.size > 1;
+  const normalized = (observation) => observation.documentApplicability.status !== 'HISTORICAL' &&
+    (!editionConflict || observation.documentApplicability.status !== 'CURRENT') &&
+    (observation.page === null || (observation.documentApplicability.status === 'CURRENT' && observation.scopeContext));
   for (const field of fields) {
     // A linked PDF can have its own title and edition. Keep its evidence without
     // letting those labels rename the parent HTML program or determine its cycle.
-    const scoped = group.pageUrl && identityFields.has(field) ?
-      evidence[field].filter((observation) => observation.page === null) : evidence[field];
+    const scoped = evidence[field].filter((observation) => normalized(observation) &&
+      !(group.pageUrl && identityFields.has(field) && observation.page !== null));
     const alternatives = new Set(scoped.map(({ value }) => compareKey(value)));
+    const current = scoped.filter(({ documentApplicability }) => documentApplicability.status === 'CURRENT');
     if (alternatives.size > 1) conflicts.push(field);
     facts[field] = alternatives.size === 1 ? scoped[0].value : null;
+    currentFacts[field] = current.length ? facts[field] : null;
   }
 
   if (!group.observations.length) return null;
-  if (!evidence.name.length && !group.pageUrl) return null;
+  if (!evidence.name.length && !group.pageUrl && !Object.values(currentFacts).some((value) => value !== null)) return null;
   if (group.requiresFormatEvidence && (!evidence.name.length || !evidence.allowedFormats.length)) return null;
-  const ambiguousDates = conflicts.some((field) => temporalFields.has(field)) || group.incomplete;
-  const datesShareSource = evidence.openDate.some((open) =>
-    evidence.deadline.some((close) => close.sourceUrl === open.sourceUrl));
+  const ambiguousDates = editionConflict || conflicts.some((field) => temporalFields.has(field)) || group.incomplete;
+  const datesShareSource = evidence.openDate.filter(normalized).some((open) =>
+    evidence.deadline.some((close) => normalized(close) && close.sourceUrl === open.sourceUrl));
   const callStatus = ambiguousDates || (facts.openDate && !datesShareSource) ?
     'UNKNOWN' : getCallStatus(facts, now);
   return {
@@ -84,13 +92,15 @@ function summarize(group, now, demo) {
     sourceQuality: demo ? 'DEMO' : 'OFFICIAL',
     officialProgramUrl: group.pageUrl,
     demo,
-    evidenceStatus: conflicts.length ? 'CONFLICT' : 'EXCERPTS_MATCHED',
+    evidenceStatus: editionConflict || conflicts.length ? 'CONFLICT' : 'EXCERPTS_MATCHED',
     extractionCoverage: group.incomplete ? 'PARTIAL' : 'PROCESSED',
     callStatus,
     eligibilityStatus: 'NEEDS_REVIEW',
     facts,
+    currentFacts,
     evidence,
     conflicts,
+    editionConflict,
   };
 }
 
@@ -110,6 +120,7 @@ export function createFundingWorkflow({
     if (!input.success) throw new IntelligenceError('INVALID_PROJECT', 'Invalid funding analysis request.', 400);
     const { project, options } = input.data;
     const collectOnly = options?.collectOnly === true;
+    const asOf = clock();
     const timeLimit = AbortSignal.timeout(maxRunMs);
     const runSignal = signal ? AbortSignal.any([signal, timeLimit]) : timeLimit;
     const warnings = [];
@@ -179,7 +190,7 @@ export function createFundingWorkflow({
       const { source, programId, directory } = item;
       const groupKey = programId ? source.id + ':' + programId : null;
       const group = groupKey && (groups.get(groupKey) ?? {
-        key: groupKey, source, observations: [], pending: [], pageUrl: null, incomplete: false,
+        key: groupKey, source, observations: [], pending: [], currentEditions: new Set(), pageUrl: null, incomplete: false,
         requiresFormatEvidence: item.requiresFormatEvidence,
       });
       if (group) groups.set(groupKey, group);
@@ -194,6 +205,7 @@ export function createFundingWorkflow({
         }, runSignal);
         const { sections, links, ...metadata } = document;
         Object.assign(report, metadata, { status: 'COLLECTED', extractionStatus: 'NOT_REQUESTED' });
+        report.applicability = documentApplicability(document, source, programId, asOf);
         const hashKey = source.id + '|' + programId + '|sha:' + document.sha256;
         const urlKey = source.id + '|' + programId + '|url:' + document.finalUrl;
         if (identities.has(hashKey) || identities.has(urlKey)) {
@@ -202,6 +214,10 @@ export function createFundingWorkflow({
         }
         identities.add(hashKey);
         identities.add(urlKey);
+        if (group && report.applicability.status === 'CURRENT') {
+          const { cycle, edition } = report.applicability;
+          group.currentEditions.add(JSON.stringify([cycle, edition]));
+        }
         if (group && !directory && !group.pageUrl && document.contentType !== 'application/pdf') {
           group.pageUrl = document.finalUrl;
         }
@@ -228,10 +244,24 @@ export function createFundingWorkflow({
           }
         }
         if (!collectOnly && group && !directory) {
+          if (report.applicability.status === 'HISTORICAL') {
+            report.extractionStatus = 'SKIPPED_HISTORICAL';
+            continue;
+          }
+          const scope = report.applicability.status === 'CURRENT' &&
+            reviewedEdition(document, source, programId)?.extractionScope;
+          const target = scope && sections.find(({ page, text }) =>
+            page === scope.page && text.includes(scope.context) && text.includes(scope.rule));
+          let extractionSections = sections;
+          if (scope) {
+            report.extractionScope = { page: scope.page, fields: Object.keys(scope.fields), context: scope.context };
+            extractionSections = target ? [{ ...target, text: scope.context + '\n' + scope.rule }] : [];
+          }
           group.pending.push({
             report,
+            scope,
             headings: [document.title, sections.find(({ section }) => section)?.section],
-            ...evidenceChunks(sections, maxChunks),
+            ...evidenceChunks(extractionSections, maxChunks),
           });
         }
       } catch (error) {
@@ -253,7 +283,7 @@ export function createFundingWorkflow({
     // Round-robin across programs so a long regulation cannot consume the entire inference budget.
     const pending = [];
     for (const group of groups.values()) {
-      for (const { report, chunks, truncated, headings } of group.pending) {
+      for (const { report, chunks, truncated, headings, scope } of group.pending) {
         report.extractionStatus = 'PENDING';
         report.extractionErrors = [];
         report.extractedChunks = 0;
@@ -262,11 +292,11 @@ export function createFundingWorkflow({
         report.extractionMs = 0;
         report.plannedChunks = chunks.length;
         report.truncated = Boolean(report.truncated || truncated);
-        pending.push({ group, report, chunks, headings });
+        pending.push({ group, report, chunks, headings, scope });
       }
     }
     for (let index = 0; index < maxChunks; index++) {
-      for (const { group, report, chunks, headings } of pending) {
+      for (const { group, report, chunks, headings, scope } of pending) {
         const chunk = chunks[index];
         if (!chunk || unavailable || runSignal.aborted) continue;
         const started = performance.now();
@@ -274,12 +304,20 @@ export function createFundingWorkflow({
         try {
           const { facts, rejectedFields = [] } = await extract(chunk.text, {
             sourceUrl: report.finalUrl, retrievedAt: report.retrievedAt, demo, page: chunk.page,
-          }, { signal: runSignal });
+          }, { signal: runSignal, eligibilityContext: scope?.context });
           report.extractionErrors.push(...rejectedFields);
           const verifiedAt = clock().toISOString();
           const previousObservations = group.observations.length;
           for (const [field, fact] of Object.entries(facts)) {
             if (!fact) continue;
+            if (scope && (!Object.hasOwn(scope.fields, field) ||
+                compareKey(scope.fields[field]) !== compareKey(fact.value) ||
+                !scope.rule.includes(fact.excerpt) ||
+                (field === 'runtimeMin' && !/minimum\s+\d+\s+minutes\b/i.test(fact.excerpt)) ||
+                (field === 'allowedFormats' && !/\bcreative documentaries\b/i.test(fact.excerpt)))) {
+              report.extractionErrors.push({ code: 'EVIDENCE_MISMATCH', message: field + ': Claim exceeds the reviewed topic or scope.' });
+              continue;
+            }
             if (field === 'name' && chunk.page === null && !matchesProgramHeading(fact.value, headings)) {
               report.extractionErrors.push({ code: 'EVIDENCE_MISMATCH', message: 'The name does not match the program heading.' });
               continue;
@@ -295,6 +333,8 @@ export function createFundingWorkflow({
               verifiedAt,
               page: chunk.page,
               section: excerptSection(chunk, fact.excerpt),
+              documentApplicability: report.applicability,
+              ...(scope ? { scopeContext: { page: scope.page, excerpt: scope.context, rule: scope.rule } } : {}),
             }]);
           }
           report.extractedChunks++;
@@ -315,19 +355,20 @@ export function createFundingWorkflow({
           { code: 'MODEL_UNAVAILABLE', message: 'Ollama could not complete extraction during this run.' } :
           { code: 'ANALYSIS_TIMEOUT', message: 'The analysis budget left this document unprocessed.' });
       }
-      const partial = report.truncated || report.extractedChunks < report.plannedChunks || report.extractionErrors.length > 0;
+      const partial = Boolean(report.extractionScope) || report.truncated ||
+        report.extractedChunks < report.plannedChunks || report.extractionErrors.length > 0;
       report.extractionStatus = report.extractedChunks ? (partial ? 'PARTIAL' : 'EXTRACTED') : 'FAILED';
       group.incomplete ||= partial;
     }
 
-    const now = clock().getTime();
-    const results = [...groups.values()].map((group) => summarize(group, now, demo)).filter(Boolean);
+    const results = [...groups.values()].map((group) => summarize(group, asOf.getTime(), demo)).filter(Boolean);
     const succeeded = documents.filter(({ status }) => status === 'COLLECTED').length;
     const failed = documents.filter(({ status }) => status === 'FAILED').length;
     const collectedDomains = [...new Set(documents.filter(({ status }) => status === 'COLLECTED')
       .map(({ finalUrl }) => new URL(finalUrl).hostname))].sort();
     const extractionProblems = documents.some(({ extractionStatus }) => ['PARTIAL', 'FAILED'].includes(extractionStatus));
-    const incomplete = failed || warnings.length || extractionProblems || results.some(({ conflicts }) => conflicts.length);
+    const incomplete = failed || warnings.length || extractionProblems ||
+      results.some(({ conflicts, editionConflict }) => conflicts.length || editionConflict);
     const status = !succeeded ? 'FAILED' : incomplete ? 'PARTIAL_SUCCESS' :
       !collectOnly && !results.length ? 'NO_EXTRACTED_OPPORTUNITIES' : 'SUCCESS';
     return {

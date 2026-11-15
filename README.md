@@ -140,7 +140,7 @@ $env:OLLAMA_URL = 'http://127.0.0.1:11434'
 $env:OLLAMA_MODEL = 'qwen3.5:9b'
 $env:FUNDING_MAX_RUN_MS = '900000'
 $env:FUNDING_OLLAMA_TIMEOUT_MS = '240000'
-# Facultatif sur un GPU de 8 Go. La valeur par défaut reste 16384.
+# Valeur par défaut, validée sur un GPU de 8 Go.
 $env:FUNDING_OLLAMA_CONTEXT_TOKENS = '8192'
 npm run validate:live -w @cine/intelligence
 # Diagnostic des sources uniquement, sans inférence
@@ -154,9 +154,18 @@ consultés, le temps d'analyse, les tentatives et leur durée, les champs extrai
 ou manquants, ainsi que les erreurs par source. Le script vérifie les citations
 à partir du texte collecté avant découpage et renvoie un code non nul si un
 contrôle automatique échoue. En mode analyse, il exige des faits cités pour au
-moins trois organismes et des preuves issues du HTML et du PDF. Les réponses
+moins trois organismes, des preuves HTML et un critère d’admissibilité issu
+d’un PDF dont l’édition et le périmètre ont été vérifiés. Les réponses
 JSON passent par Zod, et un champ invalide ou sans citation exacte est écarté.
 Le rapport distingue les réponses de forme valide et celles qui apportent
 au moins un fait. La présence littérale d'un extrait doit être
 complétée par une vérification humaine de son sens, notamment pour les périodes,
 les montants et les exceptions.
+
+L’applicabilité accompagne chaque document collecté et chaque observation.
+`facts` garde les informations HTML à titre documentaire, tandis que
+`currentFacts` exige une édition applicable. Une édition de PDF revue est
+liée à son URL officielle, à son empreinte SHA-256 et à ses passages sources.
+Si l’éditeur remplace le fichier, son applicabilité redevient inconnue
+jusqu’à la prochaine revue. Les PDF historiques restent dans le rapport de
+collecte et sont écartés avant l’inférence.

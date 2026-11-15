@@ -136,15 +136,31 @@ test('collects distinct HTML and PDF sources for a Tunisian documentary, retaini
   assert.equal(bySource.get('afac').evidence.allowedFormats[0].verifiedAt, now().toISOString());
   const idfaResult = bySource.get('idfa');
   assert.equal(idfaResult.callStatus, 'UNKNOWN');
-  assert.equal(idfaResult.evidenceStatus, 'CONFLICT');
-  assert.equal(idfaResult.facts.deadline, null);
+  assert.equal(idfaResult.evidenceStatus, 'EXCERPTS_MATCHED');
+  assert.equal(idfaResult.facts.deadline, '2026-12-31');
+  assert.equal(idfaResult.currentFacts.deadline, null);
   assert.equal(idfaResult.evidence.deadline.length, 2);
   assert.equal(idfaResult.evidence.deadline.find(({ page }) => page !== null).page, 1);
   assert.equal(idfaResult.evidence.requiredResidence[0].page, 2);
   assert.equal(idfaResult.evidence.requiredResidence[0].sourceUrl, pdf);
+  assert.equal(idfaResult.evidence.requiredResidence[0].documentApplicability.status, 'UNKNOWN');
+  assert.equal(idfaResult.facts.requiredResidence, null);
   assert.equal(run.documents.find(({ requestedUrl }) => requestedUrl.endsWith('Classic-Copy.pdf')).status, 'DUPLICATE');
   assert.equal(run.documents.find(({ requestedUrl }) => requestedUrl.endsWith('/demo-closed')).error.code, 'SOURCE_UNAVAILABLE');
   assert.equal(run.documents.find(({ requestedUrl }) => requestedUrl.endsWith('demo-invalid.pdf')).error.code, 'SOURCE_UNREADABLE');
+});
+
+test('reuses cached documents on repeat collection while validating applicability again', async () => {
+  const { analyze, requests } = await environment();
+  const input = { project, options: { collectOnly: true } };
+  const first = await analyze(input);
+  const second = await analyze(input);
+  const firstPdf = first.documents.find(({ finalUrl }) => finalUrl === pdf);
+  const secondPdf = second.documents.find(({ finalUrl }) => finalUrl === pdf);
+  assert.equal(requests.filter((url) => url === pdf).length, 1);
+  assert.equal(secondPdf.cached, true);
+  assert.equal(secondPdf.sha256, firstPdf.sha256);
+  assert.deepEqual(secondPdf.applicability, firstPdf.applicability);
 });
 
 test('discovers an additional audiovisual program on a registered scope using SearXNG', async () => {

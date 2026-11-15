@@ -53,6 +53,19 @@ function confirmCitation(observation) {
   return scoped.map(({ text }) => text).join('\n').includes(observation.excerpt);
 }
 
+function confirmCurrentPdfScope(observation) {
+  const edition = observation.documentApplicability;
+  const scope = observation.scopeContext;
+  if (!scope || edition.status !== 'CURRENT' || !edition.edition || !edition.cycle ||
+      edition.officialUrl !== observation.sourceUrl || edition.retrievedAt !== observation.retrievedAt ||
+      scope.page !== observation.page || !scope.rule.includes(observation.excerpt)) return false;
+  const confirmPassage = (passage) => confirmCitation({
+    sourceUrl: observation.sourceUrl, retrievedAt: observation.retrievedAt, ...passage,
+  });
+  return edition.evidence.length > 0 && edition.evidence.every(confirmPassage) &&
+    confirmPassage(scope) && confirmPassage({ page: scope.page, excerpt: scope.rule });
+}
+
 const [tags, version, search] = await Promise.all([
   probe(ollamaUrl, '/api/tags'),
   probe(ollamaUrl, '/api/version'),
@@ -97,7 +110,8 @@ try {
   const citationFailures = [];
   const citedOrganizations = new Set();
   const citedMediaTypes = new Set();
-  const programs = run.results.map(({ programKey, sourceRegistryId, facts, evidence, conflicts, extractionCoverage, callStatus }) => {
+  const currentPdfEligibility = [];
+  const programs = run.results.map(({ programKey, sourceRegistryId, facts, currentFacts, evidence, conflicts, editionConflict, extractionCoverage, callStatus }) => {
     const missingFields = Object.keys(facts).filter((key) => facts[key] === null);
     for (const [field, observations] of Object.entries(evidence)) {
       for (const observation of observations) {
@@ -105,7 +119,9 @@ try {
         if (!confirmCitation(observation)) citationFailures.push({ programKey, field, sourceUrl: observation.sourceUrl });
       }
       if (facts[field] === null) continue;
-      const cited = observations.filter((item) => confirmCitation(item) &&
+      const cited = observations.filter((item) => confirmCitation(item) && !(editionConflict && item.documentApplicability.status === 'CURRENT') &&
+        item.documentApplicability.status !== 'HISTORICAL' &&
+        (item.page === null || confirmCurrentPdfScope(item)) &&
         JSON.stringify(item.value) === JSON.stringify(facts[field]));
       if (!cited.length) {
         citationFailures.push({ programKey, field, error: 'VALUE_WITHOUT_LITERAL_EVIDENCE' });
@@ -113,13 +129,21 @@ try {
         citedValues++;
         citedOrganizations.add(sourceRegistryId);
         for (const item of cited) {
-          citedMediaTypes.add(captured.get(captureKey(item.sourceUrl, item.retrievedAt)).contentType);
+          const doc = captured.get(captureKey(item.sourceUrl, item.retrievedAt));
+          citedMediaTypes.add(doc.contentType);
+          if (['runtimeMin', 'runtimeMax', 'allowedFormats', 'allowedStages', 'legalEntityRequirement',
+            'requiredDirectorNationality', 'requiredResidence', 'allowedApplicantCountries',
+            'allowedProjectCountries', 'coproductionRestrictions'].includes(field) &&
+            doc.contentType === 'application/pdf' && confirmCurrentPdfScope(item) &&
+            JSON.stringify(item.value) === JSON.stringify(currentFacts[field])) {
+            currentPdfEligibility.push({ programKey, field, ...item });
+          }
         }
       }
     }
     return {
       programKey, sourceRegistryId, nonNullFields: Object.keys(facts).length - missingFields.length,
-      missingFields, conflicts, extractionCoverage, callStatus, facts, evidence,
+      missingFields, conflicts, editionConflict, extractionCoverage, callStatus, facts, currentFacts, evidence,
     };
   });
   const withInference = run.documents.filter(({ extractedChunks }) => extractedChunks > 0);
@@ -139,6 +163,7 @@ try {
     literalFactsFromHtmlAndPdf: citedMediaTypes.has('application/pdf') &&
       [...citedMediaTypes].some((kind) => ['text/html', 'application/xhtml+xml'].includes(kind)),
     literalEvidenceForExtractedValues: citedValues > 0 && citationFailures.length === 0,
+    currentEditionPdfEligibility: currentPdfEligibility.length > 0,
   };
   const runtime = await probe(ollamaUrl, '/api/ps');
   const running = Array.isArray(runtime.body?.models) ?
@@ -154,7 +179,7 @@ try {
       searxng: { httpStatus: search.status, error: search.error,
         hits: Array.isArray(search.body?.results) ? search.body.results.length : null },
     },
-    checks, organizationCount, collectedDomains: run.collectedDomains, checksNeedSemanticReview: true,
+    checks, organizationCount, collectedDomains: run.collectedDomains, checksNeedSemanticReview: true, currentPdfEligibility,
     inference: {
       documents: withInference.length, mediaTypes: kinds,
       citedOrganizations: [...citedOrganizations], citedMediaTypes: [...citedMediaTypes],

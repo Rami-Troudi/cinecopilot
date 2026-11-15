@@ -9,6 +9,17 @@ const phaseEvidence = {
   POST_PRODUCTION: /\bpost[- ]production\b|\(post-\)production\b/,
   DISTRIBUTION: /\b(?:distribution|diffusion|release)\b/,
 };
+const formatEvidence = {
+  SHORT: /\b(?:shorts?|courts? metrages?)\b/,
+  FEATURE: /\b(?:features?|longs? metrages?)\b/,
+  DOCUMENTARY: /\b(?:documentary|documentaries|documentaires?)\b/,
+  ANIMATION: /\b(?:animation|animated)\b/,
+  SERIES: /\b(?:series|serials?)\b/,
+};
+const quotedLists = new Set([
+  'languageRequirements', 'coproductionRestrictions', 'priorFinancingRequirements', 'priorRecipientRestrictions',
+  'requiredDocuments', 'otherRequirements',
+]);
 
 const monthNames = [
   'janvier|january', 'fevrier|february', 'mars|march', 'avril|april', 'mai|may', 'juin|june',
@@ -46,7 +57,7 @@ function containsAmount(excerpt, value) {
   });
 }
 
-export function claimIssue(field, { value, excerpt }) {
+export function claimIssue(field, { value, excerpt }, eligibilityContext = '') {
   const quote = fold(excerpt);
   if (field === 'name' || field === 'organization') {
     const text = quote.replace(/https?:\/\/\S+|\b[\w.+-]+@[\w.-]+\.[a-z]{2,}\b/g, '').replace(/\s+/g, ' ');
@@ -85,6 +96,13 @@ export function claimIssue(field, { value, excerpt }) {
     return 'The citation does not explicitly name every listed stage.';
   }
 
+  if (field === 'allowedFormats' && (
+    value.some((format) => !formatEvidence[format].test(quote)) ||
+    !/\b(?:eligib\w*|admissib\w*|accept\w*|apply|qualif\w*|support|cible|reserve\w*|finance\w*)\b/.test(quote + ' ' + fold(eligibilityContext)) ||
+    /\b(?:not eligible|ineligible|ne sont pas eligibles|non admissibles)\b/.test(quote))) {
+    return 'The citation does not affirm eligibility for every listed format.';
+  }
+
   if ((field === 'runtimeMin' || field === 'runtimeMax') &&
       /\b(?:trailer|teaser|demo|bande-annonce|sample|montage|rough cut|sequence montee)\b/.test(quote)) {
     return 'The duration applies to submitted material or to a cut, rather than to the film.';
@@ -92,6 +110,21 @@ export function claimIssue(field, { value, excerpt }) {
 
   if (field === 'currency' && !/\b(?:grant|award|funding|aide|subvention|financement|soutien|plafond)\b/.test(quote)) {
     return 'The currency is not tied to an award in the citation.';
+  }
+
+  if (field === 'priorRecipientRestrictions' &&
+      !/\b(?:previous recipients?|prior awards?|previously funded|previously (?:received|awarded)|already (?:received|awarded|funded)|deja (?:recu|beneficie|obtenu)|anciens? beneficiaires?)\b/.test(quote)) {
+    return 'The citation does not establish previous receipt of funding or an award.';
+  }
+  if (field === 'priorFinancingRequirements' &&
+      !/\b(?:secured|confirmed|guaranteed|already financed|prior funding|deja finance|financement acquis|financement confirme|financement garanti)\b/.test(quote)) {
+    return 'The citation does not establish a condition on financing already obtained or secured.';
+  }
+  if (quotedLists.has(field)) {
+    const words = (text) => ' ' + fold(text).replace(/[^\p{L}\p{N}]+/gu, ' ').trim() + ' ';
+    if (value.some((item) => !words(quote).includes(words(item)))) {
+      return 'Each listed requirement must appear in the same citation with its source wording.';
+    }
   }
 
   const countryScope = {

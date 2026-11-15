@@ -5,8 +5,41 @@ const ibf = 'https://professionals.idfa.nl/en/training-funding/funding/fonds-idf
 const cncPath = '/professionnels/aides-et-financements/multi-sectoriel/production/aide-aux-cinemas-du-monde_190862';
 const indexed = (id = null) => ({ programId: id, directory: true });
 const program = (programId) => ({ programId, directory: false });
+const creaCall = 'https://ec.europa.eu/info/funding-tenders/opportunities/docs/2021-2027/crea/wp-call/2027/call-fiche_crea-media-2027-tvonline_en.pdf';
+const creaTopic = 'tv-online-documentary';
 
 export const fundingSources = [
+  {
+    id: 'eacea',
+    organization: 'European Education and Culture Executive Agency',
+    entries: [creaCall],
+    classify(url) {
+      return url.href === creaCall ? program(creaTopic) : null;
+    },
+    documentEditions: [{
+      url: creaCall,
+      sha256: 'e4fb3d3b288efa49dae4f7c9d12c658c5cc3ce502f5036772cdf3c53c937ac04',
+      program: creaTopic,
+      programName: 'Creative Europe MEDIA · TV and online content · Documentary projects',
+      documentRole: 'CALL_REGULATIONS',
+      cycle: 'CREA-MEDIA-2027-TVONLINE-2',
+      edition: '1.0',
+      publishedOn: '2026-09-30',
+      application: { opensOn: '2026-09-30', closesOn: '2027-09-15', timezone: 'Europe/Brussels' },
+      evidence: [
+        { page: 2, excerpt: 'V1.0 – 30.09.2026' },
+        { page: 8, excerpt: 'Call opening: 30 September 202 6 Deadline for submission: 10 February 2027 – 17:00:00 CET (Brussels) 15 September 2027 – 17:00:00 CET (Brussels)' },
+        { page: 12, excerpt: 'CREA - MEDIA - 202 7 - TVONLINE - 2: creative documentaries (one - off or series) of a total duration of minimum 50 minutes.' },
+      ],
+      // Restrict extraction to the documentary topic within this multi-topic regulation.
+      extractionScope: {
+        page: 12,
+        context: 'Only the production activities for the following works intended primarily for the purposes of television or online exploitation are eligible:',
+        rule: 'CREA - MEDIA - 202 7 - TVONLINE - 2: creative documentaries (one - off or series) of a total duration of minimum 50 minutes.',
+        fields: { allowedFormats: ['DOCUMENTARY'], runtimeMin: 50 },
+      },
+    }],
+  },
   {
     id: 'oif',
     organization: 'Organisation internationale de la Francophonie',
@@ -43,6 +76,22 @@ export const fundingSources = [
     id: 'idfa',
     organization: 'IDFA Bertha Fund',
     entries: [ibf],
+    documentEditions: [{
+      url: 'https://cdn2.assets-servd.host/idfa-cms/production/uploads/Professionals-Training-and-Funding/IBF-Classic-Country-List-2026.pdf?dm=1767799815',
+      sha256: '22816f8b7c759d7eb13f2fc6c7a58eef7294298c20f846aacb5276ee29e7453f',
+      program: 'ibf-classic',
+      programName: 'IBF Classic',
+      documentRole: 'ELIGIBLE_COUNTRY_ANNEX',
+      cycle: '2026',
+      edition: 'Classic 2026',
+      superseded: {
+        cycle: '2027',
+        officialUrl: 'https://professionals.idfa.nl/attending/practical-information/key-dates-for-professionals/',
+        excerpt: 'IBF Classic entries: December – February 10, 2027',
+        reviewedOn: '2026-11-15',
+      },
+      evidence: [{ page: 1, excerpt: 'IDFA Bertha Fund – Classic 2026' }],
+    }],
     classify({ hostname, pathname }) {
       if (hostname === 'professionals.idfa.nl' &&
           /^\/(?:en|nl)\/training-funding\/funding\/(?:fonds-idfa-bertha-classic|ibf-classic)(?:\/|$)/i.test(pathname)) {

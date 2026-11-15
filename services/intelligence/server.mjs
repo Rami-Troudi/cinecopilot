@@ -8,8 +8,12 @@ import { buildQueries } from './src/research/planner.mjs';
 import { searx, searxHealth } from './src/research/searxng.mjs';
 import { createFundingWorkflow } from './src/funding/funding-workflow.mjs';
 import { createFundingExtractor } from './src/funding/extract-funding.mjs';
+import { createFundingEvaluator } from './src/funding/eligibility/funding-eligibility.mjs';
+import { evaluationRequestSchema } from './src/funding/eligibility/eligibility-schema.mjs';
 
 const MAX_BODY_BYTES = 1_000_000;
+const MAX_FUNDING_RUNS = 8;
+const FUNDING_RUN_TTL_MS = 30 * 60_000;
 
 function json(res, status, payload) {
   res.writeHead(status, {
@@ -77,8 +81,10 @@ export function createServer({
   search = searx,
   searchHealth = searxHealth,
   analyzeFunding = createFundingWorkflow({ search, extract: createFundingExtractor(localModel) }),
+  evaluateFunding = createFundingEvaluator(),
 } = {}) {
   let analyzing = false;
+  const fundingRuns = new Map();
   return http.createServer(handleRequest);
 
   async function handleRequest(req, res) {
@@ -134,7 +140,13 @@ export function createServer({
         res.once('close', cancel);
         try {
           const result = await analyzeFunding(body, { signal: controller.signal });
-          if (!res.destroyed) return json(res, 200, result);
+          if (!res.destroyed) {
+            if (result.mode === 'ANALYZE') {
+              if (fundingRuns.size === MAX_FUNDING_RUNS) fundingRuns.delete(fundingRuns.keys().next().value);
+              fundingRuns.set(result.runId, { result, expiresAt: Date.now() + FUNDING_RUN_TTL_MS });
+            }
+            return json(res, 200, result);
+          }
           return;
         } catch (error) {
           if (!res.destroyed && error?.code === 'INVALID_PROJECT') {
@@ -146,6 +158,20 @@ export function createServer({
           res.removeListener('close', cancel);
           analyzing = false;
         }
+      }
+
+      if (req.method === 'POST' && url.pathname === '/research/funding/evaluate') {
+        const input = evaluationRequestSchema.safeParse(await readJson(req));
+        if (!input.success) return json(res, 400, { error: 'INVALID_FUNDING_EVALUATION' });
+        const { runId, project, programKey } = input.data;
+        const run = fundingRuns.get(runId);
+        if (!run || run.expiresAt <= Date.now()) {
+          fundingRuns.delete(runId);
+          return json(res, 404, { error: 'FUNDING_RUN_NOT_FOUND' });
+        }
+        const result = evaluateFunding(project, run.result, programKey);
+        if (programKey && !result.evaluations.length) return json(res, 404, { error: 'FUNDING_PROGRAM_NOT_FOUND' });
+        return json(res, 200, result);
       }
 
       if (req.method === 'POST' && url.pathname === '/local/explain') {

@@ -70,7 +70,9 @@ export function createFundingExtractor(client = ollamaClient) {
           rejectedFields.push({ code: 'EVIDENCE_MISMATCH', message: 'Quote not found for ' + field + '.' });
         } else {
           const fact = { ...validation.data, excerpt };
-          const issue = claimIssue(field, fact);
+          const eligibilityContext = options?.eligibilityContext;
+          const issue = claimIssue(field, fact, eligibilityContext && sourceText.includes(eligibilityContext) ?
+            eligibilityContext : undefined);
           if (issue) rejectedFields.push({ code: 'EVIDENCE_MISMATCH', message: field + ': ' + issue });
           else facts[field] = fact;
         }
