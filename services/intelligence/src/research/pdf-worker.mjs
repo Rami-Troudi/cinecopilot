@@ -5,7 +5,7 @@ const MAX_PAGES = 24;
 const MAX_TEXT = 180_000;
 
 async function parse() {
-  const pdf = await getDocumentProxy(workerData, {
+  const pdf = await getDocumentProxy(workerData.body, {
     isEvalSupported: false,
     useWorkerFetch: false,
     disableFontFace: true,

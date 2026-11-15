@@ -14,14 +14,16 @@ Open http://localhost:3000. For a production run, use `npm run build:web` and th
 ## Workflows
 
 - Create and switch film projects. Record the synopsis, team, budget, stage, and premiere status.
-- Enter funding and festival calls with a link, a manual verification date, and a rule excerpt. Edit the entries and track applications. The workspace checks entered conditions for deadline, format, stage, country, runtime, and world-premiere requirements where applicable.
+- Enter funding and festival calls manually, search with configured SearXNG, or collect an excerpt from a public HTML or PDF source for review before saving. Captured excerpts retain the collection date and SHA-256 of the original document. Edit the entries and track applications. The workspace checks entered conditions for deadline, format, stage, country, runtime, and world-premiere requirements where applicable.
 - Make a festival shortlist, review potential world-premiere conflicts, and export the application checklist and a draft assembled from the project profile.
-- Add location coordinates and scouting notes, maintain a project shortlist, and use the bundled Tunisia boundary map. The optional OpenStreetMap street layer needs internet access.
+- Add location coordinates and scouting notes, maintain a project shortlist, and use the bundled Tunisia boundary map. Open **Outils cartographiques** for measurements, drawing, views, and PNG/GeoJSON exports. Online basemaps and terrain require internet access.
 - Add professional contacts and search across the catalog. The action plan and deadline panel use the active project's saved information.
 
 The sample funding calls, festival dates, and professional profiles are labeled as examples. Add entries from the rules you have reviewed. Compatibility only evaluates the criteria entered in Agora.
 
 Data is saved in the browser for the current site address. In **À propos & crédits**, export a JSON backup and import it on the same or another browser. Import replaces the current workspace after confirmation. Treat backups as private files.
+
+The [capability port matrix](docs/CAPABILITY_PORT.md) records coverage and outstanding work for each source project.
 
 ## Verification
 

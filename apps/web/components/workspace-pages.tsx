@@ -380,7 +380,9 @@ export function FundingPage() {
     const query = new URLSearchParams(params.toString());
     if (value) query.set("project", value);
     else query.delete("project");
-    router.replace("/financements" + (query.size ? "?" + query : ""), {scroll: false});
+    router.replace("/financements" + (query.size ? "?" + query : ""), {
+      scroll: false,
+    });
   }
   return (
     <div className="page-content">
@@ -391,12 +393,20 @@ export function FundingPage() {
       <div className="panel filters">
         <label>
           Projet de financement
-          <select value={official ? officialProjectId : ""} onChange={(event) => selectFundingMode(event.target.value)}>
+          <select
+            value={official ? officialProjectId : ""}
+            onChange={(event) => selectFundingMode(event.target.value)}
+          >
             <option value="">Catalogue local · {project.title}</option>
-            <option value={officialProjectId}>Les Voix de Carthage · Sources officielles</option>
+            <option value={officialProjectId}>
+              Les Voix de Carthage · Sources officielles
+            </option>
           </select>
         </label>
-        <p className="muted">L’analyse officielle utilise le projet Les Voix de Carthage de l’API locale.</p>
+        <p className="muted">
+          L’analyse officielle utilise le projet Les Voix de Carthage de l’API
+          locale.
+        </p>
       </div>
       {official ? <OfficialFunding /> : <LocalFunding />}
     </div>

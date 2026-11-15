@@ -2,8 +2,7 @@
 
 Sur la page **Financements**, le sélecteur **Projet de financement** permet d’ouvrir
 **Les Voix de Carthage**. Le projet appartient à la base Prisma et les évaluations
-utilisent des sources officielles. Les autres projets du sélecteur ouvrent le
-catalogue de démonstration enregistré dans le navigateur.
+utilisent des sources officielles. Le mode **Catalogue local** ouvre les fiches enregistrées dans le navigateur et des exemples signalés. Il peut collecter un extrait public pour revue et fonctionne sans modèle IA.
 
 ## Lancer l’application sous PowerShell
 

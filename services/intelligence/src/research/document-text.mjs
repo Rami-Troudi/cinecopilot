@@ -57,7 +57,7 @@ function readPdf(body, timeoutMs, signal) {
   if (signal?.aborted) return Promise.reject(unreadable());
   return new Promise((resolve, reject) => {
     const worker = new Worker(new URL('./pdf-worker.mjs', import.meta.url), {
-      workerData: body,
+      workerData: { body },
       execArgv: [],
       resourceLimits: { maxOldGenerationSizeMb: 96, maxYoungGenerationSizeMb: 16 },
     });

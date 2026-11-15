@@ -15,7 +15,8 @@ import {
 } from "../lib/workspace";
 import { useWorkspace } from "./workspace-provider";
 import { Modal } from "./ui/modal";
-import type { CollectedPage } from "../lib/source-collector.mjs";
+import { SourceDiscovery } from "./source-discovery";
+import type { CollectedPage } from "@cine/intelligence/public-sources";
 
 type Props =
   | { kind: "funding"; item?: FundingCall; onClose: () => void }
@@ -76,7 +77,7 @@ export function CallEditor(props: Props) {
     }
   }
 
-  function useExcerpt(page: CollectedPage) {
+  function applyExcerpt(page: CollectedPage) {
     setSourceUrl(page.url);
     setSelectedPage(page);
     setExcerpt(page.excerpt);
@@ -298,6 +299,7 @@ export function CallEditor(props: Props) {
               </label>
             </>
           )}
+          <SourceDiscovery kind={kind} onPick={changeSource} />
           <label className="span-two">
             URL de la source
             <input
@@ -329,7 +331,7 @@ export function CallEditor(props: Props) {
                     <button
                       className="button"
                       type="button"
-                      onClick={() => useExcerpt(page)}
+                      onClick={() => applyExcerpt(page)}
                     >
                       Utiliser cet extrait
                     </button>
