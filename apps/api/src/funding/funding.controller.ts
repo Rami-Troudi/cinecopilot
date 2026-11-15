@@ -2,10 +2,11 @@ import {
   BadRequestException, Body, CanActivate, Controller, ExecutionContext, ForbiddenException, Get, Headers,
   HttpCode, Injectable, Param, ParseUUIDPipe, Post, UseGuards,
 } from '@nestjs/common';
-import { ApiHeader, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { ApiBody, ApiHeader, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { timingSafeEqual } from 'node:crypto';
 import type { IncomingMessage } from 'node:http';
 import { FundingStore } from './funding-store';
+import { fundingRunBody } from './funding-project';
 
 const loopback = new Set(['127.0.0.1', '::1', '::ffff:127.0.0.1', 'localhost']);
 const publicHost = /^(?:127\.0\.0\.1|localhost|\[::1\])(?::[0-9]+)?$/i;
@@ -51,15 +52,15 @@ export class FundingController {
   @Post('funding-runs')
   @HttpCode(202)
   @ApiOperation({ summary: 'Queue a funding analysis and evaluation' })
+  @ApiBody({ required: false, schema: { type: 'object', example: { eligibilityProfile: { primaryExploitation: 'TV' } } } })
   @ApiHeader({ name: 'Idempotency-Key', required: false })
   start(@Param('projectId') projectId: string, @Headers('idempotency-key') key?: string, @Body() body?: unknown) {
-    if (body !== undefined && (body === null || typeof body !== 'object' || Array.isArray(body) || Object.keys(body).length)) {
-      throw new BadRequestException('funding_run_body_must_be_empty');
-    }
+    const parsed = fundingRunBody.safeParse(body === undefined ? {} : body);
+    if (!parsed.success) throw new BadRequestException('invalid_funding_eligibility_profile');
     if (key !== undefined && (typeof key !== 'string' || !resourceKey.test(key))) {
       throw new BadRequestException('invalid_idempotency_key');
     }
-    return this.store.enqueue(validateProjectId(projectId), key);
+    return this.store.enqueue(validateProjectId(projectId), key, parsed.data.eligibilityProfile);
   }
 
   @Get('funding-runs/:runId')

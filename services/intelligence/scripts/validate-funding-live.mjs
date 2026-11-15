@@ -9,8 +9,9 @@ import { ollamaClient } from '../src/llm/ollama-client.mjs';
 import { collectDocument } from '../src/research/web-collector.mjs';
 
 const args = process.argv.slice(2);
-if (args.some((arg) => arg !== '--collect-only')) throw new Error('Expected --collect-only or no arguments.');
+if (args.some((arg) => !['--collect-only', '--compare-cache'].includes(arg))) throw new Error('Unknown validation option.');
 const collectOnly = args.includes('--collect-only');
+const compareCache = args.includes('--compare-cache');
 
 function loopbackUrl(value) {
   const url = new URL(value);
@@ -53,7 +54,7 @@ function confirmCitation(observation) {
   return scoped.map(({ text }) => text).join('\n').includes(observation.excerpt);
 }
 
-function confirmCurrentPdfScope(observation) {
+function confirmReviewedScope(observation) {
   const edition = observation.documentApplicability;
   const scope = observation.scopeContext;
   if (!scope || edition.status !== 'CURRENT' || !edition.edition || !edition.cycle ||
@@ -80,14 +81,21 @@ const server = createServer({ analyzeFunding });
 server.listen(0, '127.0.0.1');
 try {
   await once(server, 'listening');
-  const started = performance.now();
-  const body = JSON.stringify({
-    project: { country: 'Tunisie', format: 'DOCUMENTARY', stage: 'DEVELOPMENT' },
-    options: { collectOnly },
-  });
+  const cold = await audit();
+  if (!compareCache) console.log(JSON.stringify(cold, null, 2));
+  else {
+    const warm = await audit();
+    console.log(JSON.stringify({ cold, warm }, null, 2));
+  }
+} finally {
+  server.close();
+}
+
+async function post(path, payload) {
+  const body = JSON.stringify(payload);
   // The run returns one response at the end. Fetch has a separate header timeout.
   const response = await new Promise((resolve, reject) => {
-    const call = request('http://127.0.0.1:' + server.address().port + '/research/funding/analyze', {
+    const call = request('http://127.0.0.1:' + server.address().port + path, {
       method: 'POST',
       headers: { 'content-type': 'application/json', 'content-length': Buffer.byteLength(body) },
       signal: AbortSignal.timeout(config.fundingMaxRunMs + 15_000),
@@ -102,8 +110,19 @@ try {
   response.setEncoding('utf8');
   let responseBody = '';
   for await (const chunk of response) responseBody += chunk;
-  const run = JSON.parse(responseBody);
+  return JSON.parse(responseBody);
+}
+
+async function audit() {
+  const started = performance.now();
+  const run = await post('/research/funding/analyze', {
+    project: { country: 'Tunisie', format: 'DOCUMENTARY', stage: 'DEVELOPMENT' },
+    options: { collectOnly },
+  });
   const analysisMs = Math.round(performance.now() - started);
+  const evaluation = collectOnly ? null : await post('/research/funding/evaluate', {
+    runId: run.runId, project: { projectCountry: 'TN', format: 'DOCUMENTARY', stage: 'DEVELOPMENT', runtimeMinutes: 72 },
+  });
 
   let checkedCitations = 0;
   let citedValues = 0;
@@ -121,7 +140,7 @@ try {
       if (facts[field] === null) continue;
       const cited = observations.filter((item) => confirmCitation(item) && !(editionConflict && item.documentApplicability.status === 'CURRENT') &&
         item.documentApplicability.status !== 'HISTORICAL' &&
-        (item.page === null || confirmCurrentPdfScope(item)) &&
+        ((item.page === null && !item.scopeContext) || confirmReviewedScope(item)) &&
         JSON.stringify(item.value) === JSON.stringify(facts[field]));
       if (!cited.length) {
         citationFailures.push({ programKey, field, error: 'VALUE_WITHOUT_LITERAL_EVIDENCE' });
@@ -134,7 +153,7 @@ try {
           if (['runtimeMin', 'runtimeMax', 'allowedFormats', 'allowedStages', 'legalEntityRequirement',
             'requiredDirectorNationality', 'requiredResidence', 'allowedApplicantCountries',
             'allowedProjectCountries', 'coproductionRestrictions'].includes(field) &&
-            doc.contentType === 'application/pdf' && confirmCurrentPdfScope(item) &&
+            doc.contentType === 'application/pdf' && confirmReviewedScope(item) &&
             JSON.stringify(item.value) === JSON.stringify(currentFacts[field])) {
             currentPdfEligibility.push({ programKey, field, ...item });
           }
@@ -184,15 +203,14 @@ try {
       documents: withInference.length, mediaTypes: kinds,
       citedOrganizations: [...citedOrganizations], citedMediaTypes: [...citedMediaTypes],
       attempts: run.documents.reduce((sum, doc) => sum + (doc.extractionAttempts ?? 0), 0),
+      cacheHits: run.metrics.cacheHits,
       validatedChunks: run.documents.reduce((sum, doc) => sum + (doc.extractedChunks ?? 0), 0),
       informativeChunks: run.documents.reduce((sum, doc) => sum + (doc.informativeChunks ?? 0), 0),
       extractionMs: run.documents.reduce((sum, doc) => sum + (doc.extractionMs ?? 0), 0),
       checkedCitations, citedValues, citationFailures, failureCounts,
     },
-    discovery: run.discovery, documents: run.documents, warnings: run.warnings, programs,
+    discovery: run.discovery, documents: run.documents, warnings: run.warnings, programs, metrics: run.metrics, evaluation,
   };
-  console.log(JSON.stringify(report, null, 2));
   if (collectOnly ? organizationCount < 3 : Object.values(checks).some((check) => !check)) process.exitCode = 1;
-} finally {
-  server.close();
+  return report;
 }

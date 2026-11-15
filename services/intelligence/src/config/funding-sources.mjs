@@ -3,6 +3,12 @@ const berlinale = 'https://www.berlinale.de/en/wcf/';
 const iff = 'https://iffr.com/en/hubert-bals-fund/funding-schemes';
 const ibf = 'https://professionals.idfa.nl/en/training-funding/funding/fonds-idfa-bertha-classic/';
 const cncPath = '/professionnels/aides-et-financements/multi-sectoriel/production/aide-aux-cinemas-du-monde_190862';
+const cncBilateral = '/professionnels/aides-et-financements/aide-a-la-coproduction-doeuvres-cinematographiques-francotunisiennes_190766';
+const oifRegulation = 'https://www.francophonie.org/sites/default/files/2026-03/fif_reglement_0226.pdf';
+const ibfEuropeCall = 'https://professionals.idfa.nl/stories/call-for-entries-ibf-europe-minority-co-production/';
+const ibfEuropeCountries = 'https://cdn2.assets-servd.host/idfa-cms/production/uploads/Professionals-Training-and-Funding/IBF-Europe-Country-List-2027.pdf?dm=1791887236';
+const ibfEuropeContext = 'The IDFA Bertha Fund is now accepting project entries to the IBF Europe – Minority Co-production funding scheme. The deadline is January 15, 2027.';
+const ibfEuropeStage = 'For the upcoming selection round, projects must be in post-production, from the editing stage through to rough cut.';
 const indexed = (id = null) => ({ programId: id, directory: true });
 const program = (programId) => ({ programId, directory: false });
 const creaCall = 'https://ec.europa.eu/info/funding-tenders/opportunities/docs/2021-2027/crea/wp-call/2027/call-fiche_crea-media-2027-tvonline_en.pdf';
@@ -46,8 +52,16 @@ export const fundingSources = [
     entries: [
       'https://www.francophonie.org/industries-culturelles-les-appels-a-projets-2026-8384',
       oifRules + 'reglement',
+      oifRegulation,
     ],
-    classify({ hostname, pathname }) {
+    documentEditions: [{
+      url: oifRegulation, sha256: 'dab8677151d0cda7bb55bdc0f91a6e82b91053a6bb6111207ff5094e05099650',
+      program: 'fonds-image', programName: 'Fonds Image de la Francophonie',
+      documentRole: 'GENERAL_REGULATIONS', edition: '2026-03-02', effectiveOn: '2026-03-02',
+      evidence: [{ page: 1, excerpt: 'Règlement en vigueur à compter du 2 mars 2026' }],
+    }],
+    classify({ hostname, pathname, href }) {
+      if (href === oifRegulation) return { ...indexed('fonds-image'), reference: true };
       if (hostname === 'www.francophonie.org' && pathname === '/industries-culturelles-les-appels-a-projets-2026-8384') {
         return indexed('fonds-image');
       }
@@ -75,8 +89,31 @@ export const fundingSources = [
   {
     id: 'idfa',
     organization: 'IDFA Bertha Fund',
-    entries: [ibf],
+    entries: [ibf, ibfEuropeCall, ibfEuropeCountries],
     documentEditions: [{
+      url: ibfEuropeCall,
+      contentReview: {
+        sections: ['Call for entries: IBF Europe – Minority Co-Production', 'Regulations'],
+        sha256: '263241037e53f7064ff191ff6f2bac9646086407a4bbfcb68c4c7f6bfcddaa91',
+      },
+      program: 'ibf-europe', programName: 'IBF Europe – Minority Co-production',
+      documentRole: 'CALL_ANNOUNCEMENT', cycle: '2027-01', edition: 'January 2027 official call',
+      // The linked regulations page identifies 15 November as the opening date.
+      // The call uses the applicant's time zone, so a local date boundary remains uncertain.
+      application: { opensOn: '2026-11-15', closesOn: '2027-01-15', timezone: 'APPLICANT_LOCAL' },
+      evidence: [{ page: null, excerpt: ibfEuropeContext }, { page: null, excerpt: ibfEuropeStage }],
+      extractionScope: {
+        page: null, context: ibfEuropeContext, rule: ibfEuropeStage,
+        fields: { allowedStages: ['POST_PRODUCTION'] },
+        requiredExcerpt: { allowedStages: 'must be in post-production' },
+        limitPrompt: true,
+      },
+    }, {
+      url: ibfEuropeCountries, sha256: '95e90f4535cc578e954e29489fc20c932a4676c6be1089b022952f85d1c7390a',
+      program: 'ibf-europe', programName: 'IBF Europe – Minority Co-production',
+      documentRole: 'ELIGIBLE_COUNTRY_ANNEX', cycle: '2027-01', edition: '2027 country list',
+      evidence: [{ page: 1, excerpt: 'IBF Europe : list of eligible countries' }],
+    }, {
       url: 'https://cdn2.assets-servd.host/idfa-cms/production/uploads/Professionals-Training-and-Funding/IBF-Classic-Country-List-2026.pdf?dm=1767799815',
       sha256: '22816f8b7c759d7eb13f2fc6c7a58eef7294298c20f846aacb5276ee29e7453f',
       program: 'ibf-classic',
@@ -92,7 +129,9 @@ export const fundingSources = [
       },
       evidence: [{ page: 1, excerpt: 'IDFA Bertha Fund – Classic 2026' }],
     }],
-    classify({ hostname, pathname }) {
+    classify({ hostname, pathname, href }) {
+      if (href === ibfEuropeCall) return program('ibf-europe');
+      if (href === ibfEuropeCountries) return { ...indexed('ibf-europe'), reference: true };
       if (hostname === 'professionals.idfa.nl' &&
           /^\/(?:en|nl)\/training-funding\/funding\/(?:fonds-idfa-bertha-classic|ibf-classic)(?:\/|$)/i.test(pathname)) {
         return program('ibf-classic');
@@ -150,8 +189,11 @@ export const fundingSources = [
   {
     id: 'cnc',
     organization: 'Centre national du cinéma et de l’image animée',
-    entries: ['https://www.cnc.fr' + cncPath],
+    entries: ['https://www.cnc.fr' + cncPath, 'https://www.cnc.fr' + cncBilateral],
     classify({ hostname, pathname }) {
+      if (hostname === 'www.cnc.fr' && pathname.replace(/\/$/, '') === cncBilateral) {
+        return { ...indexed('franco-tunisian-coproduction'), archiveNotice: 'Le fonds est désormais clos.' };
+      }
       return hostname === 'www.cnc.fr' && pathname.replace(/\/$/, '') === cncPath ? program('cinemas-du-monde') : null;
     },
     relatedDocument({ hostname, pathname }, programId) {

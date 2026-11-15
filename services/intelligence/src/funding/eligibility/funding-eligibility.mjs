@@ -3,6 +3,7 @@ import { matchingDocument, observedConditions, observedFundingFacts, verifiedRul
 import { policySchema, projectSchema } from './eligibility-schema.mjs';
 import { rankEligible, scoreFunding } from './funding-score.mjs';
 import { reviewedPolicies } from './reviewed-rules.mjs';
+import { fundingQuestions, reviewBlockers } from './review-questions.mjs';
 
 const callStatuses = new Set(['OPEN', 'UPCOMING', 'CLOSED', 'UNKNOWN']);
 const ruleExplanations = {
@@ -100,11 +101,11 @@ function evaluateProgram(project, program, run, policy, registry, now) {
   const eligibility = failedRules.length ? 'INELIGIBLE' :
     rulesetComplete && !unresolved.length && rules.some(({ status }) => status === 'PASS') ? 'ELIGIBLE' : 'NEEDS_REVIEW';
   const callStatus = callStatuses.has(program.callStatus) ? program.callStatus : 'UNKNOWN';
-  const requiredInputs = unresolved.flatMap((rule) => [rule, ...(rule.scope ?? [])])
-    .filter(({ reason }) => ['MISSING_PROJECT_INFORMATION', 'BUDGET_CURRENCY_MISMATCH', 'PROJECT_CLASSIFICATION_AMBIGUOUS'].includes(reason));
-  const missingInformation = [...new Set(requiredInputs.map(({ field, key }) => key ? field + '.' + key : field))];
+  const questions = fundingQuestions(unresolved);
+  const missingInformation = questions.map(({ field }) => field);
   const evidenceGaps = [
     ...(!rulesetComplete ? [{ code: 'MANDATORY_RULESET_INCOMPLETE' }] : []),
+    ...(!policy.rules.length ? [{ code: 'OFFICIAL_RULE_EVIDENCE_MISSING' }] : []),
     ...(program.editionConflict ? [{ code: 'CONFLICTING_DOCUMENT_EDITIONS' }] : []),
     ...unresolved.filter(({ applicability }) => ['UNVERIFIED', 'CONFLICT'].includes(applicability))
       .map(({ id, reason }) => ({ code: reason, ruleId: id })),
@@ -126,7 +127,8 @@ function evaluateProgram(project, program, run, policy, registry, now) {
       sourceUrl === item.sourceUrl && retrievedAt === item.retrievedAt));
   return {
     programKey: program.programKey, eligibility, callStatus, rulesetComplete, explanation: decisionExplanations[eligibility],
-    rulesVersion: 'funding-rules-v1', rules, verifiedRules, failedRules, missingInformation, evidenceGaps, recommendedActions,
+    rulesVersion: 'funding-rules-v2', rules, verifiedRules, failedRules, missingInformation, evidenceGaps, recommendedActions,
+    questions, reviewBlockers: reviewBlockers({ unresolved, evidenceGaps, questions, rulesetComplete }),
     observedFundingFacts: observedFundingFacts(program),
     ...scoreFunding({
       project, policy, eligibility, fundingType: verifiedFundingType ? fundingType : null,

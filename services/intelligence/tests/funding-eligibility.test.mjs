@@ -22,11 +22,12 @@ const tvProject = {
 function snapshot(source, review, observations) {
   const programKey = source.id + ':' + review.program;
   const document = {
-    programKey, finalUrl: review.url, sha256: review.sha256, contentType: 'application/pdf',
+    programKey, finalUrl: review.url, sha256: review.sha256 ?? 'a'.repeat(64),
+    contentType: review.contentReview ? 'text/html' : 'application/pdf',
     status: 'COLLECTED', sourceQuality: 'OFFICIAL', demo: false, retrievedAt: '2026-11-15T15:18:56.462Z',
     sections: review.evidence.map(({ page, excerpt }) => ({ page, text: excerpt })),
   };
-  document.applicability = documentApplicability(document, source, review.program, clock());
+  document.applicability = documentApplicability(document, source, review.program, clock(), review.contentReview?.sha256);
   const evidence = Object.fromEntries(Object.entries(observations).map(([key, observation]) => [key, [{
     ...observation, sourceUrl: review.url, retrievedAt: document.retrievedAt,
     verifiedAt: '2026-11-15T15:19:14.231Z', documentApplicability: document.applicability,
@@ -157,6 +158,9 @@ test('Les Voix de Carthage requires review; 72 minutes passes only under the ver
   assert.equal(base.eligibility, 'NEEDS_REVIEW');
   assert.equal(base.rules.find(({ id }) => id === 'documentary-runtime').reason, 'RULE_SCOPE_UNRESOLVED');
   assert.ok(base.missingInformation.includes('primaryExploitation'));
+  assert.deepEqual(new Set(base.questions.map(({ profileField }) => profileField)),
+    new Set(['primaryExploitation', 'creativeDocumentary', 'fundingForProduction']));
+  assert.ok(base.reviewBlockers.includes('RULE_SCOPE_UNRESOLVED'));
   const [scoped] = evaluate(tvProject, run).evaluations;
   const duration = scoped.rules.find(({ id }) => id === 'documentary-runtime');
   assert.equal(duration.status, 'PASS');
@@ -171,6 +175,21 @@ test('Les Voix de Carthage requires review; 72 minutes passes only under the ver
   const [below] = evaluate({ ...tvProject, runtimeMinutes: 49 }, run).evaluations;
   assert.equal(below.eligibility, 'INELIGIBLE');
   assert.deepEqual(below.failedRules.map(({ id }) => id), ['documentary-runtime']);
+});
+
+test('applies the January 2027 IBF Europe round to development and keeps the inventory incomplete', () => {
+  const source = fundingSources.find(({ id }) => id === 'idfa');
+  const review = source.documentEditions.find(({ documentRole }) => documentRole === 'CALL_ANNOUNCEMENT');
+  const { page, context, rule } = review.extractionScope;
+  const run = snapshot(source, review, { allowedStages: { value: ['POST_PRODUCTION'], page,
+    excerpt: rule, scopeContext: { page, excerpt: context, rule } } });
+  const evaluate = createFundingEvaluator({ clock });
+  const [development] = evaluate(demoProject, run).evaluations;
+  assert.equal(development.eligibility, 'INELIGIBLE');
+  assert.equal(development.failedRules[0].evidence[0].excerpt, rule);
+  const [postProduction] = evaluate({ ...demoProject, stage: 'POST_PRODUCTION' }, run).evaluations;
+  assert.equal(postProduction.eligibility, 'NEEDS_REVIEW');
+  assert.equal(postProduction.rulesetComplete, false);
 });
 
 test('outside the reviewed runtime scope no duration failure is produced', () => {

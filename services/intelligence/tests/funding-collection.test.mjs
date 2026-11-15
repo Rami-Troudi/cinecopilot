@@ -5,6 +5,7 @@ import { once } from 'node:events';
 import { test } from 'node:test';
 import { createServer } from '../server.mjs';
 import { fundingSources } from '../src/config/funding-sources.mjs';
+import { createExtractionCache } from '../src/funding/extraction-cache.mjs';
 import { fundingFactsSchema } from '../src/funding/funding-schema.mjs';
 import { createFundingExtractor } from '../src/funding/extract-funding.mjs';
 import { createOllamaClient } from '../src/llm/ollama-client.mjs';
@@ -161,6 +162,55 @@ test('reuses cached documents on repeat collection while validating applicabilit
   assert.equal(secondPdf.cached, true);
   assert.equal(secondPdf.sha256, firstPdf.sha256);
   assert.deepEqual(secondPdf.applicability, firstPdf.applicability);
+});
+
+test('reuses validated extraction with the same evidence and saves model requests', async () => {
+  const { analyze, modelCalls } = await environment();
+  const first = await analyze({ project });
+  const before = modelCalls();
+  const second = await analyze({ project });
+  assert.ok(first.metrics.modelRequests > 0);
+  assert.equal(second.metrics.modelRequests, modelCalls() - before);
+  assert.ok(second.metrics.cacheHits > 0);
+  assert.ok(second.metrics.modelRequests < first.metrics.modelRequests);
+  assert.deepEqual(second.results.map(({ facts, evidence }) => ({ facts, evidence })),
+    first.results.map(({ facts, evidence }) => ({ facts, evidence })));
+});
+
+test('extraction cache expires and separates changed documents and scope prompts', () => {
+  let time = 100;
+  const cache = createExtractionCache({ ttlMs: 1000, clock: () => time });
+  const document = { finalUrl: afac, sha256: 'original' };
+  const chunk = { page: null, text: 'Documentary films can apply.' };
+  const key = cache.key(document, chunk);
+  const payload = { facts: { ...nullFacts, allowedFormats: cited(['DOCUMENTARY'], chunk.text) } };
+  cache.set(key, payload);
+  assert.equal(cache.get(key), payload);
+  assert.equal(cache.get(cache.key({ ...document, sha256: 'revised' }, chunk)), undefined);
+  assert.equal(cache.get(cache.key(document, chunk, { limitPrompt: true, fields: { allowedFormats: [] } })), undefined);
+  time += 1000;
+  assert.equal(cache.get(key), undefined);
+  cache.set(key, { facts: nullFacts });
+  assert.equal(cache.get(key), undefined);
+});
+
+test('collects official archive and reference evidence without counting them as opportunities', async () => {
+  const real = fundingSources.filter(({ id }) => ['cnc', 'oif'].includes(id));
+  const registry = real.map((source) => ({ ...source, entries: source.entries.filter((url) =>
+    source.classify(new URL(url)).archiveNotice || source.classify(new URL(url)).reference) }));
+  const analyze = createFundingWorkflow({
+    registry, search: async () => [],
+    collect: async (url) => ({
+      finalUrl: url, retrievedAt: now().toISOString(), sha256: 'f'.repeat(64), links: [], contentType: 'text/html',
+      sections: [{ page: null, section: 'Prochaines Commissions', text: 'Le fonds est désormais clos.' }],
+    }),
+    extract: async () => assert.fail('Archive and reference documents should skip Qwen'),
+  });
+  const run = await analyze({ project });
+  assert.deepEqual(run.metrics.discoveredPrograms, []);
+  assert.deepEqual(run.results, []);
+  assert.equal(run.documents.find(({ documentKind }) => documentKind === 'ARCHIVED_CALL').callStatus, 'CLOSED');
+  assert.equal(run.documents.find(({ documentKind }) => documentKind === 'REFERENCE').extractionStatus, 'SKIPPED_REFERENCE');
 });
 
 test('discovers an additional audiovisual program on a registered scope using SearXNG', async () => {

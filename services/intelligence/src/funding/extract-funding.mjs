@@ -35,7 +35,8 @@ export function createFundingExtractor(client = ollamaClient) {
     let output;
     try {
       output = await client.chatStructured([
-        { role: 'system', content: extractionPrompt },
+        { role: 'system', content: options?.allowedFields?.length ?
+          systemPrompt + '\nReturn only these field keys: ' + options.allowedFields.join(', ') + '.' : extractionPrompt },
         { role: 'user', content: sourceText },
       ], 'json', options);
     } catch (error) {

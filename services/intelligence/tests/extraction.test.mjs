@@ -171,6 +171,19 @@ test('an exact citation cannot support a different role or extra list items', ()
   }), null);
 });
 
+test('rejects a timezone inferred from a calendar and financing rationale without an explicit condition', () => {
+  assert.ok(claimIssue('deadlineTimezone', {
+    value: '+02:00', excerpt: 'Les dates indiquées sont susceptibles d’être modifiées. Calendrier des commissions 2026-2027',
+  }));
+  assert.equal(claimIssue('deadlineTimezone', {
+    value: '+02:00', excerpt: 'The submission deadline is 18:00 +02:00.',
+  }), null);
+  assert.ok(claimIssue('priorFinancingRequirements', {
+    value: ['confirmed financing and final delivery by December 2027'],
+    excerpt: 'This requirement is due to funding restrictions concerning confirmed financing and final delivery by December 2027.',
+  }));
+});
+
 test('rejects oversized source text and unlabelled demo metadata before requesting inference', async () => {
   const extract = createFundingExtractor({ chatStructured: () => assert.fail('Unexpected model request') });
   await assert.rejects(extract('é'.repeat(5001), source), { code: 'SOURCE_UNREADABLE' });

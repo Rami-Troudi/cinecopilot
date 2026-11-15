@@ -33,9 +33,17 @@ Response fields include `evaluations`, `ranking`, and `evaluatedAt`. Each evalua
 
 ## Rule review
 
-The reviewed policy is code-owned. Pin each mandatory rule to its program, cycle, edition, document hash, and exact supporting passage. Bind the rule to a Phase 2.5 fact in `currentFacts` and an observation that supports the precise condition. Declare a complete mandatory inventory only after reviewing all applicable official requirements. Unknown, conflicting, or historical editions stay in evidence gaps. Context-dependent requirements are evaluated only when their scope is established.
+The reviewed policy is code-owned. Pin each mandatory rule to its program, cycle, edition, and exact supporting passage. PDF reviews pin the raw document SHA-256. For a dynamic HTML announcement, an explicit review can pin the SHA-256 of the full selected sections in order. Changes to those sections require another review. Evidence still records the raw hash of the retrieved document. Bind each rule to `currentFacts` and an observation that supports the precise condition. Declare a complete mandatory inventory only after reviewing all applicable official requirements. Unknown, conflicting, or historical editions stay in evidence gaps. Context-dependent requirements are evaluated only when their scope is established.
 
-The initial EACEA policy covers the verified portion of the documentary topic. The Sundance, CNC, and IDFA HTML observations lack current edition verification. IDFA’s 2026 annex remains historical. All four opportunities require review for the seeded project. An EACEA scenario that confirms creative documentary status, production activity, and TV or online exploitation passes the 50-minute threshold at 72 minutes. The remaining official requirements still need review.
+The EACEA policy covers the verified portion of the documentary topic. An applicant who confirms creative documentary status, production activity, and TV or online exploitation can be checked against the 50-minute threshold. The remaining mandatory requirements still need review.
+
+IBF Classic and IBF Europe have separate program identities. The January 2027 IBF Europe announcement establishes a post-production prerequisite for that round. Reporting a later project stage still leaves the editing-to-rough-cut window and the other mandatory conditions to verify. The Sundance, CNC and IDFA Classic observations still require a current call or edition review. The OIF general regulation, IBF Europe country list, and closed Franco-Tunisian bilateral fund are recorded separately from active call candidates.
+
+## Extraction timing
+
+The service caches informative, schema-validated extraction for 30 minutes in the same process. The key includes the official URL, SHA-256, page, exact input text and extraction scope context. Collection and current edition checks still run. Reused observations preserve their initial `extractedAt` and receive a new `verifiedAt`. Empty or failed extraction is retried. Job diagnostics include search, collection and model duration, model requests, cache hits and the candidate program keys.
+
+Run `npm run validate:live -w @cine/intelligence -- --compare-cache` to compare two passes on the same engine process. The JSON report includes literal citation checks and deterministic evaluations of the project against each pass.
 
 ## Backend persistence
 

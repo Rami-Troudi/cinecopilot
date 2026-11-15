@@ -214,7 +214,14 @@ test('funding HTTP, mocked intelligence and SQLite migrations', { timeout: 90_00
     assert.equal((await call('/api/projects/another/funding-opportunities/' + reviewed.id)).status, 404);
     assert.equal((await call('/api/projects/another/funding-runs/' + first.body.id)).status, 404);
     assert.equal((await start('first')).body.id, first.body.id);
-    await finish((await start('repeat')).body.id);
+    await finish((await start('repeat', JSON.stringify({ eligibilityProfile: {
+      primaryExploitation: 'TV', directorNationality: 'tn', creativeDocumentary: false, hasCoproduction: true,
+    } }))).body.id);
+    assert.deepEqual(calls[2].payload, calls[0].payload);
+    assert.equal(calls[3].payload.project.directorNationality, 'TN');
+    assert.equal(calls[3].payload.project.mandatoryRestrictions['creative-documentary'], false);
+    assert.equal(calls[3].payload.project.productionRequirements['has-coproduction'], true);
+    assert.equal((await start('invalid', '{"eligibilityProfile":{"fullName":"Private"}}')).status, 400);
     assert.equal(await prismaClient.fundingProgram.count(), 3);
     assert.equal(await prismaClient.fundingCall.count(), 3);
     assert.equal(await prismaClient.fundingEvaluation.count(), 6);

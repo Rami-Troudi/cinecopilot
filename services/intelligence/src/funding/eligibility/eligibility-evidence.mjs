@@ -12,14 +12,16 @@ export function matchingDocument(pin, programKey, documents, registry, now) {
   return documents.find((doc) => {
     const edition = doc.applicability;
     if (doc.status !== 'COLLECTED' || doc.demo !== false || doc.sourceQuality !== 'OFFICIAL' ||
-        doc.programKey !== programKey || doc.finalUrl !== pin.sourceUrl || doc.sha256 !== pin.sha256 ||
+        doc.programKey !== programKey || doc.finalUrl !== pin.sourceUrl ||
+        !/^[a-f0-9]{64}$/.test(doc.sha256 ?? '') ||
+        (pin.contentSha256 ? edition?.contentSha256 !== pin.contentSha256 : doc.sha256 !== pin.sha256) ||
         edition?.status !== 'CURRENT' || edition.cycle !== pin.cycle || edition.edition !== pin.edition ||
         edition.officialUrl !== doc.finalUrl || edition.retrievedAt !== doc.retrievedAt || !Array.isArray(edition.evidence) ||
         !Number.isFinite(Date.parse(doc.retrievedAt)) || Date.parse(doc.retrievedAt) > now.getTime()) return false;
     // Recheck the reviewed window using the edition passages verified during collection.
     return documentApplicability({
       ...doc, sections: edition.evidence.map(({ page, excerpt }) => ({ page, text: excerpt })),
-    }, source, programId, now).status === 'CURRENT';
+    }, source, programId, now, edition.contentSha256).status === 'CURRENT';
   }) ?? null;
 }
 

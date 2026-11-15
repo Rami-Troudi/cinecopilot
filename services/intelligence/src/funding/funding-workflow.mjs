@@ -12,6 +12,7 @@ import { getCallStatus } from './call-status.mjs';
 import { documentApplicability, reviewedEdition } from './document-applicability.mjs';
 import { evidenceChunks, excerptSection } from './evidence-chunks.mjs';
 import { extractFundingFacts } from './extract-funding.mjs';
+import { createExtractionCache } from './extraction-cache.mjs';
 import { fundingFactsSchema } from './funding-schema.mjs';
 import { matchesProgramHeading } from './funding-evidence.mjs';
 
@@ -114,8 +115,10 @@ export function createFundingWorkflow({
   maxDocuments = config.fundingMaxDocuments,
   maxChunks = 5,
   maxRunMs = config.fundingMaxRunMs,
+  extractionCache = createExtractionCache(),
 } = {}) {
   return async function analyze(raw, { signal } = {}) {
+    const began = performance.now();
     const input = inputSchema.safeParse(raw);
     if (!input.success) throw new IntelligenceError('INVALID_PROJECT', 'Invalid funding analysis request.', 400);
     const { project, options } = input.data;
@@ -154,6 +157,7 @@ export function createFundingWorkflow({
     for (const source of registry) for (const url of source.entries) add(url, source, 0);
 
     const searches = await Promise.allSettled(buildQueries(project, 'FUNDING').map((query) => search(query, runSignal)));
+    const searchMs = Math.round(performance.now() - began);
     for (const outcome of searches) {
       if (outcome.status === 'rejected') {
         if (!warnings.some(({ code }) => code === 'SEARCH_UNAVAILABLE')) {
@@ -170,9 +174,12 @@ export function createFundingWorkflow({
         }
         if (discovered.has(url.href)) continue;
         const source = registry.find((entry) => entry.classify(url));
+        const role = source?.classify(url);
         discovered.set(url.href, source ?? null);
         discovery.push({ url: url.href, title: result.title, sourceRegistryId: source?.id ?? null,
-          status: source ? 'REGISTERED' : 'PENDING_SOURCE_REVIEW' });
+          status: source ? 'REGISTERED' : 'PENDING_SOURCE_REVIEW',
+          kind: role?.archiveNotice ? 'ARCHIVE_CANDIDATE' : role?.reference ? 'REFERENCE' :
+            role?.directory ? 'DIRECTORY' : source ? 'PROGRAM_SOURCE' : 'UNREVIEWED' });
       }
     }
 
@@ -185,9 +192,10 @@ export function createFundingWorkflow({
       if (queue.length > before) addedSearchHits++;
     }
 
+    const collectionStarted = performance.now();
     for (let index = 0; index < queue.length && index < maxDocuments && !runSignal.aborted; index++) {
       const item = queue[index];
-      const { source, programId, directory } = item;
+      const { source, programId, directory, reference, archiveNotice } = item;
       const groupKey = programId ? source.id + ':' + programId : null;
       const group = groupKey && (groups.get(groupKey) ?? {
         key: groupKey, source, observations: [], pending: [], currentEditions: new Set(), pageUrl: null, incomplete: false,
@@ -206,6 +214,20 @@ export function createFundingWorkflow({
         const { sections, links, ...metadata } = document;
         Object.assign(report, metadata, { status: 'COLLECTED', extractionStatus: 'NOT_REQUESTED' });
         report.applicability = documentApplicability(document, source, programId, asOf);
+        const archive = archiveNotice && sections.find(({ text }) => text.includes(archiveNotice));
+        if (archive) {
+          report.documentKind = 'ARCHIVED_CALL';
+          report.callStatus = 'CLOSED';
+          report.callStatusEvidence = { excerpt: archiveNotice, page: archive.page, section: archive.section };
+          report.extractionStatus = 'SKIPPED_HISTORICAL';
+          continue;
+        }
+        if (reference) {
+          report.documentKind = 'REFERENCE';
+          report.extractionStatus = 'SKIPPED_REFERENCE';
+          continue;
+        }
+        report.documentKind = directory ? 'DIRECTORY' : 'PROGRAM_SOURCE';
         const hashKey = source.id + '|' + programId + '|sha:' + document.sha256;
         const urlKey = source.id + '|' + programId + '|url:' + document.finalUrl;
         if (identities.has(hashKey) || identities.has(urlKey)) {
@@ -235,7 +257,8 @@ export function createFundingWorkflow({
             const relation = /reglement|règlement|guidelines?|rules|eligib|crit[eè]r|country|countries|notice|pdf/i
               .test(link.label + ' ' + url.pathname);
             const before = queue.length;
-            if (directory ? next : next?.programId === programId || relation && source.relatedDocument?.(url, programId)) {
+            if (directory && !archiveNotice ? next : !directory &&
+                (next?.programId === programId || relation && source.relatedDocument?.(url, programId))) {
               add(url.href, source, item.depth + 1, programId, {
                 kind: 'OFFICIAL_LINK', sourceUrl: document.finalUrl, label: link.label,
               });
@@ -271,6 +294,7 @@ export function createFundingWorkflow({
       }
     }
 
+    const collectionMs = Math.round(performance.now() - collectionStarted);
     if (queue.length > documents.length) {
       warnings.push({ code: 'COLLECTION_INCOMPLETE', message: 'The collection budget left official documents unchecked.' });
       for (const item of queue.slice(documents.length)) {
@@ -289,6 +313,7 @@ export function createFundingWorkflow({
         report.extractedChunks = 0;
         report.informativeChunks = 0;
         report.extractionAttempts = 0;
+        report.extractionCacheHits = 0;
         report.extractionMs = 0;
         report.plannedChunks = chunks.length;
         report.truncated = Boolean(report.truncated || truncated);
@@ -298,13 +323,20 @@ export function createFundingWorkflow({
     for (let index = 0; index < maxChunks; index++) {
       for (const { group, report, chunks, headings, scope } of pending) {
         const chunk = chunks[index];
-        if (!chunk || unavailable || runSignal.aborted) continue;
+        if (!chunk || runSignal.aborted) continue;
+        const cacheKey = extractionCache.key(report, chunk, scope);
+        const cached = extractionCache.get(cacheKey);
+        if (unavailable && !cached) continue;
         const started = performance.now();
-        report.extractionAttempts++;
+        if (cached) report.extractionCacheHits++;
+        else report.extractionAttempts++;
         try {
-          const { facts, rejectedFields = [] } = await extract(chunk.text, {
+          const extraction = cached ?? await extract(chunk.text, {
             sourceUrl: report.finalUrl, retrievedAt: report.retrievedAt, demo, page: chunk.page,
-          }, { signal: runSignal, eligibilityContext: scope?.context });
+          }, { signal: runSignal, eligibilityContext: scope?.context,
+            allowedFields: scope?.limitPrompt ? Object.keys(scope.fields) : undefined });
+          const { facts, rejectedFields = [] } = extraction;
+          const extractedAt = cached?.extractedAt ?? clock().toISOString();
           report.extractionErrors.push(...rejectedFields);
           const verifiedAt = clock().toISOString();
           const previousObservations = group.observations.length;
@@ -314,7 +346,8 @@ export function createFundingWorkflow({
                 compareKey(scope.fields[field]) !== compareKey(fact.value) ||
                 !scope.rule.includes(fact.excerpt) ||
                 (field === 'runtimeMin' && !/minimum\s+\d+\s+minutes\b/i.test(fact.excerpt)) ||
-                (field === 'allowedFormats' && !/\bcreative documentaries\b/i.test(fact.excerpt)))) {
+                (field === 'allowedFormats' && !/\bcreative documentaries\b/i.test(fact.excerpt)) ||
+                (scope.requiredExcerpt?.[field] && !fact.excerpt.includes(scope.requiredExcerpt[field])))) {
               report.extractionErrors.push({ code: 'EVIDENCE_MISMATCH', message: field + ': Claim exceeds the reviewed topic or scope.' });
               continue;
             }
@@ -331,6 +364,7 @@ export function createFundingWorkflow({
               sourceUrl: report.finalUrl,
               retrievedAt: report.retrievedAt,
               verifiedAt,
+              extractedAt,
               page: chunk.page,
               section: excerptSection(chunk, fact.excerpt),
               documentApplicability: report.applicability,
@@ -338,13 +372,16 @@ export function createFundingWorkflow({
             }]);
           }
           report.extractedChunks++;
-          if (group.observations.length > previousObservations) report.informativeChunks++;
+          if (group.observations.length > previousObservations) {
+            report.informativeChunks++;
+            if (!cached) extractionCache.set(cacheKey, { facts, rejectedFields, extractedAt });
+          }
         } catch (error) {
           const detail = errorFor(error, 'EXTRACTION_INVALID');
           report.extractionErrors.push(detail);
           if (detail.code === 'MODEL_UNAVAILABLE') unavailable = true;
         } finally {
-          report.extractionMs += Math.round(performance.now() - started);
+          if (!cached) report.extractionMs += Math.round(performance.now() - started);
         }
       }
     }
@@ -371,9 +408,16 @@ export function createFundingWorkflow({
       results.some(({ conflicts, editionConflict }) => conflicts.length || editionConflict);
     const status = !succeeded ? 'FAILED' : incomplete ? 'PARTIAL_SUCCESS' :
       !collectOnly && !results.length ? 'NO_EXTRACTED_OPPORTUNITIES' : 'SUCCESS';
+    const discoveredPrograms = [...new Set(queue.filter(({ directory, programId }) => !directory && programId)
+      .map(({ source, programId }) => source.id + ':' + programId))];
     return {
       runId: randomUUID(), status, mode: collectOnly ? 'COLLECT_ONLY' : 'ANALYZE', demo,
       checkedSources: documents.length, succeeded, failed, collectedDomains, warnings, discovery, documents, results,
+      metrics: { totalMs: Math.round(performance.now() - began), searchMs, collectionMs,
+        discoveredPrograms, evaluatedCandidates: results.length,
+        modelRequests: documents.reduce((total, doc) => total + (doc.extractionAttempts ?? 0), 0),
+        cacheHits: documents.reduce((total, doc) => total + (doc.extractionCacheHits ?? 0), 0),
+        modelMs: documents.reduce((total, doc) => total + (doc.extractionMs ?? 0), 0) },
     };
   };
 }

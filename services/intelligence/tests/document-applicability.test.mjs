@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { documentApplicability } from '../src/funding/document-applicability.mjs';
+import { documentApplicability, reviewedHtmlContentHash } from '../src/funding/document-applicability.mjs';
 import { createFundingWorkflow } from '../src/funding/funding-workflow.mjs';
 
 const clock = () => new Date('2026-11-15T12:00:00Z');
@@ -53,6 +53,30 @@ test('a publication or effective date after the application window leaves applic
   const resolve = (time) => documentApplicability(document, registry(review), 'documentary', new Date(time)).status;
   assert.equal(resolve('2027-02-09T23:10:00Z'), 'UNKNOWN');
   assert.equal(resolve('2027-02-10T23:10:00Z'), 'HISTORICAL');
+});
+
+test('reviewed HTML sections survive shell changes but any change to the actual rules invalidates them', () => {
+  const sections = [
+    { page: null, section: null, text: 'Page menu' },
+    { page: null, section: 'Call', text: '2027 applications must be in post-production.' },
+    { page: null, section: 'Regulations', text: 'The application deadline is February 10, 2027.' },
+  ];
+  const official = { ...document, finalUrl: html, contentType: 'text/html', sections };
+  const names = ['Call', 'Regulations'];
+  const reviewed = { ...review, sha256: undefined, url: html,
+    contentReview: { sections: names, sha256: reviewedHtmlContentHash(official, names) },
+    evidence: [{ page: null, excerpt: 'applications must be in post-production.' }],
+    application: { ...review.application, timezone: 'APPLICANT_LOCAL' },
+  };
+  const resolve = (doc, now = clock()) => documentApplicability(doc, registry(reviewed), 'documentary', now);
+  const changedMenu = { ...official, sha256: 'different-raw-html', sections: [{ ...sections[0], text: 'New menu' }, ...sections.slice(1)] };
+  assert.equal(resolve(changedMenu).status, 'CURRENT');
+  assert.equal(resolve(changedMenu).contentSha256, reviewed.contentReview.sha256);
+  const changedDeadline = { ...changedMenu, sections: [...sections.slice(0, 2), { ...sections[2], text: 'The deadline moved.' }] };
+  assert.equal(resolve(changedDeadline).status, 'UNKNOWN');
+  assert.equal(resolve({ ...official, contentType: 'application/pdf' }).status, 'UNKNOWN');
+  assert.equal(resolve(official, new Date('2027-02-11T04:00:00Z')).status, 'UNKNOWN');
+  assert.equal(resolve(official, new Date('2027-02-11T13:00:00Z')).status, 'HISTORICAL');
 });
 
 async function analyze(edition, modelResult, secondEdition) {

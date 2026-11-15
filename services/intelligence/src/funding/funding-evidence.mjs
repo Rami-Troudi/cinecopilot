@@ -82,6 +82,15 @@ export function claimIssue(field, { value, excerpt }, eligibilityContext = '') {
     }
   }
 
+  if (field === 'deadlineTimezone') {
+    const timezone = fold(value).trim();
+    const timeRole = cutoff.test(quote) || /\b(?:submission|soumission|candidature|depot)\b/.test(quote);
+    const explicitZone = quote.includes(timezone) &&
+      /^(?:[+-]\d{2}:\d{2}|[a-z]{2,5}|[a-z]+\/[a-z_]+(?:\/[a-z_]+)?|(?:utc|gmt)[+-]\d{1,2}(?::\d{2})?)$/.test(timezone) &&
+      (/[+\-/]/.test(timezone) || excerpt.match(/[A-Z]{2,5}/g)?.includes(value.toUpperCase()));
+    if (!timeRole || !explicitZone) return 'The citation does not explicitly state this time zone for submission.';
+  }
+
   if (field === 'grantAmountMin' || field === 'grantAmountMax') {
     const qualifier = field === 'grantAmountMin' ?
       /\b(?:minimum|at least|starts? at|a partir de|au moins|from\s+\D*\d+.+\bto\b)\b/ :
@@ -116,8 +125,9 @@ export function claimIssue(field, { value, excerpt }, eligibilityContext = '') {
       !/\b(?:previous recipients?|prior awards?|previously funded|previously (?:received|awarded)|already (?:received|awarded|funded)|deja (?:recu|beneficie|obtenu)|anciens? beneficiaires?)\b/.test(quote)) {
     return 'The citation does not establish previous receipt of funding or an award.';
   }
-  if (field === 'priorFinancingRequirements' &&
-      !/\b(?:secured|confirmed|guaranteed|already financed|prior funding|deja finance|financement acquis|financement confirme|financement garanti)\b/.test(quote)) {
+  if (field === 'priorFinancingRequirements' && (
+    !/\b(?:secured|confirmed|guaranteed|already financed|prior funding|deja finance|financement acquis|financement confirme|financement garanti)\b/.test(quote) ||
+    !/\b(?:must|required|at least|minimum|exige\w*|obligatoire|doit|au moins)\b/.test(quote))) {
     return 'The citation does not establish a condition on financing already obtained or secured.';
   }
   if (quotedLists.has(field)) {

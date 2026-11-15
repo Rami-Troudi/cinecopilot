@@ -3,7 +3,7 @@ import { Prisma, type FundingRun } from '@prisma/client';
 import { randomUUID } from 'node:crypto';
 import { PrismaService } from '../prisma.service';
 import type { FundingAnalysis, FundingEngineEvaluation } from './funding-contract';
-import { mapFundingProject } from './funding-project';
+import { mapFundingProject, type EligibilityProfile } from './funding-project';
 
 export const maxAttempts = 3;
 const leaseMs = 45_000;
@@ -41,7 +41,7 @@ function publicEvaluation(projectId: string, row: StoredEvaluation) {
 export class FundingStore {
   constructor(private readonly prisma: PrismaService) {}
 
-  async enqueue(projectId: string, idempotencyKey?: string) {
+  async enqueue(projectId: string, idempotencyKey?: string, eligibilityProfile?: EligibilityProfile) {
     for (let attempt = 0; attempt < 3; attempt++) {
       try {
         return await this.prisma.$transaction(async (tx) => {
@@ -59,7 +59,7 @@ export class FundingStore {
           const count = await tx.fundingRun.count({ where: { activeProjectId: { not: null } } });
           if (count >= maxActive) throw new ServiceUnavailableException('funding_queue_full');
           return tx.fundingRun.create({
-            data: { projectId, activeProjectId: projectId, idempotencyKey, input: json(mapFundingProject(project)) }, select: jobFields,
+            data: { projectId, activeProjectId: projectId, idempotencyKey, input: json(mapFundingProject(project, eligibilityProfile)) }, select: jobFields,
           });
         });
       } catch (error) {
@@ -140,6 +140,7 @@ export class FundingStore {
       analysisStatus: analysis.status, demo: analysis.demo, programs: analysis.results.length,
       warnings: analysis.warnings.map(({ code }) => code),
       extractionErrors: [...new Set(analysis.documents.flatMap((doc) => (doc.extractionErrors ?? []).map(({ code }) => code)))],
+      metrics: analysis.metrics,
     }) : undefined;
     const status = errorCode ? 'FAILED' : analysis?.status === 'PARTIAL_SUCCESS' ? 'PARTIAL_SUCCESS' : 'COMPLETED';
     await this.prisma.$transaction(async (tx) => {

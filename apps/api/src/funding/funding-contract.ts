@@ -43,6 +43,12 @@ export const analysisSchema = z.looseObject({
     extractionErrors: z.array(z.looseObject({ code: text })).optional(),
   })).max(24),
   results: z.array(program).max(24),
+  metrics: z.strictObject({
+    totalMs: z.number().int().nonnegative(), searchMs: z.number().int().nonnegative(),
+    collectionMs: z.number().int().nonnegative(), modelMs: z.number().int().nonnegative(),
+    modelRequests: z.number().int().nonnegative(), cacheHits: z.number().int().nonnegative(),
+    discoveredPrograms: z.array(scopeKey), evaluatedCandidates: z.number().int().nonnegative(),
+  }).optional(),
 });
 
 const evaluation = z.looseObject({
@@ -52,6 +58,11 @@ const evaluation = z.looseObject({
   rules: z.array(rule), missingInformation: z.array(text),
   evidenceGaps: z.array(z.looseObject({ code: text })),
   recommendedActions: z.array(z.looseObject({ action: text })),
+  reviewBlockers: z.array(text).optional(),
+  questions: z.array(z.looseObject({
+    field: text, type: z.enum(['COUNTRY_CODE', 'BOOLEAN', 'SELECT', 'PROJECT_FIELD']), prompt: text,
+    profileField: text.optional(), options: z.array(text).optional(), ruleIds: z.array(text),
+  })).optional(),
 });
 export const evaluationSchema = z.looseObject({
   runId: z.uuid(), demo: z.boolean(), evaluatedAt: dateTime,

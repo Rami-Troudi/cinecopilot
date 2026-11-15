@@ -44,8 +44,10 @@ const checkSchema = z.discriminatedUnion('field', [
 const excerpt = z.string().min(1).max(2_000);
 const pinSchema = z.strictObject({
   sourceUrl: z.url({ protocol: /^https?$/ }),
-  cycle: label, edition: label, sha256: z.string().regex(/^[a-f\d]{64}$/),
+  cycle: label, edition: label, sha256: z.string().regex(/^[a-f\d]{64}$/).optional(),
+  contentSha256: z.string().regex(/^[a-f\d]{64}$/).optional(),
 });
+const oneFingerprint = ({ sha256, contentSha256 }) => Boolean(sha256) !== Boolean(contentSha256);
 const factField = z.enum(Object.keys(fundingFactsSchema.shape));
 const condition = z.strictObject({
   page: z.number().int().positive().nullable(),
@@ -62,6 +64,9 @@ export const ruleSchema = z.strictObject({
     factValue: z.unknown(),
   }),
 }).superRefine(({ proof }, ctx) => {
+  if (!oneFingerprint(proof)) {
+    ctx.addIssue({ code: 'custom', path: ['proof'], message: 'One reviewed fingerprint is required.' });
+  }
   if (!fundingFactsSchema.shape[proof.factField].safeParse({ value: proof.factValue, excerpt: 'proof' }).success) {
     ctx.addIssue({ code: 'custom', path: ['proof', 'factValue'], message: 'Expected a value from the funding facts schema.' });
   }
@@ -71,7 +76,7 @@ export const policySchema = z.strictObject({
   rules: z.array(ruleSchema).max(100),
   completeness: z.strictObject({
     mandatoryRuleIds: z.array(id).min(1).max(100),
-    documents: z.array(pinSchema).min(1).max(20),
+    documents: z.array(pinSchema.refine(oneFingerprint)).min(1).max(20),
   }).optional(),
   themes: z.array(label).max(40).optional(),
   applicationDocuments: z.array(label).min(1).max(40).optional(),
@@ -81,7 +86,7 @@ export const policySchema = z.strictObject({
     (new Set(completeness.mandatoryRuleIds).size === ids.size &&
       completeness.mandatoryRuleIds.length === ids.size && completeness.mandatoryRuleIds.every((key) => ids.has(key)) &&
       rules.every(({ proof }) => completeness.documents.some((pin) =>
-        ['sourceUrl', 'sha256', 'cycle', 'edition'].every((key) => pin[key] === proof[key])))));
+        ['sourceUrl', 'sha256', 'contentSha256', 'cycle', 'edition'].every((key) => pin[key] === proof[key])))));
 }, 'The complete inventory must match unique mandatory rules and all of their source editions.');
 
 export const evaluationRequestSchema = z.strictObject({
