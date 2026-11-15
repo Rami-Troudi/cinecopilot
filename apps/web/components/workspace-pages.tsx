@@ -1,6 +1,8 @@
 "use client";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
+import { OfficialFunding } from "./official-funding";
+import { officialProjectId } from "../lib/funding-api";
 import dynamic from "next/dynamic";
 import { useEffect, useMemo, useState } from "react";
 import {
@@ -371,6 +373,38 @@ function ProjectForm() {
 }
 export function FundingPage() {
   const params = useSearchParams();
+  const router = useRouter();
+  const official = params.get("project") === officialProjectId;
+  const { project } = useWorkspace();
+  function selectFundingMode(value: string) {
+    const query = new URLSearchParams(params.toString());
+    if (value) query.set("project", value);
+    else query.delete("project");
+    router.replace("/financements" + (query.size ? "?" + query : ""), {scroll: false});
+  }
+  return (
+    <div className="page-content">
+      <PageHeading
+        title="Financements"
+        description="Vérifiez les règlements et préparez vos candidatures."
+      />
+      <div className="panel filters">
+        <label>
+          Projet de financement
+          <select value={official ? officialProjectId : ""} onChange={(event) => selectFundingMode(event.target.value)}>
+            <option value="">Catalogue local · {project.title}</option>
+            <option value={officialProjectId}>Les Voix de Carthage · Sources officielles</option>
+          </select>
+        </label>
+        <p className="muted">L’analyse officielle utilise le projet Les Voix de Carthage de l’API locale.</p>
+      </div>
+      {official ? <OfficialFunding /> : <LocalFunding />}
+    </div>
+  );
+}
+
+function LocalFunding() {
+  const params = useSearchParams();
   const { favorites, catalog, project } = useWorkspace();
   const [adding, setAdding] = useState(false);
   const funding = [...catalog.funding, ...sampleFunding];
@@ -409,11 +443,7 @@ export function FundingPage() {
         a.deadline.localeCompare(b.deadline),
     );
   return (
-    <div className="page-content">
-      <PageHeading
-        title="Financements"
-        description="Repérez les fonds adaptés, comprenez les critères et préparez votre prochaine candidature."
-      />
+    <>
       <div className="catalog-toolbar">
         <button className="button primary" onClick={() => setAdding(true)}>
           <Plus size={16} /> Ajouter un financement
@@ -463,6 +493,7 @@ export function FundingPage() {
       </div>
       <p className="results-count">
         {visible.length} opportunité{visible.length !== 1 ? "s" : ""}
+        {visible.some((item) => !item.source) && " · exemples illustratifs"}
       </p>
       <div className="funding-list standalone-funding">
         {visible.map((item) => (
@@ -491,7 +522,7 @@ export function FundingPage() {
         La compatibilité repose sur les critères saisis. Consultez le règlement
         avant de déposer un dossier.
       </p>
-    </div>
+    </>
   );
 }
 export function FestivalsPage() {

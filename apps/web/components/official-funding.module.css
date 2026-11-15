@@ -1,0 +1,94 @@
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  padding: 18px 20px;
+  margin-bottom: 20px;
+}
+.toolbar h3, .toolbar p, .summary h3, .summary p {
+  margin: 0;
+}
+.toolbar p, .summary p {
+  font-size: 13px;
+}
+.jobState {
+  flex-basis: 100%;
+  color: var(--muted);
+}
+.result {
+  justify-content: space-between;
+  gap: 12px;
+}
+.summary {
+  min-width: 0;
+  display: grid;
+  gap: 7px;
+}
+.statuses, .resultActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+}
+.resultActions {
+  justify-content: flex-end;
+}
+.rule {
+  margin: 12px 0;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+}
+.citation {
+  margin: 10px 0 0;
+  padding: 10px 12px;
+  border-left: 2px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.citation blockquote {
+  margin: 0 0 7px;
+}
+.citation figcaption {
+  display: grid;
+  gap: 3px;
+}
+.citation a {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: 5px;
+  font-size: 13px;
+  text-decoration: underline;
+}
+.history, .questions label {
+  display: grid;
+  gap: 5px;
+  margin-bottom: 12px;
+  font-size: 13px;
+}
+.questions {
+  margin: 18px 0;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+}
+.questions input {
+  min-width: 0;
+}
+.otherEvidence {
+  margin-top: 16px;
+}
+.otherEvidence summary {
+  cursor: pointer;
+}
+@media (max-width: 720px) {
+  .result {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .resultActions {
+    justify-content: flex-start;
+  }
+}

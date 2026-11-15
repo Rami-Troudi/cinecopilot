@@ -4,11 +4,11 @@ generator client {
 
 datasource db {
   provider = "sqlite"
-  url      = "file:./dev.db"
+  url      = env("DATABASE_URL")
 }
 
 model FilmProject {
-  id             String   @id
+  id             String       @id
   title          String
   format         String
   stage          String
@@ -20,16 +20,124 @@ model FilmProject {
   synopsis       String
   themes         Json
   premiereStatus String
-  createdAt      DateTime @default(now())
-  updatedAt      DateTime @updatedAt
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
   matches        Match[]
+  fundingRuns    FundingRun[]
 
   @@index([stage])
   @@index([country])
 }
 
+enum FundingRunStatus {
+  QUEUED
+  RUNNING
+  COMPLETED
+  PARTIAL_SUCCESS
+  FAILED
+}
+
+enum FundingCallStatus {
+  OPEN
+  CLOSED
+  UPCOMING
+  UNKNOWN
+}
+
+enum FundingEligibility {
+  ELIGIBLE
+  INELIGIBLE
+  NEEDS_REVIEW
+}
+
+enum FundingApplicability {
+  CURRENT
+  HISTORICAL
+  UNKNOWN
+}
+
+model FundingRun {
+  id              String              @id @default(uuid())
+  projectId       String
+  project         FilmProject         @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  activeProjectId String?             @unique
+  idempotencyKey  String?
+  status          FundingRunStatus    @default(QUEUED)
+  attempts        Int                 @default(0)
+  leaseToken      String?
+  leaseUntil      DateTime?
+  input           Json
+  engineRunId     String?
+  errorCode       String?
+  diagnostics     Json?
+  availableAt     DateTime            @default(now())
+  createdAt       DateTime            @default(now())
+  startedAt       DateTime?
+  completedAt     DateTime?
+  documents       FundingDocument[]
+  evaluations     FundingEvaluation[]
+
+  @@unique([projectId, idempotencyKey])
+  @@index([status, createdAt])
+  @@index([status, leaseUntil])
+}
+
+model FundingProgram {
+  id               String        @id @default(cuid())
+  programKey       String
+  sourceRegistryId String
+  demo             Boolean
+  calls            FundingCall[]
+
+  @@unique([programKey, demo])
+}
+
+model FundingCall {
+  id          String              @id @default(cuid())
+  programId   String
+  program     FundingProgram      @relation(fields: [programId], references: [id], onDelete: Restrict)
+  cycleKey    String
+  cycle       String?
+  evaluations FundingEvaluation[]
+
+  @@unique([programId, cycleKey])
+}
+
+model FundingDocument {
+  id            String               @id @default(cuid())
+  runId         String
+  run           FundingRun           @relation(fields: [runId], references: [id], onDelete: Cascade)
+  programKey    String?
+  sourceUrl     String?
+  sha256        String?
+  retrievedAt   DateTime?
+  cycle         String?
+  edition       String?
+  applicability FundingApplicability
+  snapshot      Json
+
+  @@index([runId, programKey])
+}
+
+model FundingEvaluation {
+  id           String             @id @default(cuid())
+  runId        String
+  run          FundingRun         @relation(fields: [runId], references: [id], onDelete: Cascade)
+  callId       String
+  call         FundingCall        @relation(fields: [callId], references: [id], onDelete: Restrict)
+  eligibility  FundingEligibility
+  callStatus   FundingCallStatus
+  score        Int?
+  rulesVersion String
+  evaluatedAt  DateTime
+  snapshot     Json
+
+  @@unique([runId, callId])
+  @@index([callId, evaluatedAt])
+}
+
 model Opportunity {
-  id           String   @id
+  id           String     @id
   type         String
   name         String
   organization String?
@@ -38,10 +146,10 @@ model Opportunity {
   summary      String
   tags         Json
   details      Json?
-  status       String   @default("ACTIVE")
+  status       String     @default("ACTIVE")
   verifiedAt   DateTime?
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
   evidence     Evidence[]
   matches      Match[]
 
