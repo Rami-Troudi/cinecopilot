@@ -11,6 +11,10 @@ import { locations, type Location } from "../data/demo";
 const mapStyle: StyleSpecification = {
   version: 8,
   sources: {
+    governorates: {
+      type: "geojson",
+      data: "/data/tunisia-governorates.geojson",
+    },
     osm: {
       type: "raster",
       tiles: ["https://tile.openstreetmap.org/{z}/{x}/{y}.png"],
@@ -21,10 +25,28 @@ const mapStyle: StyleSpecification = {
   },
   layers: [
     {
+      id: "water",
+      type: "background",
+      paint: { "background-color": "#c6d8dc" },
+    },
+    {
+      id: "land",
+      source: "governorates",
+      type: "fill",
+      paint: { "fill-color": "#eee4d5" },
+    },
+    {
       id: "base",
       type: "raster",
       source: "osm",
+      layout: { visibility: "none" },
       paint: { "raster-saturation": -0.4 },
+    },
+    {
+      id: "boundaries",
+      source: "governorates",
+      type: "line",
+      paint: { "line-color": "#57584f", "line-opacity": 0.46, "line-width": 1 },
     },
   ],
 };
@@ -34,12 +56,14 @@ export function LocationMap({
   items = locations,
   large = false,
   showMarkers = true,
+  showStreetMap = false,
 }: {
   selected: string;
   onSelect: (id: string) => void;
   items?: Location[];
   large?: boolean;
   showMarkers?: boolean;
+  showStreetMap?: boolean;
 }) {
   const node = useRef<HTMLDivElement>(null),
     map = useRef<Map | null>(null),
@@ -85,6 +109,23 @@ export function LocationMap({
   useEffect(() => {
     const current = map.current;
     if (!current) return;
+    function updateBasemap() {
+      if (current?.getLayer("base"))
+        current.setLayoutProperty(
+          "base",
+          "visibility",
+          showStreetMap ? "visible" : "none",
+        );
+    }
+    if (current.isStyleLoaded()) updateBasemap();
+    else current.once("load", updateBasemap);
+    return () => {
+      current.off("load", updateBasemap);
+    };
+  }, [showStreetMap, large]);
+  useEffect(() => {
+    const current = map.current;
+    if (!current) return;
     markers.current.forEach((m) => m.remove());
     markers.current = [];
     if (showMarkers)
@@ -107,10 +148,10 @@ export function LocationMap({
   }, [items, selected, showMarkers]);
   useEffect(() => {
     if (!large) return;
-    const location = locations.find((l) => l.id === selected);
+    const location = items.find((l) => l.id === selected);
     if (location)
       map.current?.easeTo({ center: location.coordinates, duration: 550 });
-  }, [selected, large]);
+  }, [selected, large, items]);
   return (
     <div className={"map-container " + (large ? "large-map" : "")}>
       <div
@@ -120,7 +161,7 @@ export function LocationMap({
       />
       {error && (
         <div className="map-warning" role="status">
-          Fond de carte indisponible. Les lieux restent accessibles dans la
+          Fond détaillé indisponible. Les lieux restent accessibles dans la
           liste.
         </div>
       )}

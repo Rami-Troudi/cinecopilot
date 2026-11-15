@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import dynamic from "next/dynamic";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   Search,
   Save,
@@ -11,13 +11,11 @@ import {
   MapPin,
   SlidersHorizontal,
   FileText,
-  Mail,
   Bookmark,
   Check,
   Info,
 } from "lucide-react";
 import {
-  funding,
   festivals,
   locations,
   professionals,
@@ -26,11 +24,23 @@ import {
   money,
   documentNames,
   type Project,
+  type Location,
 } from "../data/demo";
-import { useDemo } from "./demo-provider";
+import { useWorkspace, type Contact } from "./workspace-provider";
+import {
+  formats,
+  stages,
+  premiereStatuses,
+  matchCall,
+  sampleFunding,
+  type Festival,
+} from "../lib/workspace";
+import { CallEditor, CallTracking, SourceDetails } from "./call-editor";
+import { ContactEditor } from "./contact-editor";
+import { LocationEditor } from "./location-editor";
 import { FundingCard } from "./funding-card";
 import { FestivalStrategy } from "./festival-strategy";
-import { CopilotPanel } from "./copilot-panel";
+import { ActionPlan } from "./action-plan";
 import { Application } from "./application";
 import { Modal } from "./ui/modal";
 const LocationMap = dynamic(
@@ -54,7 +64,6 @@ function PageHeading({
         <h2>{title}</h2>
         <p>{description}</p>
       </div>
-      <span className="demo-label">Mode démonstration</span>
     </div>
   );
 }
@@ -80,9 +89,9 @@ function SearchField({
   );
 }
 export function ProjectPage() {
-  const { hydrated, project } = useDemo();
+  const { hydrated, project, importVersion } = useWorkspace();
   return hydrated ? (
-    <ProjectForm key={project.id} />
+    <ProjectForm key={project.id + ":" + importVersion} />
   ) : (
     <div className="page-content" role="status">
       Chargement du projet…
@@ -90,11 +99,19 @@ export function ProjectPage() {
   );
 }
 function ProjectForm() {
-  const { project, setProject, savedProjects, selectProject, documents } =
-    useDemo();
+  const {
+    project,
+    setProject,
+    savedProjects,
+    selectProject,
+    createProject,
+    documents,
+  } = useWorkspace();
   const [draft, setDraft] = useState<Project>(project),
     [saved, setSaved] = useState(false),
-    [application, setApplication] = useState(false);
+    [application, setApplication] = useState(false),
+    [creating, setCreating] = useState(false),
+    [newTitle, setNewTitle] = useState("");
   function update<K extends keyof Project>(key: K, value: Project[K]) {
     setDraft((p) => ({ ...p, [key]: value }));
     setSaved(false);
@@ -120,6 +137,15 @@ function ProjectForm() {
             ))}
           </select>
         </label>
+        <button
+          className="button primary"
+          onClick={() => {
+            setNewTitle("");
+            setCreating(true);
+          }}
+        >
+          <Plus size={17} /> Nouveau projet
+        </button>
         <button className="button" onClick={() => setApplication(true)}>
           <FileText size={17} />
           Dossier de candidature
@@ -129,7 +155,14 @@ function ProjectForm() {
         className="panel project-form"
         onSubmit={(e) => {
           e.preventDefault();
-          setProject({ ...draft, title: draft.title.trim() });
+          const title = draft.title.trim();
+          if (title.length < 2) return;
+          setProject({
+            ...draft,
+            title,
+            country: draft.country.trim(),
+            synopsis: draft.synopsis.trim(),
+          });
           setSaved(true);
         }}
       >
@@ -151,17 +184,14 @@ function ProjectForm() {
               value={draft.format}
               onChange={(e) => update("format", e.target.value)}
             >
-              {["Documentaire", "Fiction", "Court métrage", "Animation"].map(
-                (v) => (
-                  <option key={v}>{v}</option>
-                ),
-              )}
+              {formats.map((v) => (
+                <option key={v}>{v}</option>
+              ))}
             </select>
           </label>
           <label>
             Genre
             <input
-              required
               value={draft.genre}
               onChange={(e) => update("genre", e.target.value)}
             />
@@ -169,7 +199,6 @@ function ProjectForm() {
           <label>
             Pays
             <input
-              required
               value={draft.country}
               onChange={(e) => update("country", e.target.value)}
             />
@@ -177,7 +206,6 @@ function ProjectForm() {
           <label>
             Langues
             <input
-              required
               value={draft.languages}
               onChange={(e) => update("languages", e.target.value)}
             />
@@ -185,9 +213,8 @@ function ProjectForm() {
           <label>
             Durée (minutes)
             <input
-              required
               type="number"
-              min="1"
+              min="0"
               max="999"
               value={draft.duration}
               onChange={(e) => update("duration", Number(e.target.value))}
@@ -199,13 +226,7 @@ function ProjectForm() {
               value={draft.stage}
               onChange={(e) => update("stage", e.target.value)}
             >
-              {[
-                "En écriture",
-                "En développement",
-                "En production",
-                "En postproduction",
-                "Terminé",
-              ].map((v) => (
+              {stages.map((v) => (
                 <option key={v}>{v}</option>
               ))}
             </select>
@@ -213,9 +234,8 @@ function ProjectForm() {
           <label>
             Budget cible (€)
             <input
-              required
               type="number"
-              min="1"
+              min="0"
               value={draft.budget}
               onChange={(e) => update("budget", Number(e.target.value))}
             />
@@ -231,10 +251,22 @@ function ProjectForm() {
               onChange={(e) => update("financed", Number(e.target.value))}
             />
           </label>
+          <label>
+            Statut de première
+            <select
+              value={draft.premiere ?? "À renseigner"}
+              onChange={(e) =>
+                update("premiere", e.target.value as Project["premiere"])
+              }
+            >
+              {premiereStatuses.map((value) => (
+                <option key={value}>{value}</option>
+              ))}
+            </select>
+          </label>
           <label className="span-two">
             Synopsis
             <textarea
-              required
               rows={4}
               value={draft.synopsis}
               onChange={(e) => update("synopsis", e.target.value)}
@@ -272,11 +304,17 @@ function ProjectForm() {
       </form>
       <section className="panel document-panel">
         <h3>Documents & financement</h3>
-        <p>
-          {money(project.financed)} acquis sur {money(project.budget)} ·{" "}
-          {Math.round((project.financed / project.budget) * 100)} %
-        </p>
-        <progress value={project.financed} max={project.budget} />
+        {project.budget > 0 ? (
+          <>
+            <p>
+              {money(project.financed)} acquis sur {money(project.budget)} ·{" "}
+              {Math.round((project.financed / project.budget) * 100)} %
+            </p>
+            <progress value={project.financed} max={project.budget} />
+          </>
+        ) : (
+          <p>Budget cible à renseigner.</p>
+        )}
         <div className="document-grid">
           {documentNames.map((name) => (
             <button key={name} onClick={() => setApplication(true)}>
@@ -294,12 +332,48 @@ function ProjectForm() {
         </div>
       </section>
       {application && <Application onClose={() => setApplication(false)} />}
+      {creating && (
+        <Modal title="Nouveau projet" onClose={() => setCreating(false)}>
+          <form
+            className="catalog-editor"
+            onSubmit={(event) => {
+              event.preventDefault();
+              if (newTitle.trim().length < 2) return;
+              createProject(newTitle.trim());
+              setCreating(false);
+            }}
+          >
+            <div className="form-grid">
+              <label className="span-two">
+                Titre du projet
+                <input
+                  required
+                  autoFocus
+                  minLength={2}
+                  maxLength={120}
+                  value={newTitle}
+                  onChange={(event) => setNewTitle(event.target.value)}
+                />
+              </label>
+            </div>
+            <button
+              className="button primary"
+              type="submit"
+              disabled={newTitle.trim().length < 2}
+            >
+              Créer le projet
+            </button>
+          </form>
+        </Modal>
+      )}
     </div>
   );
 }
 export function FundingPage() {
   const params = useSearchParams();
-  const { favorites } = useDemo();
+  const { favorites, catalog, project } = useWorkspace();
+  const [adding, setAdding] = useState(false);
+  const funding = [...catalog.funding, ...sampleFunding];
   const [query, setQuery] = useState(""),
     [stage, setStage] = useState("Tous"),
     [sort, setSort] = useState("score"),
@@ -323,13 +397,16 @@ export function FundingPage() {
             item.country,
         ).includes(normalize(query)) &&
         (stage === "Tous" || item.stage === stage) &&
-        (!eligible || item.eligible) &&
+        (!eligible || matchCall(item, project).eligible) &&
         (!onlyFavorites || favorites.includes(item.id)),
     )
-    .sort((a, b) =>
-      sort === "deadline"
-        ? a.deadline.localeCompare(b.deadline)
-        : b.score - a.score,
+    .sort(
+      (a, b) =>
+        (sort === "deadline"
+          ? 0
+          : Number(matchCall(b, project).eligible) -
+            Number(matchCall(a, project).eligible)) ||
+        a.deadline.localeCompare(b.deadline),
     );
   return (
     <div className="page-content">
@@ -337,6 +414,12 @@ export function FundingPage() {
         title="Financements"
         description="Repérez les fonds adaptés, comprenez les critères et préparez votre prochaine candidature."
       />
+      <div className="catalog-toolbar">
+        <button className="button primary" onClick={() => setAdding(true)}>
+          <Plus size={16} /> Ajouter un financement
+        </button>
+      </div>
+      {adding && <CallEditor kind="funding" onClose={() => setAdding(false)} />}
       <div className="panel filters">
         <SearchField
           value={query}
@@ -347,8 +430,11 @@ export function FundingPage() {
           Stade
           <select value={stage} onChange={(e) => setStage(e.target.value)}>
             <option>Tous</option>
-            <option>Développement</option>
-            <option>Production</option>
+            {[
+              ...new Set(funding.map((item) => item.stage).filter(Boolean)),
+            ].map((value) => (
+              <option key={value}>{value}</option>
+            ))}
           </select>
         </label>
         <label>
@@ -376,8 +462,7 @@ export function FundingPage() {
         </button>
       </div>
       <p className="results-count">
-        {visible.length} opportunité{visible.length > 1 ? "s" : ""} · exemples
-        illustratifs
+        {visible.length} opportunité{visible.length !== 1 ? "s" : ""}
       </p>
       <div className="funding-list standalone-funding">
         {visible.map((item) => (
@@ -403,29 +488,55 @@ export function FundingPage() {
       )}
       <p className="notice">
         <Info size={18} />
-        Les critères et scores sont simulés. Une règle obligatoire non
-        satisfaite bloque l’éligibilité, même si le score est élevé.
+        La compatibilité repose sur les critères saisis. Consultez le règlement
+        avant de déposer un dossier.
       </p>
     </div>
   );
 }
 export function FestivalsPage() {
-  const [query, setQuery] = useState(""),
+  const params = useSearchParams();
+  const { catalog, project, work, toggle } = useWorkspace();
+  const [query, setQuery] = useState(params.get("q") ?? ""),
     [type, setType] = useState("Tous"),
-    [selected, setSelected] = useState<string | null>(null);
-  const [shortlist, setShortlist] = useState<string[]>([]);
-  const current = festivals.find((f) => f.id === selected);
-  const visible = festivals.filter(
-    (f) =>
-      normalize(f.name + " " + f.country).includes(normalize(query)) &&
-      (type === "Tous" || f.type === type),
-  );
+    [selected, setSelected] = useState<string | null>(null),
+    [editor, setEditor] = useState<Festival | "new" | null>(null),
+    [onlySelected, setOnlySelected] = useState(false);
+  useEffect(() => {
+    setQuery(params.get("q") ?? "");
+  }, [params]);
+  const records: Festival[] = [...catalog.festivals, ...festivals];
+  const shortlist = work.festivalIds;
+  const current = records.find((item) => item.id === selected);
+  const currentMatch = current ? matchCall(current, project) : null;
+  const visible = records
+    .filter(
+      (item) =>
+        normalize(item.name + " " + item.country + " " + item.type).includes(
+          normalize(query),
+        ) &&
+        (type === "Tous" || item.type === type) &&
+        (!onlySelected || shortlist.includes(item.id)),
+    )
+    .sort((a, b) => a.deadline.localeCompare(b.deadline));
   return (
     <div className="page-content">
       <PageHeading
         title="Festivals & diffusion"
         description="Construisez un parcours de diffusion cohérent pour votre film."
       />
+      <div className="catalog-toolbar">
+        <button className="button primary" onClick={() => setEditor("new")}>
+          <Plus size={16} /> Ajouter un festival
+        </button>
+      </div>
+      {editor && (
+        <CallEditor
+          kind="festivals"
+          item={editor === "new" ? undefined : editor}
+          onClose={() => setEditor(null)}
+        />
+      )}
       <FestivalStrategy detailed />
       <div className="panel filters">
         <SearchField
@@ -437,21 +548,34 @@ export function FestivalsPage() {
           Catégorie
           <select value={type} onChange={(e) => setType(e.target.value)}>
             <option>Tous</option>
-            <option>Documentaire</option>
-            <option>Méditerranée</option>
+            {[...new Set(records.map((item) => item.type).filter(Boolean))].map(
+              (value) => (
+                <option key={value}>{value}</option>
+              ),
+            )}
           </select>
+        </label>
+        <label className="checkbox-label">
+          <input
+            type="checkbox"
+            checked={onlySelected}
+            onChange={(event) => setOnlySelected(event.target.checked)}
+          />{" "}
+          Ma sélection
         </label>
       </div>
       <div className="catalog-grid">
         {visible.map((item) => (
           <article className="panel catalog-card" key={item.id}>
             <span className="eyebrow">
-              {item.country} · {item.type}
+              {[item.country, item.type, item.source ? "" : "Exemple"]
+                .filter(Boolean)
+                .join(" · ")}
             </span>
             <h3>{item.name}</h3>
             <p>{item.description}</p>
             <span className="score-badge">
-              {item.score} % · score illustratif
+              {matchCall(item, project).label}
             </span>
             <p>
               <CalendarIcon /> {dateLabel(item.deadline)}
@@ -468,13 +592,8 @@ export function FestivalsPage() {
                   item.name +
                   " à la sélection"
                 }
-                onClick={() =>
-                  setShortlist((list) =>
-                    list.includes(item.id)
-                      ? list.filter((id) => id !== item.id)
-                      : [...list, item.id],
-                  )
-                }
+                aria-pressed={shortlist.includes(item.id)}
+                onClick={() => toggle("festivalIds", item.id)}
               >
                 {shortlist.includes(item.id) ? <Check /> : <Plus />}
               </button>
@@ -487,30 +606,37 @@ export function FestivalsPage() {
           Aucun festival ne correspond à votre recherche.
         </p>
       )}
-      <p className="notice">
-        {shortlist.length} festival(s) dans votre sélection. Les conditions de
-        première peuvent être incompatibles ; vérifiez-les avant de déposer
-        plusieurs dossiers.
-      </p>
-      {current && (
+      {current && currentMatch && (
         <Modal title={current.name} onClose={() => setSelected(null)}>
-          <p className="demo-label">Données de démonstration</p>
+          {!current.source && (
+            <p className="demo-label">Exemple · aucune preuve vérifiée</p>
+          )}
           <p>{current.description}</p>
           <h3>Conditions de première</h3>
-          <p>
-            {current.premiere}. Ne promettez pas une première exclusive à
-            plusieurs festivals.
-          </p>
-          <h3>Pièces à préparer</h3>
-          <ul>
-            <li>Copie de visionnage et sous-titres</li>
-            <li>Synopsis, fiche technique et dossier de presse</li>
-            <li>Historique des diffusions et statut de première</li>
-          </ul>
-          <p>
-            Les dates et critères ne sont pas vérifiés. Source et preuve : non
-            disponibles dans cette démonstration.
-          </p>
+          <p>{current.premiere}</p>
+          <h3>{currentMatch.label}</h3>
+          {[
+            ...currentMatch.failures,
+            ...currentMatch.unknown,
+            ...currentMatch.checks,
+          ].map((reason) => (
+            <p key={reason}>{reason}</p>
+          ))}
+          <CallTracking id={current.id} />
+          {current.source && (
+            <>
+              <SourceDetails source={current.source} />
+              <button
+                className="button"
+                onClick={() => {
+                  setEditor(current);
+                  setSelected(null);
+                }}
+              >
+                Modifier l’appel
+              </button>
+            </>
+          )}
         </Modal>
       )}
     </div>
@@ -520,23 +646,63 @@ function CalendarIcon() {
   return <span aria-hidden="true">◷</span>;
 }
 export function MapPage() {
-  const [query, setQuery] = useState(""),
+  const params = useSearchParams();
+  const { catalog, work, toggle } = useWorkspace();
+  const [query, setQuery] = useState(params.get("q") ?? ""),
     [category, setCategory] = useState("Tous"),
     [selected, setSelected] = useState("tunis"),
     [showMarkers, setShowMarkers] = useState(true),
-    [saved, setSaved] = useState<string[]>([]);
-  const items = locations.filter(
-    (l) =>
-      normalize(l.name + " " + l.description).includes(normalize(query)) &&
-      (category === "Tous" || l.category === category),
+    [showStreetMap, setShowStreetMap] = useState(false),
+    [onlySaved, setOnlySaved] = useState(false),
+    [editor, setEditor] = useState<Location | "new" | null>(null);
+  useEffect(() => {
+    setQuery(params.get("q") ?? "");
+  }, [params]);
+  const saved = work.locationIds;
+  const records = useMemo(
+    () => [...catalog.locations, ...locations],
+    [catalog.locations],
   );
-  const current = locations.find((l) => l.id === selected)!;
+  const items = useMemo(
+    () =>
+      records.filter(
+        (item) =>
+          normalize(
+            item.name + " " + item.description + " " + item.category,
+          ).includes(normalize(query)) &&
+          (category === "Tous" || item.category === category) &&
+          (!onlySaved || saved.includes(item.id)),
+      ),
+    [records, query, category, onlySaved, saved],
+  );
+  const current = items.find((item) => item.id === selected) ?? items[0];
   return (
     <div className="page-content">
       <PageHeading
         title="Carte de tournage"
         description="Explorez les lieux, comparez les ambiances et préparez vos repérages."
       />
+      <div className="catalog-toolbar">
+        <Link className="button" href="/carte/outils">
+          Outils cartographiques
+        </Link>
+        <button className="button primary" onClick={() => setEditor("new")}>
+          <Plus size={16} /> Nouveau lieu
+        </button>
+      </div>
+      {editor && (
+        <LocationEditor
+          item={editor === "new" ? undefined : editor}
+          onClose={() => setEditor(null)}
+          onSave={(id) => {
+            setEditor(null);
+            setQuery("");
+            setCategory("Tous");
+            setOnlySaved(false);
+            setSelected(id);
+          }}
+        />
+      )}
       <div className="panel filters">
         <SearchField
           value={query}
@@ -549,9 +715,11 @@ export function MapPage() {
             value={category}
             onChange={(e) => setCategory(e.target.value)}
           >
-            {["Tous", "Ville", "Littoral", "Nature"].map((v) => (
-              <option key={v}>{v}</option>
-            ))}
+            {["Tous", ...new Set(records.map((record) => record.category))].map(
+              (v) => (
+                <option key={v}>{v}</option>
+              ),
+            )}
           </select>
         </label>
         <label className="checkbox-label">
@@ -560,56 +728,83 @@ export function MapPage() {
             checked={showMarkers}
             onChange={(e) => setShowMarkers(e.target.checked)}
           />
-          Couche : lieux de tournage
+          Afficher les marqueurs
+        </label>
+        <label className="checkbox-label">
+          <input
+            type="checkbox"
+            checked={onlySaved}
+            onChange={(event) => setOnlySaved(event.target.checked)}
+          />{" "}
+          Mes repérages
+        </label>
+        <label className="checkbox-label">
+          <input
+            type="checkbox"
+            checked={showStreetMap}
+            onChange={(event) => setShowStreetMap(event.target.checked)}
+          />{" "}
+          Fond OpenStreetMap (en ligne)
         </label>
       </div>
       <div className="map-page-grid">
         <div className="panel map-main">
           <LocationMap
-            selected={selected}
+            selected={current?.id ?? ""}
             onSelect={setSelected}
             items={items}
             large
             showMarkers={showMarkers}
+            showStreetMap={showStreetMap}
           />
         </div>
         <aside className="panel location-inspector">
-          <img src={current.image} alt={current.name} />
-          <div>
-            <span className="eyebrow">{current.category} · Tunisie</span>
-            <h3>{current.name}</h3>
-            <p>{current.description}</p>
-            <small>
-              {current.coordinates[1].toFixed(4)}° N ·{" "}
-              {current.coordinates[0].toFixed(4)}° E
-            </small>
-            <button
-              className="button primary"
-              onClick={() =>
-                setSaved((list) =>
-                  list.includes(current.id)
-                    ? list.filter((id) => id !== current.id)
-                    : [...list, current.id],
-                )
-              }
-            >
-              {saved.includes(current.id) ? (
-                <Check size={18} />
-              ) : (
-                <Plus size={18} />
-              )}{" "}
-              {saved.includes(current.id)
-                ? "Retirer du repérage"
-                : "Ajouter au repérage"}
-            </button>
-          </div>
+          {current ? (
+            <>
+              {current.image && <img src={current.image} alt={current.name} />}
+              <div>
+                <span className="eyebrow">{current.category}</span>
+                <h3>{current.name}</h3>
+                <p>{current.description}</p>
+                <small>
+                  {Math.abs(current.coordinates[1]).toFixed(4)}°{" "}
+                  {current.coordinates[1] >= 0 ? "N" : "S"} ·{" "}
+                  {Math.abs(current.coordinates[0]).toFixed(4)}°{" "}
+                  {current.coordinates[0] >= 0 ? "E" : "O"}
+                </small>
+                <button
+                  className="button primary"
+                  aria-pressed={saved.includes(current.id)}
+                  onClick={() => toggle("locationIds", current.id)}
+                >
+                  {saved.includes(current.id) ? (
+                    <Check size={18} />
+                  ) : (
+                    <Plus size={18} />
+                  )}{" "}
+                  {saved.includes(current.id)
+                    ? "Retirer du repérage"
+                    : "Ajouter au repérage"}
+                </button>
+                {catalog.locations.some((item) => item.id === current.id) && (
+                  <button className="button" onClick={() => setEditor(current)}>
+                    Modifier le lieu
+                  </button>
+                )}
+              </div>
+            </>
+          ) : (
+            <div>
+              <p>Aucun lieu à afficher.</p>
+            </div>
+          )}
         </aside>
       </div>
       <div className="location-list">
         {items.map((l) => (
           <button
             key={l.id}
-            className={"panel " + (l.id === selected ? "selected" : "")}
+            className={"panel " + (l.id === current?.id ? "selected" : "")}
             onClick={() => setSelected(l.id)}
           >
             <MapPin size={18} />
@@ -623,25 +818,34 @@ export function MapPage() {
       )}
       <p className="notice">
         <SlidersHorizontal size={18} />
-        Repérage de démonstration · {saved.length} lieu(x) sélectionné(s).
-        L’analyse automatique du scénario et la vue 3D seront connectées
-        ultérieurement.
+        {saved.length} lieu(x) dans la sélection du projet. Vérifiez l’accès et
+        les autorisations de tournage.
       </p>
     </div>
   );
 }
 export function NetworkPage() {
-  const [query, setQuery] = useState(""),
+  const params = useSearchParams();
+  const { catalog, work, toggle } = useWorkspace();
+  const [query, setQuery] = useState(params.get("q") ?? ""),
     [role, setRole] = useState("Tous"),
     [selected, setSelected] = useState<string | null>(null),
-    [contacts, setContacts] = useState<string[]>([]);
-  const current = professionals.find((p) => p.id === selected);
-  const visible = professionals.filter(
-    (p) =>
-      normalize(p.name + " " + p.company + " " + p.specialty).includes(
-        normalize(query),
-      ) &&
-      (role === "Tous" || p.role === role),
+    [editor, setEditor] = useState<Contact | "new" | null>(null),
+    [onlySelected, setOnlySelected] = useState(false);
+  useEffect(() => {
+    setQuery(params.get("q") ?? "");
+  }, [params]);
+  const contacts = work.contactIds;
+  const records: Contact[] = [...catalog.contacts, ...professionals];
+  const current = records.find((item) => item.id === selected);
+  const editable = catalog.contacts.some((item) => item.id === selected);
+  const visible = records.filter(
+    (item) =>
+      normalize(
+        item.name + " " + item.company + " " + item.specialty + " " + item.role,
+      ).includes(normalize(query)) &&
+      (role === "Tous" || item.role === role) &&
+      (!onlySelected || contacts.includes(item.id)),
   );
   return (
     <div className="page-content">
@@ -649,6 +853,17 @@ export function NetworkPage() {
         title="Réseau professionnel"
         description="Rencontrez les compétences et les partenaires qui font avancer votre projet."
       />
+      <div className="catalog-toolbar">
+        <button className="button primary" onClick={() => setEditor("new")}>
+          <Plus size={16} /> Nouveau contact
+        </button>
+      </div>
+      {editor && (
+        <ContactEditor
+          item={editor === "new" ? undefined : editor}
+          onClose={() => setEditor(null)}
+        />
+      )}
       <div className="panel filters">
         <SearchField
           value={query}
@@ -658,10 +873,18 @@ export function NetworkPage() {
         <label>
           Activité
           <select value={role} onChange={(e) => setRole(e.target.value)}>
-            {["Tous", ...new Set(professionals.map((p) => p.role))].map((v) => (
+            {["Tous", ...new Set(records.map((p) => p.role))].map((v) => (
               <option key={v}>{v}</option>
             ))}
           </select>
+        </label>
+        <label className="checkbox-label">
+          <input
+            type="checkbox"
+            checked={onlySelected}
+            onChange={(event) => setOnlySelected(event.target.checked)}
+          />{" "}
+          Mes contacts du projet
         </label>
       </div>
       <div className="catalog-grid">
@@ -687,13 +910,8 @@ export function NetworkPage() {
                   person.name +
                   " aux contacts"
                 }
-                onClick={() =>
-                  setContacts((list) =>
-                    list.includes(person.id)
-                      ? list.filter((id) => id !== person.id)
-                      : [...list, person.id],
-                  )
-                }
+                aria-pressed={contacts.includes(person.id)}
+                onClick={() => toggle("contactIds", person.id)}
               >
                 {contacts.includes(person.id) ? <Check /> : <Plus />}
               </button>
@@ -708,68 +926,66 @@ export function NetworkPage() {
       )}
       {current && (
         <Modal title={current.name} onClose={() => setSelected(null)}>
-          <p className="demo-label">Profil entièrement fictif</p>
-          <h3>
-            {current.role} · {current.company}
-          </h3>
-          <p>
-            {current.specialty}. Ce profil illustre la mise en relation
-            professionnelle et ne représente pas une personne à contacter.
-          </p>
-          <p className="notice">
-            <Mail size={18} />
-            Aucun message externe ne sera envoyé dans cette démonstration.
-          </p>
-          <button
-            className="button primary"
-            onClick={() => {
-              setContacts((list) =>
-                list.includes(current.id) ? list : [...list, current.id],
-              );
-              setSelected(null);
-            }}
-          >
-            Ajouter à mes contacts
-          </button>
+          {!editable && <p className="demo-label">Profil fictif</p>}
+          <h3>{[current.role, current.company].filter(Boolean).join(" · ")}</h3>
+          {current.specialty && <p>{current.specialty}</p>}
+          {current.email && (
+            <a className="text-link" href={"mailto:" + current.email}>
+              {current.email}
+            </a>
+          )}
+          <div className="form-footer">
+            <button
+              className="button primary"
+              onClick={() => toggle("contactIds", current.id)}
+            >
+              {contacts.includes(current.id)
+                ? "Retirer du projet"
+                : "Ajouter au projet"}
+            </button>
+            {editable && (
+              <button
+                className="button"
+                onClick={() => {
+                  setEditor(current);
+                  setSelected(null);
+                }}
+              >
+                Modifier le contact
+              </button>
+            )}
+          </div>
         </Modal>
       )}
     </div>
   );
 }
 export function CopilotPage() {
-  const { project } = useDemo();
+  const { project } = useWorkspace();
   return (
     <div className="page-content">
       <PageHeading
-        title="Copilote IA"
-        description="Un espace pour structurer vos idées et préparer la prochaine étape."
+        title="Préparer votre projet"
+        description="Suivez les pièces manquantes, les échéances et les repérages."
       />
       <div className="copilot-page-grid">
-        <CopilotPanel expanded />
+        <ActionPlan expanded />
         <aside className="panel context-panel">
           <span className="eyebrow">Contexte du projet</span>
           <h3>{project.title}</h3>
           <p>
-            {project.format} · {project.duration} min
+            {project.format}
+            {project.duration ? ` · ${project.duration} min` : ""}
           </p>
           <p>
-            {project.stage} · {project.country}
+            {project.stage}
+            {project.country && ` · ${project.country}`}
           </p>
           <p>{project.synopsis}</p>
-          <strong>{money(project.budget)}</strong>
+          {project.budget > 0 && <strong>{money(project.budget)}</strong>}
           <Link href="/projets" className="text-link">
             Modifier le contexte <ArrowRight size={16} />
           </Link>
-          <hr />
-          <h3>Transparence</h3>
-          <p>
-            Réponses simulées, générées à partir de textes de démonstration.
-            Aucun modèle local ou externe n’est exécuté.
-          </p>
-          <p>
-            Les sources réelles et leurs preuves seront fournies par le futur
-            service d’intelligence.
-          </p>
         </aside>
       </div>
     </div>
@@ -781,30 +997,31 @@ export function SearchPage() {
   useEffect(() => {
     setQuery(params.get("q") ?? "");
   }, [params]);
+  const { catalog } = useWorkspace();
   const entries = [
-    ...funding.map((f) => ({
+    ...[...catalog.funding, ...sampleFunding].map((f) => ({
       title: f.name,
       detail: f.organization + " · " + f.short,
       type: "Financement",
       url: "/financements?q=" + encodeURIComponent(f.name),
     })),
-    ...festivals.map((f) => ({
+    ...[...catalog.festivals, ...festivals].map((f) => ({
       title: f.name,
       detail: f.country,
       type: "Festival",
-      url: "/festivals",
+      url: "/festivals?q=" + encodeURIComponent(f.name),
     })),
-    ...locations.map((l) => ({
+    ...[...catalog.locations, ...locations].map((l) => ({
       title: l.name,
       detail: l.category,
       type: "Lieu",
-      url: "/carte",
+      url: "/carte?q=" + encodeURIComponent(l.name),
     })),
-    ...professionals.map((p) => ({
+    ...[...catalog.contacts, ...professionals].map((p) => ({
       title: p.name,
       detail: p.specialty,
       type: "Professionnel",
-      url: "/reseau",
+      url: "/reseau?q=" + encodeURIComponent(p.name),
     })),
   ];
   const visible = entries.filter((e) =>
@@ -814,7 +1031,7 @@ export function SearchPage() {
     <div className="page-content">
       <PageHeading
         title="Recherche"
-        description="Retrouvez les opportunités, festivals, lieux et partenaires de la démonstration."
+        description="Retrouvez les appels, lieux et partenaires dans votre espace."
       />
       <SearchField
         value={query}

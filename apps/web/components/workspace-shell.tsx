@@ -9,17 +9,19 @@ import {
   Tickets,
   MapPin,
   Users,
-  Sparkles,
+  ListChecks,
   Search,
   Bell,
   ChevronDown,
   Menu,
   X,
-  Check,
   Film,
 } from "lucide-react";
-import { useDemo } from "./demo-provider";
+import { useWorkspace } from "./workspace-provider";
 import { Modal } from "./ui/modal";
+import { WorkspaceBackup } from "./workspace-backup";
+import { dateLabel } from "../data/demo";
+import { localDate } from "../lib/workspace";
 const navigation = [
   { href: "/", label: "Vue d’ensemble", icon: House },
   { href: "/projets", label: "Mon projet", icon: Clapperboard },
@@ -27,18 +29,33 @@ const navigation = [
   { href: "/festivals", label: "Festivals & diffusion", icon: Tickets },
   { href: "/carte", label: "Carte de tournage", icon: MapPin },
   { href: "/reseau", label: "Réseau professionnel", icon: Users },
-  { href: "/copilote", label: "Copilote IA", icon: Sparkles },
+  { href: "/copilote", label: "Plan d’action", icon: ListChecks },
 ];
 export function WorkspaceShell({ children }: { children: ReactNode }) {
   const path = usePathname(),
     router = useRouter(),
-    { project, savedProjects, selectProject } = useDemo();
+    { project, savedProjects, selectProject, storageError, catalog, work } =
+      useWorkspace();
   const [menu, setMenu] = useState(false),
     [profile, setProfile] = useState(false),
     [notifications, setNotifications] = useState(false),
-    [unread, setUnread] = useState(true),
     [query, setQuery] = useState(""),
     [credits, setCredits] = useState(false);
+  const soon = new Date();
+  soon.setDate(soon.getDate() + 30);
+  const today = localDate();
+  const cutoff = localDate(soon);
+  const alerts = [
+    ...catalog.funding.map((item) => ({ ...item, href: "/financements" })),
+    ...catalog.festivals.map((item) => ({ ...item, href: "/festivals" })),
+  ]
+    .filter(
+      (item) =>
+        item.deadline >= today &&
+        item.deadline <= cutoff &&
+        (!work.tracking[item.id] || work.tracking[item.id] === "À préparer"),
+    )
+    .sort((a, b) => a.deadline.localeCompare(b.deadline));
   const sidebarRef = useRef<HTMLElement>(null);
   const menuRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
@@ -126,7 +143,7 @@ export function WorkspaceShell({ children }: { children: ReactNode }) {
           <Clapperboard className="clap-decoration" strokeWidth={0.65} />
         </div>
         <button className="credits-button" onClick={() => setCredits(true)}>
-          Crédits & démonstration
+          À propos & crédits
         </button>
       </aside>
       <div className="workspace-body">
@@ -163,7 +180,7 @@ export function WorkspaceShell({ children }: { children: ReactNode }) {
             </form>
             <button
               className="notification-button icon-button"
-              aria-label="Notifications"
+              aria-label="Échéances à venir"
               aria-expanded={notifications}
               onClick={() => {
                 setNotifications(!notifications);
@@ -171,50 +188,44 @@ export function WorkspaceShell({ children }: { children: ReactNode }) {
               }}
             >
               <Bell />
-              {unread && <i />}
+              {alerts.length > 0 && <i />}
             </button>
             <button
               className="profile-button"
-              aria-label="Menu utilisateur"
+              aria-label="Choisir le projet actif"
               aria-expanded={profile}
               onClick={() => {
                 setProfile(!profile);
                 setNotifications(false);
               }}
             >
-              <span>EG</span>
+              <span aria-hidden="true">
+                {project.title.slice(0, 2).toUpperCase()}
+              </span>
               <ChevronDown size={16} />
             </button>
           </div>
           {notifications && (
             <div className="popover notification-popover">
-              <h3>Vos notifications</h3>
-              <small>Exemples de démonstration</small>
-              <Link
-                href="/financements"
-                onClick={() => setNotifications(false)}
-              >
-                CNCI · Dossier à compléter avant le 15 décembre.
-              </Link>
-              <Link href="/festivals" onClick={() => setNotifications(false)}>
-                Votre stratégie festivals est prête à être examinée.
-              </Link>
-              <button
-                className="text-button"
-                onClick={() => {
-                  setUnread(false);
-                  setNotifications(false);
-                }}
-              >
-                <Check size={16} />
-                Tout marquer comme lu
-              </button>
+              <h3>Échéances à 30 jours</h3>
+              {alerts.length ? (
+                alerts.map((item) => (
+                  <Link
+                    key={item.id}
+                    href={item.href + "?q=" + encodeURIComponent(item.name)}
+                    onClick={() => setNotifications(false)}
+                  >
+                    {item.name} · {dateLabel(item.deadline)}
+                  </Link>
+                ))
+              ) : (
+                <p>Aucune échéance à venir dans le catalogue.</p>
+              )}
             </div>
           )}
           {profile && (
             <div className="popover profile-popover">
-              <h3>Emna Gharbi</h3>
-              <p>Espace de démonstration</p>
+              <h3>Espace local</h3>
               <label>
                 Projet actif
                 <select
@@ -234,23 +245,30 @@ export function WorkspaceShell({ children }: { children: ReactNode }) {
             </div>
           )}
         </header>
-        <main id="main">{children}</main>
+        <main id="main">
+          {storageError && (
+            <p className="notice" role="alert">
+              Le navigateur bloque l’enregistrement. Les nouvelles modifications
+              risquent d’être perdues au rechargement.
+            </p>
+          )}
+          {children}
+        </main>
       </div>
       {credits && (
-        <Modal
-          title="À propos de la démonstration"
-          onClose={() => setCredits(false)}
-        >
+        <Modal title="À propos d’Agora" onClose={() => setCredits(false)}>
           <p>
-            Agora. Les projets, profils, scores,
-            programmes, dates et montants présentés sont des exemples. Aucun
-            modèle IA n’est exécuté et aucune candidature n’est envoyée.
+            Agora permet de préparer des projets audiovisuels, de suivre leurs
+            dossiers et de constituer un catalogue à partir de sources saisies
+            manuellement.
           </p>
           <p>
-            Les modifications restent dans ce navigateur. Les fonds de carte
-            publics utilisent OpenStreetMap ; ils nécessitent une connexion
-            Internet.
+            Les données sont enregistrées dans ce navigateur. Effacer les
+            données du site efface votre espace. Le fond de carte local est
+            inclus. L’option OpenStreetMap charge les tuiles de la zone affichée
+            sur Internet.
           </p>
+          <WorkspaceBackup onRestore={() => setCredits(false)} />
           <h3>Photographies et identité</h3>
           <a
             className="text-link"

@@ -9,13 +9,19 @@ import {
   ArrowUpRight,
   Info,
 } from "lucide-react";
-import { type Funding, money, dateLabel } from "../data/demo";
-import { useDemo } from "./demo-provider";
+import { money, dateLabel } from "../data/demo";
+import { matchCall, type FundingCall } from "../lib/workspace";
+import { CallEditor, CallTracking, SourceDetails } from "./call-editor";
+import { Application } from "./application";
+import { useWorkspace } from "./workspace-provider";
 import { Modal } from "./ui/modal";
-export function FundingCard({ item }: { item: Funding }) {
-  const { favorites, toggleFavorite } = useDemo(),
+export function FundingCard({ item }: { item: FundingCall }) {
+  const { favorites, toggle, project } = useWorkspace(),
     [details, setDetails] = useState(false),
-    [source, setSource] = useState(false);
+    [source, setSource] = useState(false),
+    [editing, setEditing] = useState(false),
+    [application, setApplication] = useState(false);
+  const match = matchCall(item, project);
   const saved = favorites.includes(item.id);
   return (
     <>
@@ -63,7 +69,9 @@ export function FundingCard({ item }: { item: Funding }) {
           <strong>{item.name}</strong>
           <span>
             <Coins size={14} />
-            Jusqu’à {money(item.amount)}
+            {item.amount > 0
+              ? "Jusqu’à " + money(item.amount)
+              : "Montant à consulter"}
           </span>
           <span>
             <UserRound size={14} />
@@ -75,8 +83,10 @@ export function FundingCard({ item }: { item: Funding }) {
           </span>
         </button>
         <div className="compatibility">
-          <strong>{item.score} %</strong>
-          <small>Compatibilité</small>
+          <strong className="rule-result" data-result={match.label}>
+            {match.label}
+          </strong>
+          <small>{item.source ? "Critères saisis" : "Exemple"}</small>
         </div>
         <button
           className={"icon-button favorite " + (saved ? "is-saved" : "")}
@@ -86,7 +96,7 @@ export function FundingCard({ item }: { item: Funding }) {
             item.short +
             (saved ? " des favoris" : " aux favoris")
           }
-          onClick={() => toggleFavorite(item.id)}
+          onClick={() => toggle("favorites", item.id)}
         >
           <Bookmark size={20} fill={saved ? "currentColor" : "none"} />
         </button>
@@ -96,24 +106,26 @@ export function FundingCard({ item }: { item: Funding }) {
       </article>
       {details && (
         <Modal title={item.name} onClose={() => setDetails(false)}>
-          <p className="demo-label">Données de démonstration · non vérifiées</p>
+          {!item.source && (
+            <p className="demo-label">Exemple · règles illustratives</p>
+          )}
           <h3>{item.organization}</h3>
-          <div className="detail-stats">
-            <span>{money(item.amount)}</span>
-            <span>{item.score} % de compatibilité illustrative</span>
-          </div>
           <p className="notice">
-            {item.eligible
-              ? "Critères illustratifs compatibles — éligibilité réelle à vérifier."
-              : "Éligibilité à confirmer : le stade Production peut bloquer la candidature malgré le score."}
+            <strong>{match.label}</strong>
           </p>
+          {[...match.failures, ...match.unknown, ...match.checks].map(
+            (reason) => (
+              <p key={reason}>{reason}</p>
+            ),
+          )}
+          <CallTracking id={item.id} />
           <h3>Critères et pièces à vérifier</h3>
           <ul>
             {item.criteria.map((c) => (
               <li key={c}>{c}</li>
             ))}
           </ul>
-          <p>Échéance illustrative : {dateLabel(item.deadline)}.</p>
+          <p>Échéance : {dateLabel(item.deadline)}.</p>
           <button
             className="button"
             onClick={() => {
@@ -124,45 +136,86 @@ export function FundingCard({ item }: { item: Funding }) {
             <Info size={16} />
             Sources et preuves
           </button>
+          <button
+            className="button"
+            onClick={() => {
+              setDetails(false);
+              setApplication(true);
+            }}
+          >
+            Préparer un dossier
+          </button>
+          {item.source && (
+            <button
+              className="button"
+              onClick={() => {
+                setDetails(false);
+                setEditing(true);
+              }}
+            >
+              Modifier l’appel
+            </button>
+          )}
         </Modal>
+      )}
+      {editing && (
+        <CallEditor
+          kind="funding"
+          item={item}
+          onClose={() => setEditing(false)}
+        />
+      )}
+      {application && (
+        <Application
+          callName={item.name}
+          onClose={() => setApplication(false)}
+        />
       )}
       {source && (
         <Modal title="Source et provenance" onClose={() => setSource(false)}>
-          <p className="demo-label">Exemple fictif — aucune preuve vérifiée</p>
-          <h3>{item.organization}</h3>
-          <p>
-            Ce programme, son montant, sa date et son score servent à illustrer
-            l’interface. Ils ne doivent pas être utilisés pour décider d’une
-            candidature réelle.
-          </p>
-          <dl className="provenance">
-            <dt>Source du programme</dt>
-            <dd>Non renseignée — démonstration</dd>
-            <dt>Dernière vérification</dt>
-            <dd>Aucune</dd>
-            <dt>Extrait de preuve</dt>
-            <dd>Non disponible</dd>
-            <dt>Confiance</dt>
-            <dd>Non évaluée</dd>
-          </dl>
-          {["cnci", "if"].includes(item.id) && (
-            <a
-              className="button"
-              href={
-                item.id === "cnci"
-                  ? "https://www.cnci.tn/"
-                  : "https://www.institutfrancais.com/"
-              }
-              target="_blank"
-              rel="noreferrer"
-            >
-              Site de l’organisme <ArrowUpRight size={16} />
-            </a>
+          {item.source ? (
+            <SourceDetails source={item.source} />
+          ) : (
+            <>
+              <p className="demo-label">
+                Exemple fictif — aucune preuve vérifiée
+              </p>
+              <h3>{item.organization}</h3>
+              <p>
+                Ce programme, son montant et sa date servent à illustrer
+                l’interface. Ils ne doivent pas être utilisés pour décider d’une
+                candidature réelle.
+              </p>
+              <dl className="provenance">
+                <dt>Source du programme</dt>
+                <dd>Non renseignée — démonstration</dd>
+                <dt>Dernière vérification</dt>
+                <dd>Aucune</dd>
+                <dt>Extrait de preuve</dt>
+                <dd>Non disponible</dd>
+                <dt>Confiance</dt>
+                <dd>Non évaluée</dd>
+              </dl>
+              {["cnci", "if"].includes(item.id) && (
+                <a
+                  className="button"
+                  href={
+                    item.id === "cnci"
+                      ? "https://www.cnci.tn/"
+                      : "https://www.institutfrancais.com/"
+                  }
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  Site de l’organisme <ArrowUpRight size={16} />
+                </a>
+              )}
+              <small className="muted">
+                Le site de l’organisme ne valide pas les informations fictives
+                affichées ici.
+              </small>
+            </>
           )}
-          <small className="muted">
-            Le site de l’organisme ne valide pas les informations fictives
-            affichées ici.
-          </small>
         </Modal>
       )}
     </>

@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 test('dashboard works without backend and candidacy opens', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByRole('heading', { name: 'Votre prochain plan commence ici.' })).toBeVisible();
-  await expect(page.getByText('Mode démonstration').first()).toBeVisible();
+  await expect(page.getByRole('heading', {name:'Plan d’action'})).toBeVisible();
   await page.getByRole('button', { name: 'Préparer ma candidature' }).click();
   await expect(page.getByRole('dialog')).toContainText("Note d’intention");
 });
@@ -17,13 +17,15 @@ test('favorite and edited project survive reload', async ({page}) => {
   await page.reload();
   await expect(page.getByLabel('Titre du projet')).toHaveValue('Mon documentaire');
 });
-test('simulated copilot answers and persists messages', async ({page}) => {
+test('the action plan reflects saved checklist changes', async ({page}) => {
   await page.goto('/copilote');
-  await page.getByPlaceholder('Poser une question sur votre projet...').fill('Quels documents manquent ?');
-  await page.getByPlaceholder('Poser une question sur votre projet...').press('Enter');
-  await expect(page.locator('.chat-message').last()).toContainText('budget détaillé');
-  await page.reload();
-  await expect(page.locator('.chat-message').last()).toContainText('budget détaillé');
+  await expect(page.locator('.project-actions')).toContainText('Budget détaillé');
+  await page.goto('/projets');
+  await page.getByRole('button', {name:'Dossier de candidature'}).click();
+  await page.getByLabel('État : Budget détaillé').selectOption('Présent');
+  await page.goto('/copilote');
+  await expect(page.locator('.project-actions')).not.toContainText('Budget détaillé');
+  await expect(page.locator('.project-actions')).toContainText('Note d’intention');
 });
 test('mobile navigation and layout', async ({page}) => {
   await page.setViewportSize({width:390,height:844});

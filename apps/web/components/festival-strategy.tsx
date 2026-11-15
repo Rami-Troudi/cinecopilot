@@ -1,70 +1,64 @@
 "use client";
+
 import Link from "next/link";
-import { useState } from "react";
-import { Clapperboard, ArrowRight, Trophy, Check } from "lucide-react";
-import { steps } from "../data/demo";
+import { ArrowRight, Clapperboard } from "lucide-react";
+import { dateLabel, festivals } from "../data/demo";
+import { localDate, type Festival } from "../lib/workspace";
+import { useWorkspace } from "./workspace-provider";
+
 export function FestivalStrategy({ detailed = false }: { detailed?: boolean }) {
-  const [step, setStep] = useState(1),
-    [touched, setTouched] = useState(detailed);
+  const { catalog, work } = useWorkspace();
+  const records: Festival[] = [...catalog.festivals, ...festivals];
+  const selection = records
+    .filter((item) => work.festivalIds.includes(item.id))
+    .sort((a, b) => a.deadline.localeCompare(b.deadline));
+  const premieres = selection.filter(
+    (item) =>
+      item.rules?.worldPremiere &&
+      work.tracking[item.id] !== "Refusé" &&
+      (item.deadline >= localDate() ||
+        ["Déposé", "Accepté"].includes(work.tracking[item.id])),
+  );
   return (
     <section className="panel festival-strategy">
       <div className="panel-heading">
         <h2>
-          <Clapperboard size={26} />
-          Stratégie festivals
+          <Clapperboard size={24} /> Stratégie festivals
         </h2>
         {!detailed && (
-          <Link className="text-link" href="/festivals">
-            Voir la stratégie détaillée <ArrowRight size={15} />
+          <Link href="/festivals" className="text-link">
+            Ouvrir le catalogue <ArrowRight size={16} />
           </Link>
         )}
       </div>
-      <div className="festival-timeline">
-        {steps.map((item, index) => (
-          <button
-            key={item.title}
-            className={
-              index === step ? "selected" : index < step ? "completed" : ""
-            }
-            onClick={() => {
-              setStep(index);
-              setTouched(true);
-            }}
-            aria-pressed={step === index}
-          >
-            <span className="timeline-dot">
-              {index < step ? (
-                <Check size={12} />
-              ) : index === step ? (
-                <i />
-              ) : null}
-            </span>
-            <strong>{item.title}</strong>
-            <small>{item.date}</small>
-          </button>
-        ))}
-      </div>
-      {touched && (
-        <div className="timeline-detail" aria-live="polite">
-          <strong>{steps[step].title}</strong>
-          <p>{steps[step].detail}</p>
-        </div>
-      )}
-      <div className="recommendation">
-        <h3>
-          <Trophy size={20} />
-          Recommandation principale
-        </h3>
+      {selection.length ? (
+        <ol className="festival-selection">
+          {selection.map((item) => (
+            <li key={item.id}>
+              <Link href={"/festivals?q=" + encodeURIComponent(item.name)}>
+                {item.name}
+              </Link>
+              <small>
+                {dateLabel(item.deadline)} ·{" "}
+                {work.tracking[item.id] ?? "À préparer"}
+                {!item.source && " · Exemple"}
+              </small>
+            </li>
+          ))}
+        </ol>
+      ) : (
         <p>
-          Prioriser les festivals documentaires méditerranéens pour maximiser la
-          visibilité et les opportunités de coproduction.
+          Ajoutez des festivals à votre sélection pour organiser vos soumissions
+          par échéance.
         </p>
-      </div>
-      {detailed && (
-        <p className="notice">
-          Calendrier indicatif de démonstration. Vérifiez les règlements, dates
-          et conflits de première avant toute soumission.
-        </p>
+      )}
+      {premieres.length > 1 && (
+        <div className="notice">
+          <div>
+            <strong>Conflit potentiel de première mondiale</strong>
+            <p>{premieres.map((item) => item.name).join(" · ")}</p>
+          </div>
+        </div>
       )}
     </section>
   );

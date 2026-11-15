@@ -18,10 +18,11 @@ import {
   Send,
   MapPin,
 } from "lucide-react";
-import { funding, locations, money } from "../data/demo";
-import { useDemo } from "./demo-provider";
+import { locations, money } from "../data/demo";
+import { localDate, matchCall, sampleFunding } from "../lib/workspace";
+import { useWorkspace } from "./workspace-provider";
 import { FundingCard } from "./funding-card";
-import { CopilotPanel } from "./copilot-panel";
+import { ActionPlan } from "./action-plan";
 import { FestivalStrategy } from "./festival-strategy";
 import { Application } from "./application";
 import { Modal } from "./ui/modal";
@@ -33,7 +34,7 @@ const LocationMap = dynamic(
   },
 );
 export function ProjectHero() {
-  const { project } = useDemo();
+  const { project } = useWorkspace();
   const [preview, setPreview] = useState(false);
   return (
     <>
@@ -54,15 +55,19 @@ export function ProjectHero() {
         <div className="hero-copy">
           <h2>{project.title}</h2>
           <p>
-            {project.format} <span>·</span> {project.country}
-            <span className="tunisia-flag" aria-label="Drapeau tunisien">
-              <i />
-            </span>
+            {project.format} {project.country && <>· {project.country}</>}
+            {project.country.toLowerCase() === "tunisie" && (
+              <span className="tunisia-flag" aria-label="Drapeau tunisien">
+                <i />
+              </span>
+            )}
           </p>
           <div className="hero-meta">
             <span>
               <Clock3 />
-              {project.duration} min
+              {project.duration
+                ? `${project.duration} min`
+                : "Durée à renseigner"}
             </span>
             <span>
               <Layers />
@@ -70,7 +75,9 @@ export function ProjectHero() {
             </span>
             <span>
               <Coins />
-              Budget : {money(project.budget)}
+              {project.budget
+                ? "Budget · " + money(project.budget)
+                : "Budget à renseigner"}
             </span>
             <Link href="/projets" className="button project-link">
               Voir le projet <ExternalLink size={16} />
@@ -86,10 +93,8 @@ export function ProjectHero() {
             src="/assets/hero.jpg"
             alt="Architecture de Tunisie"
           />
-          <p>{project.synopsis}</p>
-          <p className="notice">
-            Présentation de démonstration. Aucune bande-annonce n’est encore
-            associée au projet.
+          <p>
+            {project.synopsis || "Ajoutez un synopsis dans la fiche du projet."}
           </p>
           <Link className="button primary" href="/projets">
             Ouvrir la fiche du projet
@@ -100,6 +105,23 @@ export function ProjectHero() {
   );
 }
 export function Dashboard() {
+  const { catalog, project, documents, work } = useWorkspace();
+  const funds = [...catalog.funding].sort(
+    (a, b) =>
+      Number(matchCall(b, project).eligible) -
+        Number(matchCall(a, project).eligible) ||
+      a.deadline.localeCompare(b.deadline),
+  );
+  const soon = new Date();
+  soon.setDate(soon.getDate() + 30);
+  const today = localDate();
+  const cutoff = localDate(soon);
+  const due = funds.filter(
+    (item) => item.deadline >= today && item.deadline <= cutoff,
+  );
+  const outstanding = Object.values(documents).filter(
+    (status) => status !== "Présent",
+  ).length;
   const [application, setApplication] = useState(false),
     [selected, setSelected] = useState("tunis");
   return (
@@ -111,10 +133,7 @@ export function Dashboard() {
             <div className="opportunity-heading">
               <div>
                 <h2>Votre projet, vos opportunités</h2>
-                <p>
-                  Financements, festivals, lieux et partenaires adaptés à votre
-                  projet.
-                </p>
+                <p>Suivez les appels et les dossiers depuis le projet actif.</p>
               </div>
               <Link href="/projets" className="text-link">
                 <Pencil size={18} />
@@ -125,59 +144,63 @@ export function Dashboard() {
               <Link href="/financements" className="kpi cobalt">
                 <Coins />
                 <div>
-                  <strong>12</strong>
-                  <span>
-                    Opportunités
-                    <br />
-                    pertinentes
-                  </span>
+                  <strong>{funds.length}</strong>
+                  <span>Financements enregistrés</span>
                 </div>
               </Link>
               <Link href="/financements?eligible=1" className="kpi blue-grey">
                 <CheckCircle2 />
                 <div>
-                  <strong>8</strong>
-                  <span>Éligibles</span>
+                  <strong>
+                    {
+                      funds.filter((item) => matchCall(item, project).eligible)
+                        .length
+                    }
+                  </strong>
+                  <span>Critères compatibles</span>
                 </div>
               </Link>
               <Link href="/financements?sort=deadline" className="kpi">
                 <CalendarDays />
                 <div>
-                  <strong>5</strong>
+                  <strong>{due.length}</strong>
                   <span>
                     Échéances
                     <br />à &lt; 30 jours
                   </span>
                 </div>
               </Link>
-              <Link href="/financements?sort=score" className="kpi">
+              <Link href="/festivals" className="kpi">
                 <Clapperboard />
                 <div>
-                  <strong>92 %</strong>
-                  <span>
-                    Compatibilité
-                    <br />
-                    moyenne
-                  </span>
+                  <strong>{work.festivalIds.length}</strong>
+                  <span>Festivals sélectionnés</span>
                 </div>
               </Link>
             </div>
             <div className="section-heading">
               <h3>
-                Opportunités de financement <span>(recommandées)</span>
+                {funds.length
+                  ? "Opportunités de financement"
+                  : "Exemples de financement"}
               </h3>
               <Link href="/financements" className="text-link">
                 Voir toutes les opportunités <ArrowRight size={16} />
               </Link>
             </div>
             <div className="funding-list">
-              {funding.slice(0, 2).map((item) => (
-                <FundingCard key={item.id} item={item} />
-              ))}
+              {(funds.length ? funds : sampleFunding)
+                .slice(0, 2)
+                .map((item) => (
+                  <FundingCard key={item.id} item={item} />
+                ))}
             </div>
-            <small className="data-disclaimer">
-              Indicateurs et opportunités illustratifs · données non vérifiées
-            </small>
+            {!funds.length && (
+              <small className="data-disclaimer">
+                Les exemples illustrent le catalogue. Ajoutez vos appels depuis
+                Financements.
+              </small>
+            )}
           </section>
           <div className="dashboard-bottom">
             <section className="panel next-action">
@@ -188,11 +211,15 @@ export function Dashboard() {
               <div className="action-body">
                 <FileText className="action-document" size={34} />
                 <div>
-                  <h3>Compléter le dossier de candidature</h3>
+                  <h3>
+                    {outstanding
+                      ? "Compléter le dossier de candidature"
+                      : "Relire le dossier de candidature"}
+                  </h3>
                   <p>
-                    Il manque le budget détaillé et la note d’intention du
-                    réalisateur pour finaliser votre candidature au CNCI
-                    (échéance : 15 déc. 2026).
+                    {outstanding
+                      ? `${outstanding} pièce(s) restent à compléter ou à vérifier.`
+                      : "Toutes les pièces sont marquées présentes. Consultez le règlement de l’appel avant le dépôt."}
                   </p>
                 </div>
                 <button
@@ -234,7 +261,7 @@ export function Dashboard() {
           </div>
         </div>
         <aside className="dashboard-right">
-          <CopilotPanel />
+          <ActionPlan />
           <FestivalStrategy />
         </aside>
       </div>

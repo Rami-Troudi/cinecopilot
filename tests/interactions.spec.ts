@@ -4,9 +4,9 @@ test('organization abbreviations find funding and show honest provenance',async(
  await expect(page.locator('.funding-row')).toHaveCount(1);await page.getByRole('button',{name:'Voir la source',exact:true}).click();
  await expect(page.getByRole('dialog')).toContainText('aucune preuve vérifiée');
 });
-test('festival timeline and geographic markers respond',async({page})=>{
- await page.goto('/festivals');await page.getByRole('button',{name:/Diffusion Été/}).click();
- await expect(page.locator('.timeline-detail')).toContainText('matériel de projection');
+test('festival selection and geographic markers respond',async({page})=>{
+ await page.goto('/festivals');await page.getByRole('button',{name:'Ajouter FIDMarseille à la sélection'}).click();
+ await expect(page.locator('.festival-strategy')).toContainText('FIDMarseille');
  await page.goto('/carte');await page.getByRole('button',{name:'Sélectionner Korba',exact:true}).click();
  await expect(page.locator('.location-inspector')).toContainText('Korba');
  await expect(page.locator('.location-inspector')).toContainText('36.5786');

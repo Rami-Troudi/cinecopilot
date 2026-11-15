@@ -1,77 +1,40 @@
 # Agora — Espace de création audiovisuelle
 
-Frontend de démonstration d’un espace de travail audiovisuel pour la Tunisie et la francophonie. Le dashboard reprend la maquette fournie : palette cinéma, logo original, bandeau projet, financements, carte et copilote.
+Agora is a French-language, single-browser workspace for preparing an independent film project. The frontend needs Node.js 22 or newer. It runs without an API, database, or AI service.
 
-## Démarrer le frontend
-
-Prérequis : Node.js 22 ou plus récent et npm.
+## Run locally
 
 ```powershell
-npm install
+npm ci
 npm run dev:web
 ```
 
-Ouvrir http://localhost:3000. Aucun backend, base de données ou modèle IA n’est nécessaire pour cette démonstration. Les tuiles de la carte nécessitent un accès à OpenStreetMap ; les lieux restent accessibles par leur liste en cas d’échec réseau.
+Open http://localhost:3000. For a production run, use `npm run build:web` and then `npm run start -w @cine/web`.
 
-Sur la machine de travail, un Node portable a été installé dans le dossier temporaire. Le script suivant le détecte si Node n’est pas dans PATH :
+## Workflows
+
+- Create and switch film projects. Record the synopsis, team, budget, stage, and premiere status.
+- Enter funding and festival calls with a link, a manual verification date, and a rule excerpt. Edit the entries and track applications. The workspace checks entered conditions for deadline, format, stage, country, runtime, and world-premiere requirements where applicable.
+- Make a festival shortlist, review potential world-premiere conflicts, and export the application checklist and a draft assembled from the project profile.
+- Add location coordinates and scouting notes, maintain a project shortlist, and use the bundled Tunisia boundary map. The optional OpenStreetMap street layer needs internet access.
+- Add professional contacts and search across the catalog. The action plan and deadline panel use the active project's saved information.
+
+The sample funding calls, festival dates, and professional profiles are labeled as examples. Add entries from the rules you have reviewed. Compatibility only evaluates the criteria entered in Agora.
+
+Data is saved in the browser for the current site address. In **À propos & crédits**, export a JSON backup and import it on the same or another browser. Import replaces the current workspace after confirmation. Treat backups as private files.
+
+## Verification
+
+Generate the Prisma client and build the shared packages before checking the full monorepo on a fresh checkout.
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\scripts\start-local.ps1
-```
-
-Le runtime temporaire peut être supprimé par Windows ; une installation normale de Node est préférable à long terme.
-
-## Vérifier et compiler
-
-```powershell
-npm run lint
 npm run prisma:generate -w @cine/api
-npm run check
 npm run build:web
-# Serveur de développement actif dans un autre terminal :
-npx playwright install chromium
+npm run check
+npm run lint
+npx playwright install chromium --only-shell
+# Start the web server in another terminal before running the browser suite.
 npm test
-node scripts/audit.mjs
-node scripts/capture.mjs
 ```
 
-Production : après `npm run build:web`, exécuter `npm run start -w @cine/web`.
-
-## Parcours
-
-- `/` : dashboard, candidature, aperçu cartographique, chat et timeline.
-- `/projets` : sélection et édition du projet, financement et checklist documentaire.
-- `/financements` : recherche, filtres, tri, favoris et détails de provenance.
-- `/festivals` : catalogue, conditions de première et stratégie interactive.
-- `/carte` : carte MapLibre, recherche, filtres, marqueurs et inspection des lieux.
-- `/reseau` : profils fictifs, activités et sélection de contacts.
-- `/copilote` : conversation étendue, contexte du projet et réponses simulées.
-- `/recherche` : recherche transversale.
-- Les anciennes routes anglaises redirigent vers les nouvelles pages.
-
-## Architecture
-
-`apps/web/data/demo.ts` centralise les données typées. `DemoProvider` gère projet actif, projets édités, favoris, checklists et conversations par projet dans le stockage local du navigateur. Le stockage utilise une clé versionnée et résiste aux données invalides ou au stockage indisponible.
-
-`lib/demo-service.ts` expose le contrat `CopilotService` pour remplacer ultérieurement la simulation par un service d’IA locale. Le client API existant est conservé pour la future intégration ; les nouvelles routes n’en dépendent pas.
-
-Les composants du dashboard sont réutilisés dans les pages secondaires. La carte est chargée à la demande. `scripts/prepare-web.mjs` copie le worker de la version MapLibre installée au démarrage et au build.
-
-La feuille de style utilise des variables CSS centralisées. Les polices Inter et Playfair Display sont installées localement. Le logo SVG embarque le bitmap original et applique un filtre de transparence/recoloration, sans redessiner sa forme.
-
-## Limites de la démonstration
-
-Les opportunités, montants, échéances, scores, indicateurs et profils ne sont pas des informations réelles vérifiées. Les sites institutionnels sont des liens de contexte et ne constituent pas des preuves pour les exemples affichés.
-
-Le chat utilise des réponses prédéfinies, pas un modèle IA. Aucune candidature et aucun message professionnel ne sont envoyés. La checklist stocke des statuts, pas des fichiers privés. Authentification, téléversement documentaire, veille automatique, collaboration, analyse Script → Location et IA locale restent à connecter. Les sélections temporaires de festivals, contacts et repérages durent le temps de consultation de leur page.
-
-Les photos illustrent les lieux et l’ambiance. Voir [crédits et licences](apps/web/public/assets/ASSETS.md) et [rapport de vérification](docs/QA.md).
-
-## Services existants
-
-- `apps/api` : API NestJS.
-- `services/intelligence` : recherche et intelligence locale.
-- `packages/contracts` : contrats partagés.
-- `packages/map-engine` : primitives cartographiques existantes.
-
-Les services backend n’ont pas été modifiés dans cette phase.
+`apps/api` and `services/intelligence` are retained alongside the web MVP. The deployed web routes use browser storage. Photo credits are in [ASSETS.md](apps/web/public/assets/ASSETS.md).

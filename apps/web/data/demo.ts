@@ -12,6 +12,7 @@ export interface Project {
   synopsis: string;
   team: string;
   goals: string;
+  premiere?: "À renseigner" | "Jamais diffusé" | "Déjà diffusé";
 }
 export interface Funding {
   id: string;
@@ -22,8 +23,6 @@ export interface Funding {
   amount: number;
   stage: string;
   deadline: string;
-  score: number;
-  eligible: boolean;
   criteria: string[];
 }
 export interface Location {
@@ -74,8 +73,6 @@ export const funding: Funding[] = [
     amount: 40000,
     stage: "Développement",
     deadline: "2026-12-15",
-    score: 94,
-    eligible: true,
     criteria: [
       "Projet documentaire tunisien",
       "Projet au stade de développement",
@@ -92,8 +89,6 @@ export const funding: Funding[] = [
     amount: 60000,
     stage: "Production",
     deadline: "2027-01-30",
-    score: 87,
-    eligible: false,
     criteria: [
       "Projet au stade de production",
       "Coproduction à confirmer",
@@ -109,8 +104,6 @@ export const funding: Funding[] = [
     amount: 8000,
     stage: "Développement",
     deadline: "2026-12-08",
-    score: 91,
-    eligible: true,
     criteria: [
       "Documentaire de création",
       "Disponibilité pour la résidence",
@@ -126,8 +119,6 @@ export const funding: Funding[] = [
     amount: 12000,
     stage: "Développement",
     deadline: "2027-02-12",
-    score: 88,
-    eligible: true,
     criteria: [
       "Projet tunisien",
       "Calendrier de repérage",
@@ -179,7 +170,6 @@ export const festivals = [
     name: "Journées cinématographiques de Carthage",
     country: "Tunisie",
     type: "Méditerranée",
-    score: 95,
     deadline: "2027-02-01",
     premiere: "Conditions de première à vérifier",
     description: "Rencontre des cinématographies africaines et arabes.",
@@ -189,7 +179,6 @@ export const festivals = [
     name: "FIDMarseille",
     country: "France",
     type: "Documentaire",
-    score: 89,
     deadline: "2027-01-20",
     premiere: "Première internationale à vérifier",
     description: "Cinéma documentaire et écritures singulières.",
@@ -199,7 +188,6 @@ export const festivals = [
     name: "Visions du Réel",
     country: "Suisse",
     type: "Documentaire",
-    score: 92,
     deadline: "2026-12-20",
     premiere: "Priorité de première à confirmer",
     description: "Cinéma du réel et création contemporaine.",
@@ -241,32 +229,6 @@ export const professionals = [
     country: "Tunisie",
     specialty: "Accompagnement et coproduction",
     initials: "SH",
-  },
-];
-export const steps = [
-  {
-    title: "Pré-sélection",
-    date: "Nov. 2026",
-    detail:
-      "Identifier les festivals adaptés au format, aux langues et aux objectifs du film. Constituer une première sélection.",
-  },
-  {
-    title: "Soumission",
-    date: "Déc. 2026 – Fév. 2027",
-    detail:
-      "Préparer les dossiers, vérifier chaque règlement et réserver les premières avant toute soumission.",
-  },
-  {
-    title: "Résultats",
-    date: "Mars – Mai 2027",
-    detail:
-      "Suivre les réponses, comparer les sélections et mettre à jour les engagements de diffusion.",
-  },
-  {
-    title: "Diffusion",
-    date: "Été 2027",
-    detail:
-      "Préparer le matériel de projection, les sous-titres et les rencontres avec les professionnels.",
   },
 ];
 export const documentNames = [

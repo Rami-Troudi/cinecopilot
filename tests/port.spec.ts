@@ -1,0 +1,101 @@
+import { expect, test } from "@playwright/test";
+
+test("reviews a collected excerpt before saving a festival call", async ({
+  page,
+}) => {
+  const source = "https://example.org/festival";
+  await page.route("**/api/source-collection", async (route) => {
+    expect(route.request().postDataJSON()).toEqual({ url: source });
+    await route.fulfill({
+      json: {
+        pages: [
+          {
+            url: source,
+            title: "Festival de la médina",
+            excerpt:
+              "Les courts métrages documentaires sont admis pour cette édition.",
+            retrievedAt: "2026-11-15T08:00:00.000Z",
+            checksum: "a".repeat(64),
+          },
+        ],
+        warnings: [],
+      },
+    });
+  });
+  await page.goto("/festivals");
+  await page.getByRole("button", { name: "Ajouter un festival" }).click();
+  const form = page.getByRole("dialog");
+  await form.getByLabel("URL de la source").fill(source);
+  await form.getByRole("button", { name: "Collecter la source" }).click();
+  await expect(
+    form.getByText("Festival de la médina", { exact: true }),
+  ).toBeVisible();
+  await expect(form.getByLabel("Nom de l’appel")).toHaveValue("");
+  await form.getByRole("button", { name: "Utiliser cet extrait" }).click();
+  await expect(form.getByLabel("Nom de l’appel")).toHaveValue(
+    "Festival de la médina",
+  );
+  await form.getByLabel("Échéance").fill("2027-03-15");
+  await form.getByRole("button", { name: "Enregistrer l’appel" }).click();
+  await page.reload();
+  const card = page
+    .locator(".catalog-card")
+    .filter({ hasText: "Festival de la médina" });
+  await card.getByRole("button", { name: "Conditions & détails" }).click();
+  await expect(page.getByRole("dialog")).toContainText(
+    "courts métrages documentaires",
+  );
+  await expect(
+    page.getByRole("link", { name: "Ouvrir le règlement" }),
+  ).toHaveAttribute("href", source);
+});
+
+test("advanced map shares scouting selections and exports project GeoJSON", async ({
+  page,
+}) => {
+  await page.goto("/carte");
+  await page.getByRole("button", { name: "Ajouter au repérage" }).click();
+  await page.getByRole("link", { name: "Outils cartographiques" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Outils cartographiques" }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: /Rechercher un lieu/ }).click();
+  await page
+    .getByRole("button", { name: /^Tunis\b/ })
+    .first()
+    .click();
+  await expect(
+    page.getByRole("button", { name: "Retirer du repérage" }),
+  ).toBeVisible();
+  const pending = page.waitForEvent("download");
+  await page
+    .getByRole("button", { name: "Exporter les données en GeoJSON" })
+    .click();
+  const download = await pending;
+  expect(download.suggestedFilename()).toMatch(/\.geojson$/);
+  const stream = await download.createReadStream();
+  const chunks: Buffer[] = [];
+  for await (const chunk of stream!) chunks.push(chunk);
+  expect(
+    JSON.parse(Buffer.concat(chunks).toString("utf8")).features[0].properties
+      .name,
+  ).toBe("Tunis");
+});
+
+test("discovers a candidate source without sending the project profile", async ({page}) => {
+  await page.route("**/api/source-discovery", async (route) => {
+    expect(route.request().postDataJSON()).toEqual({kind:"funding", terms:"documentaire tunisien"});
+    await route.fulfill({json: {results:[{
+      title:"Règlement du fonds", url:"https://example.org/reglement", excerpt:"Appel à projets",
+    }], warnings:[]}});
+  });
+  await page.goto("/financements");
+  await page.getByRole("button", {name:"Ajouter un financement"}).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByRole("button", {name:"Rechercher des sources"}).click();
+  await dialog.getByLabel("Mots-clés publics").fill("documentaire tunisien");
+  await dialog.getByRole("button", {name:"Lancer la recherche"}).click();
+  await dialog.getByRole("button", {name:"Sélectionner Règlement du fonds"}).click();
+  await expect(dialog.getByLabel("URL de la source")).toHaveValue("https://example.org/reglement");
+  await expect(dialog.getByLabel("Extrait du règlement")).toHaveValue("");
+});
