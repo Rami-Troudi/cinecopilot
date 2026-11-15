@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createFundingExtractor } from '../src/funding/extract-funding.mjs';
+import { claimIssue, matchesProgramHeading } from '../src/funding/funding-evidence.mjs';
 import { fundingFactsSchema } from '../src/funding/funding-schema.mjs';
 import { createOllamaClient } from '../src/llm/ollama-client.mjs';
 
@@ -131,6 +132,14 @@ test('rejects unsupported timezone, date role, document runtime and country role
   for (const field of ['deadline', 'openDate', 'runtimeMax', 'allowedProjectCountries', 'currency']) {
     assert.equal(result.facts[field], null);
   }
+});
+
+test('distinguishes an annex edition and related program from the page title', () => {
+  assert.equal(claimIssue('cycle', { value: 'Classic 2026', excerpt: 'IDFA Bertha Fund – Classic 2026' }), null);
+  assert.ok(claimIssue('cycle', { value: 'Application Process', excerpt: 'Applications are reviewed by a committee.' }));
+  assert.equal(matchesProgramHeading('IBF Europe', ['IBF Classic (en Français)']), false);
+  assert.equal(matchesProgramHeading('IBF Classic', ['IBF Classic (en Français)']), true);
+  assert.equal(matchesProgramHeading('Sundance Institute Documentary Fund', ['Documentary Fund']), true);
 });
 
 test('rejects oversized source text and unlabelled demo metadata before requesting inference', async () => {

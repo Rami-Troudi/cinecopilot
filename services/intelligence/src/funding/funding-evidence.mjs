@@ -17,6 +17,16 @@ const monthNames = [
 const cutoff = /\b(?:deadline|date limite|date butoir|closes?|cloture|cutoff|au plus tard)\b/;
 const opening = /\b(?:opens?|opening|ouvre|ouverture)\b/;
 
+export function matchesProgramHeading(name, headings) {
+  const words = (value) => fold(value).replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+  const label = ' ' + words(name) + ' ';
+  const candidates = headings.filter(Boolean).map(words).filter(Boolean);
+  return !candidates.length || candidates.some((candidate) => {
+    const heading = ' ' + candidate + ' ';
+    return heading.includes(label) || (candidate.includes(' ') && label.includes(heading));
+  });
+}
+
 function supportsCalendarDate(quote, value) {
   // Keep an exact offset only when the source prints it; a local time is not UTC.
   if (value.includes('T')) return quote.includes(value.toLowerCase());
@@ -43,10 +53,14 @@ export function claimIssue(field, { value, excerpt }) {
     if (!text.includes(fold(value).replace(/\s+/g, ' '))) return 'The named entity is not stated in the citation.';
   }
 
-  if (field === 'cycle' && /^\d{4}$/.test(value)) {
+  if (field === 'cycle') {
+    const label = fold(value);
+    const year = label.match(/\b(?:19|20)\d{2}\b/)?.[0];
     const edition = /\b(?:edition|cycle|session|round)\b/;
-    if (!quote.match(/\b\d{4}\b/g)?.includes(value) ||
-        ((cutoff.test(quote) || /\b(?:closed|notification|announcement)\b/.test(quote)) && !edition.test(quote))) {
+    const statedYear = year && quote.match(/\b\d{4}\b/g)?.includes(year) &&
+      !cutoff.test(quote) && !/\b(?:closed|notification|announcement)\b/.test(quote) &&
+      (label === year || quote.includes(label));
+    if (!statedYear && !(edition.test(label) && quote.includes(label))) {
       return 'The citation does not identify a funding edition.';
     }
   }

@@ -12,6 +12,7 @@ import { getCallStatus } from './call-status.mjs';
 import { evidenceChunks, excerptSection } from './evidence-chunks.mjs';
 import { extractFundingFacts } from './extract-funding.mjs';
 import { fundingFactsSchema } from './funding-schema.mjs';
+import { matchesProgramHeading } from './funding-evidence.mjs';
 
 const inputSchema = z.strictObject({
   project: z.object({
@@ -23,6 +24,7 @@ const inputSchema = z.strictObject({
 });
 
 const temporalFields = new Set(['cycle', 'openDate', 'deadline', 'deadlineTimezone']);
+const identityFields = new Set(['name', 'organization', 'cycle']);
 const fields = Object.keys(fundingFactsSchema.shape);
 const urlFields = new Set(['officialUrl', 'rulesUrl', 'applicationUrl']);
 
@@ -58,9 +60,13 @@ function summarize(group, now, demo) {
   }
   const conflicts = [];
   for (const field of fields) {
-    const alternatives = new Set(evidence[field].map(({ value }) => compareKey(value)));
+    // A linked PDF can have its own title and edition. Keep its evidence without
+    // letting those labels rename the parent HTML program or determine its cycle.
+    const scoped = group.pageUrl && identityFields.has(field) ?
+      evidence[field].filter((observation) => observation.page === null) : evidence[field];
+    const alternatives = new Set(scoped.map(({ value }) => compareKey(value)));
     if (alternatives.size > 1) conflicts.push(field);
-    facts[field] = alternatives.size === 1 ? evidence[field][0].value : null;
+    facts[field] = alternatives.size === 1 ? scoped[0].value : null;
   }
 
   if (!group.observations.length) return null;
@@ -222,7 +228,11 @@ export function createFundingWorkflow({
           }
         }
         if (!collectOnly && group && !directory) {
-          group.pending.push({ report, ...evidenceChunks(sections, maxChunks) });
+          group.pending.push({
+            report,
+            headings: [document.title, sections.find(({ section }) => section)?.section],
+            ...evidenceChunks(sections, maxChunks),
+          });
         }
       } catch (error) {
         report.status = 'FAILED';
@@ -243,7 +253,7 @@ export function createFundingWorkflow({
     // Round-robin across programs so a long regulation cannot consume the entire inference budget.
     const pending = [];
     for (const group of groups.values()) {
-      for (const { report, chunks, truncated } of group.pending) {
+      for (const { report, chunks, truncated, headings } of group.pending) {
         report.extractionStatus = 'PENDING';
         report.extractionErrors = [];
         report.extractedChunks = 0;
@@ -252,11 +262,11 @@ export function createFundingWorkflow({
         report.extractionMs = 0;
         report.plannedChunks = chunks.length;
         report.truncated = Boolean(report.truncated || truncated);
-        pending.push({ group, report, chunks });
+        pending.push({ group, report, chunks, headings });
       }
     }
     for (let index = 0; index < maxChunks; index++) {
-      for (const { group, report, chunks } of pending) {
+      for (const { group, report, chunks, headings } of pending) {
         const chunk = chunks[index];
         if (!chunk || unavailable || runSignal.aborted) continue;
         const started = performance.now();
@@ -270,6 +280,10 @@ export function createFundingWorkflow({
           const previousObservations = group.observations.length;
           for (const [field, fact] of Object.entries(facts)) {
             if (!fact) continue;
+            if (field === 'name' && chunk.page === null && !matchesProgramHeading(fact.value, headings)) {
+              report.extractionErrors.push({ code: 'EVIDENCE_MISMATCH', message: 'The name does not match the program heading.' });
+              continue;
+            }
             if (urlFields.has(field) && !comparableUrl(fact)) {
               report.extractionErrors.push({ code: 'EVIDENCE_MISMATCH', message: 'An extracted URL is missing from its citation or is not public.' });
               continue;
