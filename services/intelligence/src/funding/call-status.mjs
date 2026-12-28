@@ -5,7 +5,7 @@ function interval(value, endOfDay) {
   const parsed = Date.parse(value);
   if (!Number.isFinite(parsed)) return null;
   if (value.length > 10) return [parsed, parsed];
-  // Sans fuseau précisé, ne conclure que si tous les décalages plausibles concordent.
+  // Without a stated time zone, conclude only if every plausible offset agrees.
   return [parsed - 14 * hour, parsed + (endOfDay ? 38 : 14) * hour];
 }
 

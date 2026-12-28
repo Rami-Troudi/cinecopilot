@@ -2,17 +2,26 @@ import { normalize } from "../data/demo";
 import type { Contact } from "../components/workspace-provider";
 
 const columns = [
-  ["Nom", "name"],
-  ["Fonction", "role"],
-  ["Organisation", "company"],
-  ["Pays", "country"],
-  ["E-mail", "email"],
+  ["Name", "name"],
+  ["Role", "role"],
+  ["Company", "company"],
+  ["Country", "country"],
+  ["Email", "email"],
   ["Notes", "specialty"],
 ] as const;
 
+// The French headings of earlier exports are still read.
+const earlier: Record<string, string> = {
+  Name: "Nom",
+  Role: "Fonction",
+  Company: "Organisation",
+  Country: "Pays",
+  Email: "E-mail",
+};
+
 type ContactRow = Omit<Contact, "id" | "initials">;
 
-// Lecteur CSV des contacts, compatible avec le séparateur point-virgule.
+// CSV reader for contacts, semicolon separator included.
 function readRows(text: string, delimiter: string) {
   const rows: string[][] = [];
   let row: string[] = [];
@@ -42,11 +51,10 @@ function readRows(text: string, delimiter: string) {
     } else if (char === '"' && !field && !closed) {
       quoted = true;
     } else if (char === '"' || closed) {
-      throw new Error("Vérifiez les guillemets dans le fichier CSV.");
+      throw new Error("Check the quotation marks in the CSV file.");
     } else field += char;
   }
-  if (quoted)
-    throw new Error("Un champ CSV contient des guillemets non fermés.");
+  if (quoted) throw new Error("A CSV field has an unclosed quotation mark.");
   if (field || row.length) {
     row.push(field);
     rows.push(row);
@@ -62,20 +70,22 @@ export function parseContactsCsv(input: string): {
   const first = text.split(/\r?\n|\r/, 1)[0];
   const delimiter = first.includes(";") ? ";" : ",";
   const [header, ...body] = readRows(text, delimiter);
-  if (!header) throw new Error("Le fichier CSV est vide.");
+  if (!header) throw new Error("The CSV file is empty.");
   const mapped = columns.map(
     ([label, key]) =>
       [
         key,
-        header.findIndex(
-          (value) => normalize(value.trim()) === normalize(label),
+        header.findIndex((value) =>
+          [label, earlier[label] ?? label].some(
+            (heading) => normalize(value.trim()) === normalize(heading),
+          ),
         ),
       ] as const,
   );
   if (mapped[0][1] < 0 || mapped[1][1] < 0)
-    throw new Error("Le fichier doit contenir les colonnes Nom et Fonction.");
+    throw new Error("The file must have the columns Name and Role.");
   if (body.length > 500)
-    throw new Error("Importez 500 contacts au maximum par fichier.");
+    throw new Error("Import 500 contacts at most per file.");
   const errors: string[] = [];
   const contacts: ContactRow[] = [];
   for (const [index, raw] of body.entries()) {
@@ -96,9 +106,7 @@ export function parseContactsCsv(input: string): {
     if (valid) contacts.push(row);
     else
       errors.push(
-        "Enregistrement " +
-          (index + 1) +
-          " · vérifiez le nom, la fonction et l’e-mail.",
+        "Record " + (index + 1) + " · check the name, the role and the email.",
       );
   }
   return { contacts, errors };

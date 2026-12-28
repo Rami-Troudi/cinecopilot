@@ -15,8 +15,8 @@ const ibf = fundingSources.find(({ id }) => id === 'idfa').documentEditions
   .find(({ documentRole }) => documentRole === 'CALL_ANNOUNCEMENT');
 const ibfScope = ibf.extractionScope;
 
-// Périmètre et sens revus d’après le paragraphe complet et la ligne propre au volet.
-// Une revue partielle ne déclare volontairement pas l’inventaire complet.
+// Scope and meaning reviewed from the full paragraph and the line that belongs to this strand.
+// A partial review deliberately does not declare the inventory complete.
 export const reviewedPolicies = {
   'idfa:ibf-europe': {
     rules: [{

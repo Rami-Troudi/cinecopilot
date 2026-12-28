@@ -33,19 +33,19 @@ function str(
 ) {
   const value = typeof input === "string" ? (trim ? input.trim() : input) : "";
   if (value.length < min || value.length > max) {
-    throw new BadRequestException(`Le champ « ${name} » est invalide.`);
+    throw new BadRequestException(`The field "${name}" is invalid.`);
   }
   return value;
 }
 function email(raw: unknown) {
   const value = str(raw, "e-mail", 3, 200).toLowerCase();
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
-    throw new BadRequestException("Adresse e-mail invalide.");
+    throw new BadRequestException("Invalid email address.");
   }
   return value;
 }
 function password(raw: unknown) {
-  return str(raw, "mot de passe", 12, 128, false);
+  return str(raw, "password", 12, 128, false);
 }
 function isConflict(error: unknown) {
   return (
@@ -81,7 +81,7 @@ export class TeamService {
     const item = this.attempts.get(address);
     if ((item?.count ?? 0) >= 8 || this.attempts.size >= 2048) {
       throw new HttpException(
-        "Trop de tentatives. Réessayez dans quinze minutes.",
+        "Too many attempts. Try again in fifteen minutes.",
         429,
       );
     }
@@ -116,7 +116,7 @@ export class TeamService {
   private async requireUser(raw?: string) {
     const user = await this.session(raw);
     if (!user)
-      throw new UnauthorizedException("Connectez-vous à votre équipe.");
+      throw new UnauthorizedException("Sign in to your team.");
     return user;
   }
 
@@ -164,9 +164,9 @@ export class TeamService {
 
   async bootstrap(input: Input) {
     if (await this.db.teamSettings.count())
-      throw new ConflictException("Le premier compte a déjà été créé.");
+      throw new ConflictException("The first account already exists.");
     const address = email(input.email);
-    const name = str(input.name, "nom", 2, 100);
+    const name = str(input.name, "name", 2, 100);
     const hash = await secretHash(password(input.password));
     let user;
     try {
@@ -179,7 +179,7 @@ export class TeamService {
       });
     } catch (error) {
       if (isConflict(error))
-        throw new ConflictException("Le premier compte a déjà été créé.");
+        throw new ConflictException("The first account already exists.");
       throw error;
     }
     return this.issue(user);
@@ -193,7 +193,7 @@ export class TeamService {
       where: { email: address },
     });
     if (!(await verifySecret(secret, user?.secretHash)) || !user) {
-      throw new UnauthorizedException("Identifiants incorrects.");
+      throw new UnauthorizedException("Incorrect email or password.");
     }
     this.attempts.delete(address);
     return this.issue({ id: user.id, name: user.name, email: user.email });
@@ -210,7 +210,7 @@ export class TeamService {
     const user = await this.requireUser(raw);
     return this.db.teamProject.create({
       data: {
-        title: str(input.title, "titre", 2, 160),
+        title: str(input.title, "title", 2, 160),
         notes: str(input.notes, "notes", 0, 16_000),
         members: { create: { userId: user.id, role: "OWNER" } },
       },
@@ -226,9 +226,9 @@ export class TeamService {
     const member = await this.db.teamMembership.findUnique({
       where: { projectId_userId: { projectId, userId: user.id } },
     });
-    if (!member) throw new NotFoundException("Projet d’équipe introuvable.");
+    if (!member) throw new NotFoundException("Team project not found.");
     if (allowed && !allowed.includes(member.role))
-      throw new ForbiddenException("Accès insuffisant pour cette action.");
+      throw new ForbiddenException("You do not have access to this action.");
     return member;
   }
 
@@ -240,7 +240,7 @@ export class TeamService {
         members: { include: { user: { select: publicAccount } } },
       },
     });
-    if (!project) throw new NotFoundException("Projet d’équipe introuvable.");
+    if (!project) throw new NotFoundException("Team project not found.");
     const { members, ...details } = project;
     const invitations =
       member.role === "OWNER"
@@ -269,7 +269,7 @@ export class TeamService {
       !Number.isSafeInteger(revision) ||
       revision < 0
     ) {
-      throw new BadRequestException("Version du dossier invalide.");
+      throw new BadRequestException("Invalid file version.");
     }
     const updated = await this.db.teamProject.updateMany({
       where: {
@@ -280,14 +280,14 @@ export class TeamService {
         },
       },
       data: {
-        title: str(input.title, "titre", 2, 160),
+        title: str(input.title, "title", 2, 160),
         notes: str(input.notes, "notes", 0, 16_000),
         revision: { increment: 1 },
       },
     });
     if (!updated.count)
       throw new ConflictException(
-        "Le dossier a changé. Rechargez sa dernière version.",
+        "The file has changed. Reload its latest version.",
       );
     return this.getProject(raw, projectId);
   }
@@ -297,13 +297,13 @@ export class TeamService {
     const address = email(input.email);
     const role = input.role;
     if (role !== "EDITOR" && role !== "READER")
-      throw new BadRequestException("Rôle indisponible.");
+      throw new BadRequestException("Role not available.");
     const exists = await this.db.teamMembership.findFirst({
       where: { projectId, user: { email: address } },
     });
     if (exists)
       throw new ConflictException(
-        "Cette personne fait déjà partie de l’équipe.",
+        "This person is already on the team.",
       );
     const code = token();
     const data = {
@@ -323,13 +323,13 @@ export class TeamService {
   async accept(input: Input) {
     const code = str(input.code, "code", 43, 43);
     if (!tokenPattern.test(code))
-      throw new BadRequestException("Code d’invitation invalide.");
+      throw new BadRequestException("Invalid invitation code.");
     const address = email(input.email);
     const invite = await this.db.teamInvitation.findUnique({
       where: { codeHash: digest(code) },
     });
     const unavailable = () =>
-      new NotFoundException("Invitation expirée, utilisée ou indisponible.");
+      new NotFoundException("Invitation expired, used or not available.");
     if (
       !invite ||
       invite.email !== address ||
@@ -343,12 +343,12 @@ export class TeamService {
       where: { email: address },
     });
     if (existing && !(await verifySecret(secret, existing.secretHash)))
-      throw new UnauthorizedException("Identifiants incorrects.");
+      throw new UnauthorizedException("Incorrect email or password.");
     const newData = existing
       ? null
       : {
           email: address,
-          name: str(input.name, "nom", 2, 100),
+          name: str(input.name, "name", 2, 100),
           secretHash: await secretHash(secret),
         };
     let user;
@@ -394,6 +394,6 @@ export class TeamService {
       where: { projectId, userId, role: { not: "OWNER" } },
     });
     if (!removed.count)
-      throw new NotFoundException("Membre modifiable introuvable.");
+      throw new NotFoundException("No such member to change.");
   }
 }

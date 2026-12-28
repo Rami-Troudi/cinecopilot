@@ -27,7 +27,7 @@ export async function readResearchRequest(
   maxBytes = 8192,
 ): Promise<Record<string, unknown>> {
   const reader = request.body?.getReader();
-  if (!reader) throw new ResearchRequestError("Requête vide.", 400);
+  if (!reader) throw new ResearchRequestError("Empty request.", 400);
   const buffer = Buffer.alloc(maxBytes);
   let size = 0;
   try {
@@ -36,7 +36,7 @@ export async function readResearchRequest(
       if (done) break;
       if (size + value.byteLength > buffer.length) {
         await reader.cancel();
-        throw new ResearchRequestError("Requête trop volumineuse.", 413);
+        throw new ResearchRequestError("Request too large.", 413);
       }
       buffer.set(value, size);
       size += value.byteLength;
@@ -60,6 +60,6 @@ export function researchError(
   if (error instanceof SourceInputError)
     return Response.json({ error: error.message }, { status: 400 });
   if (error instanceof SyntaxError)
-    return Response.json({ error: "Requête invalide." }, { status: 400 });
+    return Response.json({ error: "Invalid request." }, { status: 400 });
   return Response.json({ error: fallback }, { status });
 }

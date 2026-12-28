@@ -12,8 +12,8 @@ export function ContactTransfer({ onClose }: { onClose: () => void }) {
   const [notice, setNotice] = useState("");
   const readRevision = useRef(0);
   return (
-    <Modal title="Importer ou exporter des contacts" onClose={onClose}>
-      <p>Colonnes CSV · Nom, Fonction, Organisation, Pays, E-mail, Notes.</p>
+    <Modal title="Import or export contacts" onClose={onClose}>
+      <p>CSV columns · Name, Role, Company, Country, Email, Notes.</p>
       <button
         type="button"
         className="button"
@@ -25,10 +25,10 @@ export function ContactTransfer({ onClose }: { onClose: () => void }) {
           )
         }
       >
-        Exporter les contacts
+        Export the contacts
       </button>
       <label className="catalog-status">
-        Fichier CSV
+        CSV file
         <input
           type="file"
           accept=".csv,text/csv"
@@ -41,7 +41,7 @@ export function ContactTransfer({ onClose }: { onClose: () => void }) {
             if (!file) return;
             try {
               if (file.size > 2_000_000)
-                throw new Error("Le fichier doit faire moins de 2 Mo.");
+                throw new Error("The file must be smaller than 2 MB.");
               const content = await file.text();
               if (revision === readRevision.current)
                 setPreview(parseContactsCsv(content));
@@ -50,7 +50,7 @@ export function ContactTransfer({ onClose }: { onClose: () => void }) {
                 setError(
                   err instanceof Error
                     ? err.message
-                    : "Lecture du fichier impossible.",
+                    : "The file could not be read.",
                 );
             }
           }}
@@ -61,13 +61,11 @@ export function ContactTransfer({ onClose }: { onClose: () => void }) {
         <>
           <p>
             {preview.contacts.length} contact
-            {preview.contacts.length === 1 ? "" : "s"} à importer
+            {preview.contacts.length === 1 ? "" : "s"} to import
           </p>
           {!!preview.errors.length && (
             <details>
-              <summary>
-                {preview.errors.length} enregistrement(s) ignoré(s)
-              </summary>
+              <summary>{preview.errors.length}{" "}{preview.errors.length === 1 ? "record" : "records"} skipped</summary>
               <ul>
                 {preview.errors.map((item) => (
                   <li key={item}>{item}</li>
@@ -83,13 +81,13 @@ export function ContactTransfer({ onClose }: { onClose: () => void }) {
               importContacts(preview.contacts);
               setNotice(
                 preview.contacts.length === 1
-                  ? "1 contact importé"
-                  : preview.contacts.length + " contacts importés",
+                  ? "1 contact imported"
+                  : preview.contacts.length + " contacts imported",
               );
               setPreview(undefined);
             }}
           >
-            Importer les contacts
+            Import the contacts
           </button>
         </>
       )}

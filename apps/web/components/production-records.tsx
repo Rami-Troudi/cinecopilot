@@ -105,8 +105,8 @@ export function CrewSection({
   return (
     <section className="panel production-panel">
       <SectionHeader
-        title="Affectations d’équipe"
-        action="Ajouter une affectation"
+        title="Team assignments"
+        action="Add an assignment"
         onAdd={() => setEditor("new")}
       />
       {records.length ? (
@@ -120,7 +120,7 @@ export function CrewSection({
               </div>
               <div className="production-row-actions">
                 <StatusSelect
-                  label="État de l’affectation"
+                  label="Assignment status"
                   value={record.status}
                   statuses={crewStatuses}
                   onChange={(status) =>
@@ -128,7 +128,7 @@ export function CrewSection({
                   }
                 />
                 <EditButton
-                  name={`Modifier l’affectation de ${record.name}`}
+                  name={`Edit the assignment of ${record.name}`}
                   onClick={() => setEditor(record)}
                 />
               </div>
@@ -136,7 +136,7 @@ export function CrewSection({
           ))}
         </ul>
       ) : (
-        <Empty>Aucune affectation</Empty>
+        <Empty>No assignment</Empty>
       )}
       {editor && (
         <CrewEditor
@@ -155,7 +155,7 @@ function monthDate(month: string) {
 }
 
 function longDate(date: string) {
-  return new Intl.DateTimeFormat("fr-FR", {
+  return new Intl.DateTimeFormat("en-GB", {
     weekday: "long",
     day: "numeric",
     month: "long",
@@ -189,21 +189,21 @@ export function CalendarSection({
     date.setMonth(date.getMonth() + step);
     setMonth(localDate(date).slice(0, 7));
   }
-  const monthLabel = new Intl.DateTimeFormat("fr-FR", {
+  const monthLabel = new Intl.DateTimeFormat("en-GB", {
     month: "long",
     year: "numeric",
   }).format(monthDate(month));
   return (
     <section className="panel production-panel">
       <SectionHeader
-        title="Calendrier des repérages"
-        action="Planifier une visite"
+        title="Scouting calendar"
+        action="Plan a visit"
         onAdd={() => setEditor("new")}
       />
       <div className="production-calendar-toolbar">
         <button
           className="button production-edit"
-          aria-label="Mois précédent"
+          aria-label="Previous month"
           onClick={() => moveMonth(-1)}
           disabled={month <= "1900-01"}
         >
@@ -212,7 +212,7 @@ export function CalendarSection({
         <h4>{monthLabel}</h4>
         <button
           className="button production-edit"
-          aria-label="Mois suivant"
+          aria-label="Next month"
           onClick={() => moveMonth(1)}
           disabled={month >= "9999-12"}
         >
@@ -222,7 +222,7 @@ export function CalendarSection({
           className="button production-today"
           onClick={() => setMonth(localDate().slice(0, 7))}
         >
-          Aujourd’hui
+          Today
         </button>
       </div>
       {byDate.size ? (
@@ -262,7 +262,7 @@ export function CalendarSection({
                       </div>
                       <div className="production-row-actions">
                         <StatusSelect
-                          label="État de la visite"
+                          label="Visit status"
                           value={visit.status}
                           statuses={visitStatuses}
                           onChange={(status) =>
@@ -270,7 +270,7 @@ export function CalendarSection({
                           }
                         />
                         <EditButton
-                          name={`Modifier la visite ${visit.title}`}
+                          name={`Edit the visit ${visit.title}`}
                           onClick={() => setEditor(visit)}
                         />
                       </div>
@@ -282,7 +282,7 @@ export function CalendarSection({
           ))}
         </div>
       ) : (
-        <Empty>Aucune visite ce mois-ci</Empty>
+        <Empty>No visit this month</Empty>
       )}
       {editor && (
         <VisitEditor
@@ -310,8 +310,8 @@ export function TicketSection({
   return (
     <section className="panel production-panel">
       <SectionHeader
-        title="Tickets de production"
-        action="Nouveau ticket"
+        title="Production tickets"
+        action="New ticket"
         onAdd={() => setEditor("new")}
       />
       {records.length ? (
@@ -324,7 +324,7 @@ export function TicketSection({
                   <h4>{ticket.subject}</h4>
                   <p className="production-meta">
                     <span
-                      className={`production-priority${ticket.priority === "Urgente" ? " urgent" : ""}`}
+                      className={`production-priority${ticket.priority === "Urgent" ? " urgent" : ""}`}
                     >
                       {ticket.priority}
                     </span>
@@ -336,7 +336,7 @@ export function TicketSection({
                 </div>
                 <div className="production-row-actions">
                   <StatusSelect
-                    label="État du ticket"
+                    label="Ticket status"
                     value={ticket.status}
                     statuses={ticketStatuses}
                     onChange={(status) =>
@@ -344,7 +344,7 @@ export function TicketSection({
                     }
                   />
                   <EditButton
-                    name={`Modifier le ticket ${ticket.subject}`}
+                    name={`Edit the ticket ${ticket.subject}`}
                     onClick={() => setEditor(ticket)}
                   />
                 </div>
@@ -353,7 +353,7 @@ export function TicketSection({
           })}
         </ul>
       ) : (
-        <Empty>Aucun ticket</Empty>
+        <Empty>No ticket</Empty>
       )}
       {editor && (
         <TicketEditor
@@ -378,7 +378,7 @@ function ReportBody({
     <>
       {visit && (
         <p className="production-meta">
-          {visit.title} · {visit.location} · {dateLabel(visit.date)} à{" "}
+          {visit.title} · {visit.location} · {dateLabel(visit.date)} at{" "}
           {visit.time}
         </p>
       )}
@@ -387,13 +387,13 @@ function ReportBody({
         <p className="production-record-text">{report.observations}</p>
         {report.followUp && (
           <>
-            <h5>Suite à donner</h5>
+            <h5>Follow-up</h5>
             <p className="production-record-text">{report.followUp}</p>
           </>
         )}
         {!!report.reviews.length && (
           <>
-            <h5>Notes de relecture</h5>
+            <h5>Review notes</h5>
             <ul>
               {report.reviews.map(({ date, text }, index) => (
                 <li className="production-record-text" key={index}>
@@ -430,8 +430,8 @@ export function ReportSection({
   return (
     <section className="panel production-panel">
       <SectionHeader
-        title="Rapports de terrain"
-        action="Nouveau rapport"
+        title="Field reports"
+        action="New report"
         onAdd={() => setEditor("new")}
       />
       {records.length ? (
@@ -451,7 +451,7 @@ export function ReportSection({
                     aria-controls={`report-${report.id}`}
                     onClick={() => select(isOpen ? "" : report.id)}
                   >
-                    {isOpen ? "Fermer le rapport" : "Ouvrir le rapport"}
+                    {isOpen ? "Close the report" : "Open the report"}
                   </button>
                 </div>
                 <div id={`report-${report.id}`} hidden={!isOpen}>
@@ -477,7 +477,7 @@ export function ReportSection({
           })}
         </ul>
       ) : (
-        <Empty>Aucun rapport</Empty>
+        <Empty>No report</Empty>
       )}
       {editor && (
         <ReportEditor
@@ -501,13 +501,12 @@ function ReportActions({
   transition: (status: FieldReport["status"], note?: string) => void;
 }) {
   const [note, setNote] = useState("");
-  const editable =
-    report.status === "Brouillon" || report.status === "À corriger";
+  const editable = report.status === "Draft" || report.status === "To correct";
   return (
     <>
-      {report.status === "En relecture" && (
+      {report.status === "In review" && (
         <label className="production-review">
-          Note de relecture
+          Review note
           <textarea
             value={note}
             onChange={(event) => setNote(event.target.value)}
@@ -520,43 +519,43 @@ function ReportActions({
         {editable && (
           <>
             <button className="button" onClick={edit}>
-              Modifier le rapport
+              Edit the report
             </button>
             <button
               className="button primary"
-              onClick={() => transition("Soumis")}
+              onClick={() => transition("Submitted")}
             >
-              Soumettre à la relecture
+              Submit for review
             </button>
           </>
         )}
-        {report.status === "Soumis" && (
+        {report.status === "Submitted" && (
           <button
             className="button primary"
-            onClick={() => transition("En relecture")}
+            onClick={() => transition("In review")}
           >
-            Commencer la relecture
+            Start the review
           </button>
         )}
-        {report.status === "En relecture" && (
+        {report.status === "In review" && (
           <>
             <button
               className="button"
               disabled={!note.trim()}
-              onClick={() => transition("À corriger", note)}
+              onClick={() => transition("To correct", note)}
             >
-              Demander des corrections
+              Ask for corrections
             </button>
             <button
               className="button primary"
-              onClick={() => transition("Validé", note)}
+              onClick={() => transition("Approved", note)}
             >
-              Valider le rapport
+              Approve the report
             </button>
           </>
         )}
         <button className="button" onClick={() => window.print()}>
-          <Printer size={17} /> Imprimer / enregistrer en PDF
+          <Printer size={17} /> Print / save as PDF
         </button>
       </div>
     </>
@@ -574,7 +573,7 @@ export function PrintableReport({
 }) {
   return (
     <article className="production-print-sheet">
-      <p>Rapport de terrain · {project}</p>
+      <p>Field report · {project}</p>
       <h2>{report.title}</h2>
       <p className="production-meta">{report.status}</p>
       <ReportBody report={report} visit={visit} />

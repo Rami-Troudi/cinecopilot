@@ -7,7 +7,7 @@ const trackingParameter = /^(utm_.+|fbclid|gclid|msclkid)$/i;
 
 export function addSource(sources, raw, label = "") {
   if (sources.length >= SOURCE_LIMIT) {
-    throw new Error(`Vous pouvez suivre jusqu’à ${SOURCE_LIMIT} sources.`);
+    throw new Error(`You can follow up to ${SOURCE_LIMIT} sources.`);
   }
   let url;
   try {
@@ -21,16 +21,16 @@ export function addSource(sources, raw, label = "") {
     )
       throw new Error();
   } catch {
-    throw new Error("Utilisez une URL HTTP(S) publique.");
+    throw new Error("Use a public HTTP(S) URL.");
   }
   url.hostname = url.hostname.replace(/\.$/, "");
   url.hash = "";
   for (const key of [...url.searchParams.keys()]) {
     if (trackingParameter.test(key)) url.searchParams.delete(key);
   }
-  if (url.href.length > 2048) throw new Error("L’URL est trop longue.");
+  if (url.href.length > 2048) throw new Error("The URL is too long.");
   if (sources.some((source) => source.url === url.href)) {
-    throw new Error("Cette source est déjà suivie.");
+    throw new Error("This source is already followed.");
   }
   return [
     {
@@ -85,7 +85,7 @@ export function recordRun(source, response, completedAt, trigger) {
     count: pages.length,
     warnings:
       !pages.length && !warnings.length
-        ? ["Aucun document public disponible."]
+        ? ["No public document available."]
         : warnings,
     changes,
     unread: changes.length > 0,

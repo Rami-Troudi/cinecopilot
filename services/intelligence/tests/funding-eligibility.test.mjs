@@ -84,7 +84,7 @@ function completeFixture({ conflicting = false } = {}) {
   return { run, program, policy, evaluate };
 }
 
-test('toutes les règles obligatoires applicables passent avec un inventaire complet revu et la notation est transparente', () => {
+test('every applicable mandatory rule passes with a complete reviewed inventory and the scoring is transparent', () => {
   const { evaluate, program } = completeFixture();
   program.callStatus = 'CLOSED';
   const result = evaluate({
@@ -103,7 +103,7 @@ test('toutes les règles obligatoires applicables passent avec un inventaire com
   assert.equal(result.ranking[0].programKey, program.programKey);
 });
 
-test('un échec ferme vérifié et applicable prime sur les règles manquantes', () => {
+test('a firm, verified and applicable failure takes precedence over missing rules', () => {
   const { evaluate, policy } = completeFixture();
   delete policy.completeness;
   const result = evaluate({ budget: { amount: 250_001, currency: 'EUR' } });
@@ -114,7 +114,7 @@ test('un échec ferme vérifié et applicable prime sur les règles manquantes',
   assert.deepEqual(result.ranking, []);
 });
 
-test('des bornes de budget vérifiées mais contradictoires ne peuvent pas causer un échec définitif', () => {
+test('verified but contradictory budget limits cannot cause a definitive failure', () => {
   const { evaluate } = completeFixture({ conflicting: true });
   const [match] = evaluate({ budget: { amount: 270_000, currency: 'EUR' } }).evaluations;
   assert.equal(match.eligibility, 'NEEDS_REVIEW');
@@ -123,7 +123,7 @@ test('des bornes de budget vérifiées mais contradictoires ne peuvent pas cause
   assert.ok(match.evidenceGaps.some(({ code }) => code === 'CONFLICTING_EVIDENCE'));
 });
 
-test('le classement privilégie la disponibilité et exclut les opportunités non résolues ou inéligibles', () => {
+test('ranking prefers availability and leaves out unresolved or ineligible opportunities', () => {
   const evaluation = (programKey, eligibility, callStatus, score) => ({ programKey, eligibility, callStatus, score });
   const result = rankEligible([
     evaluation('a', 'ELIGIBLE', 'CLOSED', 100),
@@ -136,7 +136,7 @@ test('le classement privilégie la disponibilité et exclut les opportunités no
   assert.deepEqual(result.map(({ programKey }) => programKey), ['d', 'c', 'b', 'a']);
 });
 
-test('données candidat absentes, budgets incomparables et inventaires manquants exigent une revue', () => {
+test('missing applicant data, budgets that cannot be compared and missing inventories need a review', () => {
   const { evaluate, policy } = completeFixture();
   const [missing] = evaluate({}).evaluations;
   assert.equal(missing.eligibility, 'NEEDS_REVIEW');
@@ -151,7 +151,7 @@ test('données candidat absentes, budgets incomparables et inventaires manquants
   assert.ok(empty.evidenceGaps.some(({ code }) => code === 'MANDATORY_RULESET_INCOMPLETE'));
 });
 
-test('Les Voix de Carthage demande une revue ; 72 minutes passe seulement dans le périmètre EACEA vérifié', () => {
+test('Les Voix de Carthage needs a review; 72 minutes passes only in the verified EACEA scope', () => {
   const run = eaceaSnapshot();
   const evaluate = createFundingEvaluator({ clock });
   const [base] = evaluate(demoProject, run).evaluations;
@@ -177,7 +177,7 @@ test('Les Voix de Carthage demande une revue ; 72 minutes passe seulement dans l
   assert.deepEqual(below.failedRules.map(({ id }) => id), ['documentary-runtime']);
 });
 
-test('applique la session IBF Europe de janvier 2027 au développement et garde l’inventaire incomplet', () => {
+test('applies the January 2027 IBF Europe session to development and keeps the inventory incomplete', () => {
   const source = fundingSources.find(({ id }) => id === 'idfa');
   const review = source.documentEditions.find(({ documentRole }) => documentRole === 'CALL_ANNOUNCEMENT');
   const { page, context, rule } = review.extractionScope;
@@ -192,7 +192,7 @@ test('applique la session IBF Europe de janvier 2027 au développement et garde 
   assert.equal(postProduction.rulesetComplete, false);
 });
 
-test('hors du périmètre de durée revu, aucun échec de durée n’est produit', () => {
+test('outside the reviewed running time scope, no running time failure is produced', () => {
   const evaluate = createFundingEvaluator({ clock });
   const run = eaceaSnapshot();
   const project = { ...tvProject, primaryExploitation: 'THEATRICAL', runtimeMinutes: 30 };
@@ -205,7 +205,7 @@ test('hors du périmètre de durée revu, aucun échec de durée n’est produit
   assert.equal(ambiguous.rules[0].reason, 'PROJECT_CLASSIFICATION_AMBIGUOUS');
 });
 
-test('des éditions historiques, chevauchantes ou contradictoires ne produisent pas d’échec définitif', () => {
+test('historical, overlapping or contradictory editions do not produce a definitive failure', () => {
   const evaluate = createFundingEvaluator({ clock });
   for (const change of [
     (run) => { run.documents[0].applicability.status = 'HISTORICAL'; },
@@ -224,7 +224,7 @@ test('des éditions historiques, chevauchantes ou contradictoires ne produisent 
   assert.equal(later({ ...tvProject, runtimeMinutes: 40 }, eaceaSnapshot()).evaluations[0].eligibility, 'NEEDS_REVIEW');
 });
 
-test('une citation inventée n’établit pas de règle et un HTML non revu reste une observation', () => {
+test('an invented quote does not establish a rule and unreviewed HTML stays an observation', () => {
   const run = eaceaSnapshot();
   const evaluate = createFundingEvaluator({ clock });
   run.results[0].evidence.runtimeMin[0].excerpt = 'Minimum 100 minutes.';
@@ -238,7 +238,7 @@ test('une citation inventée n’établit pas de règle et un HTML non revu rest
   assert.equal(policySchema.safeParse({ ...reviewedPolicies[key], completeness: { mandatoryRuleIds: ['missing'], documents: [] } }).success, false);
 });
 
-test('l’évaluation HTTP interne fonctionne sans Ollama et n’accepte que les analyses du serveur', async (t) => {
+test('the internal HTTP assessment works without Ollama and accepts only the server\'s own analyses', async (t) => {
   const run = eaceaSnapshot();
   const unavailable = () => assert.fail('Unexpected dependency call for deterministic evaluation');
   const server = createServer({

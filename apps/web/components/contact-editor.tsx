@@ -43,14 +43,11 @@ export function ContactEditor({
   }
 
   return (
-    <Modal
-      title={item ? "Modifier le contact" : "Nouveau contact"}
-      onClose={onClose}
-    >
+    <Modal title={item ? "Edit the contact" : "New contact"} onClose={onClose}>
       <form className="catalog-editor" onSubmit={submit}>
         <div className="form-grid">
           <label>
-            Nom du contact
+            Contact name
             <input
               name="name"
               required
@@ -59,7 +56,7 @@ export function ContactEditor({
             />
           </label>
           <label>
-            Fonction
+            Role
             <input
               name="role"
               required
@@ -68,7 +65,7 @@ export function ContactEditor({
             />
           </label>
           <label>
-            Organisation
+            Company
             <input
               name="company"
               maxLength={160}
@@ -76,11 +73,11 @@ export function ContactEditor({
             />
           </label>
           <label>
-            Pays
+            Country
             <input name="country" maxLength={80} defaultValue={item?.country} />
           </label>
           <label className="span-two">
-            Adresse e-mail
+            Email address
             <input
               type="email"
               name="email"
@@ -98,10 +95,10 @@ export function ContactEditor({
             />
           </label>
         </div>
-        {error && <p role="alert">Renseignez le nom et la fonction.</p>}
+        {error && <p role="alert">Enter the name and the role.</p>}
         <div className="form-footer">
           <button className="button primary" type="submit">
-            Enregistrer le contact
+            Save the contact
           </button>
           {item && (
             <button
@@ -109,13 +106,13 @@ export function ContactEditor({
               type="button"
               onClick={() => setConfirmRemove(true)}
             >
-              Supprimer
+              Delete
             </button>
           )}
         </div>
         {confirmRemove && item && (
           <div className="notice">
-            <p>Supprimer ce contact de l’espace et des sélections ?</p>
+            <p>Delete this contact from the workspace and the selections?</p>
             <button
               className="button"
               type="button"
@@ -124,7 +121,7 @@ export function ContactEditor({
                 onClose();
               }}
             >
-              Confirmer la suppression
+              Confirm deletion
             </button>
           </div>
         )}

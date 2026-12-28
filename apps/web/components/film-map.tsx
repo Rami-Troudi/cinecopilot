@@ -279,7 +279,7 @@ export function FilmMap({
         map.addSource(ADMIN_SOURCE, {
           type: "geojson",
           data: "/data/tunisia-governorates.geojson",
-          attribution: "Limites administratives : geoBoundaries",
+          attribution: "Administrative borders: geoBoundaries",
         });
       }
       if (!map.getLayer("cine-governorates-fill")) {
@@ -467,7 +467,7 @@ export function FilmMap({
         JSON.stringify(geometries),
       );
     } catch {
-      setNotice("Le navigateur ne peut pas enregistrer les annotations.");
+      setNotice("The browser cannot save the annotations.");
     }
   }, [geometries, workspaceHydrated, projectId]);
 
@@ -486,7 +486,7 @@ export function FilmMap({
         canvasContextAttributes: { preserveDrawingBuffer: true },
       });
     } catch {
-      setMapError("La carte interactive nécessite WebGL.");
+      setMapError("The interactive map needs WebGL.");
       return;
     }
     const resize = new ResizeObserver(() => map.resize());
@@ -502,7 +502,7 @@ export function FilmMap({
     });
 
     const onError = () => {
-      setMapError("Une source cartographique n’a pas pu être chargée.");
+      setMapError("A map source could not be loaded.");
     };
 
     const onMoveEnd = () => {
@@ -523,7 +523,7 @@ export function FilmMap({
       map.remove();
       mapRef.current = null;
     };
-    // installer une seule fois ; la synchronisation suivante passe par des effets ciblés.
+    // install once; later updates go through targeted effects.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -891,9 +891,7 @@ export function FilmMap({
     const map = mapRef.current;
     if (!map) return;
     const center = map.getCenter();
-    const name = window
-      .prompt("Nom de la vue", `Vue ${views.length + 1}`)
-      ?.trim();
+    const name = window.prompt("View name", `View ${views.length + 1}`)?.trim();
     if (!name) return;
     const view: SavedView = {
       id: crypto.randomUUID(),
@@ -918,11 +916,11 @@ export function FilmMap({
         JSON.stringify(next),
       );
     } catch {
-      setNotice("Le navigateur ne peut pas enregistrer les vues.");
+      setNotice("The browser cannot save the views.");
       return;
     }
     setViews(next);
-    setNotice("Vue sauvegardée");
+    setNotice("View saved");
   }
 
   function restoreView(view: SavedView) {
@@ -953,7 +951,7 @@ export function FilmMap({
         JSON.stringify(next),
       );
     } catch {
-      setNotice("Le navigateur ne peut pas enregistrer les vues.");
+      setNotice("The browser cannot save the views.");
       return;
     }
     setViews(next);
@@ -963,8 +961,8 @@ export function FilmMap({
     onToggleScout(locationId);
     setNotice(
       scoutedIds.includes(locationId)
-        ? "Lieu retiré du repérage"
-        : "Lieu ajouté au repérage",
+        ? "Location removed from the scouting list"
+        : "Location added to the scouting list",
     );
   }
 
@@ -997,9 +995,9 @@ export function FilmMap({
       anchor.download = `agora-reperage-${new Date().toISOString().slice(0, 10)}.png`;
       anchor.click();
       URL.revokeObjectURL(url);
-      setNotice("Carte exportée");
+      setNotice("Map exported");
     } catch {
-      setNotice("Export impossible avec le fond de carte actuel");
+      setNotice("Export is not possible with the current background map");
     }
   }
 
@@ -1034,7 +1032,7 @@ export function FilmMap({
     anchor.download = `agora-reperage-${new Date().toISOString().slice(0, 10)}.geojson`;
     anchor.click();
     URL.revokeObjectURL(url);
-    setNotice("Données GeoJSON exportées");
+    setNotice("GeoJSON data exported");
   }
 
   async function toggleFullscreen() {
@@ -1049,7 +1047,7 @@ export function FilmMap({
       <div
         ref={container}
         className="map-canvas"
-        aria-label="Carte avancée des lieux de tournage"
+        aria-label="Advanced map of filming locations"
       />
 
       <div className="gis-topbar">
@@ -1057,27 +1055,27 @@ export function FilmMap({
           className="gis-search-trigger"
           onClick={() => setSearchOpen(true)}
         >
-          ⌕ Rechercher un lieu
+          ⌕ Search for a location
         </button>
         <div className="gis-nav-history">
           <button
             onClick={() => navigateHistory(-1)}
-            aria-label="Vue précédente"
-            title="Vue précédente"
+            aria-label="Previous view"
+            title="Previous view"
           >
             ←
           </button>
           <button
             onClick={() => navigateHistory(1)}
-            aria-label="Vue suivante"
-            title="Vue suivante"
+            aria-label="Next view"
+            title="Next view"
           >
             →
           </button>
           <button
             onClick={fitTunisia}
-            aria-label="Recentrer sur la Tunisie"
-            title="Recentrer sur la Tunisie"
+            aria-label="Centre on Tunisia"
+            title="Centre on Tunisia"
           >
             ⌂
           </button>
@@ -1095,9 +1093,9 @@ export function FilmMap({
                 {mode === "local"
                   ? "Local"
                   : mode === "plan"
-                    ? "Rues"
+                    ? "Streets"
                     : mode === "neutral"
-                      ? "Rues neutres"
+                      ? "Neutral streets"
                       : "Satellite"}
               </button>
             ),
@@ -1114,9 +1112,9 @@ export function FilmMap({
           <button
             className={viewMode === "3d" ? "active" : ""}
             aria-pressed={viewMode === "3d"}
-            aria-label="3D avec relief en ligne"
+            aria-label="3D with online terrain"
             onClick={() => changeViewMode("3d")}
-            title="Relief en ligne"
+            title="Online terrain"
           >
             3D
           </button>
@@ -1127,44 +1125,44 @@ export function FilmMap({
         <button
           className={layerPanelOpen ? "active" : ""}
           onClick={() => setLayerPanelOpen((value) => !value)}
-          aria-label="Couches"
-          title="Couches"
+          aria-label="Layers"
+          title="Layers"
         >
           ☷
         </button>
         <button
           className={toolsOpen || tool !== "navigate" ? "active" : ""}
           onClick={() => setToolsOpen((value) => !value)}
-          aria-label="Outils spatiaux"
-          title="Outils spatiaux"
+          aria-label="Spatial tools"
+          title="Spatial tools"
         >
           ⌖
         </button>
         <button
           onClick={saveCurrentView}
-          aria-label="Sauvegarder la vue"
-          title="Sauvegarder la vue"
+          aria-label="Save the view"
+          title="Save the view"
         >
           ☆
         </button>
         <button
           onClick={exportPng}
-          aria-label="Exporter en PNG"
-          title="Exporter en PNG"
+          aria-label="Export as PNG"
+          title="Export as PNG"
         >
           ⇩
         </button>
         <button
           onClick={exportGeoJson}
-          aria-label="Exporter les données en GeoJSON"
-          title="Exporter les données en GeoJSON"
+          aria-label="Export the data as GeoJSON"
+          title="Export the data as GeoJSON"
         >
           G
         </button>
         <button
           onClick={toggleFullscreen}
-          aria-label="Plein écran"
-          title="Plein écran"
+          aria-label="Full screen"
+          title="Full screen"
         >
           ⛶
         </button>
@@ -1173,9 +1171,9 @@ export function FilmMap({
       {layerPanelOpen && (
         <aside className="gis-layer-panel">
           <div className="gis-panel-title">
-            <span>Couches</span>
+            <span>Layers</span>
             <button
-              aria-label="Fermer les couches"
+              aria-label="Close the layers"
               onClick={() => setLayerPanelOpen(false)}
             >
               ×
@@ -1188,8 +1186,8 @@ export function FilmMap({
               onChange={(event) => setLocationsVisible(event.target.checked)}
             />
             <span>
-              <b>Lieux de tournage</b>
-              <small>{locations.length} entités</small>
+              <b>Filming locations</b>
+              <small>{locations.length} features</small>
             </span>
           </label>
           <label className="gis-layer-row">
@@ -1199,12 +1197,12 @@ export function FilmMap({
               onChange={(event) => setAdminVisible(event.target.checked)}
             />
             <span>
-              <b>Gouvernorats</b>
-              <small>24 limites administratives · geoBoundaries</small>
+              <b>Governorates</b>
+              <small>24 administrative borders · geoBoundaries</small>
             </span>
           </label>
           <label className="gis-opacity-row">
-            <span>Opacité des limites</span>
+            <span>Border opacity</span>
             <input
               type="range"
               min="0.2"
@@ -1216,7 +1214,7 @@ export function FilmMap({
             <b>{Math.round(adminOpacity * 100)}%</b>
           </label>
           <label className="gis-opacity-row">
-            <span>Opacité des lieux</span>
+            <span>Location opacity</span>
             <input
               type="range"
               min="0.15"
@@ -1236,21 +1234,21 @@ export function FilmMap({
               onChange={(event) => setScoutedVisible(event.target.checked)}
             />
             <span>
-              <b>Repérage sauvegardé</b>
+              <b>Saved scouting list</b>
               <small>
-                {scoutedIds.length} lieu{scoutedIds.length > 1 ? "x" : ""}
+                {scoutedIds.length} location{scoutedIds.length === 1 ? "" : "s"}
               </small>
             </span>
           </label>
           {views.length > 0 && (
             <div className="gis-saved-views">
-              <span>Vues sauvegardées</span>
+              <span>Saved views</span>
               {views.map((view) => (
                 <div className="gis-saved-view-row" key={view.id}>
                   <button onClick={() => restoreView(view)}>{view.name}</button>
                   <button
                     onClick={() => deleteView(view.id)}
-                    aria-label={`Supprimer ${view.name}`}
+                    aria-label={`Delete ${view.name}`}
                   >
                     ×
                   </button>
@@ -1269,15 +1267,15 @@ export function FilmMap({
             <button onClick={() => activateTool("annotate")}>Annotation</button>
           </div>
           <div className="gis-tools-group">
-            <span>Mesurer</span>
+            <span>Measure</span>
             <button onClick={() => activateTool("distance")}>Distance</button>
-            <button onClick={() => activateTool("area")}>Surface</button>
+            <button onClick={() => activateTool("area")}>Area</button>
           </div>
           <div className="gis-tools-group">
-            <span>Sélection</span>
+            <span>Selection</span>
             <button onClick={() => activateTool("rectangle")}>Rectangle</button>
-            <button onClick={() => activateTool("polygon")}>Polygone</button>
-            <button onClick={() => activateTool("radius")}>Rayon</button>
+            <button onClick={() => activateTool("polygon")}>Polygon</button>
+            <button onClick={() => activateTool("radius")}>Radius</button>
           </div>
         </div>
       )}
@@ -1291,15 +1289,15 @@ export function FilmMap({
             {tool === "inspect"
               ? "Inspection"
               : tool === "distance"
-                ? "Mesure distance"
+                ? "Measure distance"
                 : tool === "area"
-                  ? "Mesure surface"
+                  ? "Measure area"
                   : tool === "rectangle"
-                    ? "Sélection rectangle"
+                    ? "Rectangle selection"
                     : tool === "polygon"
-                      ? "Sélection polygone"
+                      ? "Polygon selection"
                       : tool === "radius"
-                        ? "Sélection rayon"
+                        ? "Radius selection"
                         : "Annotation"}
           </b>
           {tool === "radius" && (
@@ -1318,14 +1316,14 @@ export function FilmMap({
           <button
             disabled={!geometries.length}
             onClick={undoGeometry}
-            aria-label="Annuler la dernière géométrie"
+            aria-label="Undo the last shape"
           >
             ↶
           </button>
           <button
             disabled={!redoStack.length}
             onClick={redoGeometry}
-            aria-label="Rétablir la dernière géométrie"
+            aria-label="Redo the last shape"
           >
             ↷
           </button>
@@ -1335,7 +1333,7 @@ export function FilmMap({
               setToolPoints([]);
             }}
           >
-            Quitter ×
+            Exit ×
           </button>
         </div>
       )}
@@ -1348,7 +1346,7 @@ export function FilmMap({
           <div
             className="gis-command"
             role="dialog"
-            aria-label="Recherche cartographique"
+            aria-label="Map search"
             onMouseDown={(event) => event.stopPropagation()}
           >
             <div className="gis-command-input">
@@ -1357,8 +1355,8 @@ export function FilmMap({
                 autoFocus
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
-                aria-label="Nom, environnement ou coordonnées"
-                placeholder="Lieu, environnement, coordonnées…"
+                aria-label="Name, setting or coordinates"
+                placeholder="Location, setting, coordinates…"
               />
               <kbd>ESC</kbd>
             </div>
@@ -1378,7 +1376,7 @@ export function FilmMap({
                   }}
                 >
                   <span>
-                    <b>Coordonnées</b>
+                    <b>Coordinates</b>
                     <small>
                       {coordinateSearch.latitude.toFixed(5)},{" "}
                       {coordinateSearch.longitude.toFixed(5)}
@@ -1393,11 +1391,11 @@ export function FilmMap({
                     <b>{location.name}</b>
                     <small>{location.category}</small>
                   </span>
-                  {scoutedIds.includes(location.id) && <small>Repérage</small>}
+                  {scoutedIds.includes(location.id) && <small>Scouting</small>}
                 </button>
               ))}
               {!filteredSearch.length && !coordinateSearch && (
-                <div className="empty-state">Aucun lieu correspondant.</div>
+                <div className="empty-state">No matching location.</div>
               )}
             </div>
           </div>
@@ -1420,7 +1418,7 @@ export function FilmMap({
               setContext(null);
             }}
           >
-            Copier les coordonnées
+            Copy the coordinates
           </button>
           <button
             onClick={() => {
@@ -1428,7 +1426,7 @@ export function FilmMap({
               setContext(null);
             }}
           >
-            Centrer ici
+            Centre here
           </button>
           <button
             onClick={() => {
@@ -1440,7 +1438,7 @@ export function FilmMap({
               setContext(null);
             }}
           >
-            Ajouter une annotation
+            Add an annotation
           </button>
         </div>
       )}
@@ -1449,7 +1447,7 @@ export function FilmMap({
         <aside className="location-panel gis-inspector">
           <div className="location-panel-head">
             <div>
-              <span className="eyebrow">Inspection du lieu</span>
+              <span className="eyebrow">Location details</span>
               <h2>{selected.name}</h2>
               <p>{selected.category}</p>
             </div>
@@ -1460,7 +1458,7 @@ export function FilmMap({
           </p>
           <div className="location-actions">
             <button className="secondary" onClick={() => flyTo(selected)}>
-              Centrer
+              Centre
             </button>
             <button
               className="primary"
@@ -1468,8 +1466,8 @@ export function FilmMap({
               onClick={() => toggleScout(selected.id)}
             >
               {scoutedIds.includes(selected.id)
-                ? "Retirer du repérage"
-                : "Ajouter au repérage"}
+                ? "Remove from scouting"
+                : "Add to scouting"}
             </button>
           </div>
         </aside>
@@ -1477,15 +1475,14 @@ export function FilmMap({
 
       {!selected && selectedAdmin && (
         <aside className="location-panel gis-inspector">
-          <span className="eyebrow">Territoire administratif</span>
+          <span className="eyebrow">Administrative territory</span>
           <h2>{selectedAdmin}</h2>
           <p className="location-description">
-            Gouvernorat sélectionné. Utilisez les outils de mesure ou de
-            sélection pour analyser les lieux de tournage à l’intérieur de ce
-            territoire.
+            Governorate selected. Use the measuring or selection tools to study
+            the filming locations inside it.
           </p>
           <div className="source-row">
-            <span>Limites : geoBoundaries · données ouvertes</span>
+            <span>Borders: geoBoundaries · open data</span>
           </div>
         </aside>
       )}
@@ -1494,9 +1491,8 @@ export function FilmMap({
         <div className="gis-selection-drawer">
           <div>
             <b>
-              {selectionResults.length} lieu
-              {selectionResults.length > 1 ? "x" : ""} sélectionné
-              {selectionResults.length > 1 ? "s" : ""}
+              {selectionResults.length} location
+              {selectionResults.length === 1 ? "" : "s"} selected
             </b>
             <button onClick={() => setSelectionResults([])}>×</button>
           </div>
@@ -1519,7 +1515,7 @@ export function FilmMap({
       {mapError && (
         <div className="gis-map-error" role="alert">
           <span>{mapError}</span>
-          <button onClick={reloadBasemap}>Réessayer</button>
+          <button onClick={reloadBasemap}>Try again</button>
         </div>
       )}
     </div>

@@ -1,22 +1,22 @@
 import { localDate } from "./workspace";
 
-export const crewStatuses = ["À confirmer", "Confirmée", "Terminée"] as const;
-export const visitStatuses = ["Planifiée", "Effectuée", "Annulée"] as const;
-export const ticketStatuses = ["Nouveau", "En cours", "Résolu"] as const;
-export const priorities = ["Basse", "Normale", "Haute", "Urgente"] as const;
+export const crewStatuses = ["To confirm", "Confirmed", "Finished"] as const;
+export const visitStatuses = ["Planned", "Done", "Cancelled"] as const;
+export const ticketStatuses = ["New", "In progress", "Resolved"] as const;
+export const priorities = ["Low", "Normal", "High", "Urgent"] as const;
 export const ticketCategories = [
-  "Logistique",
-  "Matériel",
-  "Autorisations",
-  "Équipe",
-  "Autre",
+  "Logistics",
+  "Equipment",
+  "Permits",
+  "Team",
+  "Other",
 ] as const;
 export const reportStatuses = [
-  "Brouillon",
-  "Soumis",
-  "En relecture",
-  "À corriger",
-  "Validé",
+  "Draft",
+  "Submitted",
+  "In review",
+  "To correct",
+  "Approved",
 ] as const;
 
 export type CrewAssignment = {
@@ -160,15 +160,15 @@ export function reportTransition(
   const permitted: Partial<
     Record<FieldReport["status"], FieldReport["status"][]>
   > = {
-    Brouillon: ["Soumis"],
-    "À corriger": ["Soumis"],
-    Soumis: ["En relecture"],
-    "En relecture": ["À corriger", "Validé"],
+    Draft: ["Submitted"],
+    "To correct": ["Submitted"],
+    Submitted: ["In review"],
+    "In review": ["To correct", "Approved"],
   };
   const text = note.trim();
   if (
     !permitted[report.status]?.includes(next) ||
-    (next === "À corriger" && !text)
+    (next === "To correct" && !text)
   )
     return report;
   return {

@@ -1,14 +1,14 @@
-# Évaluation de l’éligibilité aux financements
+# Assessing funding eligibility
 
-Le service interne évalue des preuves officielles déjà collectées. La requête
-reste dans le service : l’évaluation n’appelle ni Ollama, ni SearXNG, ni les
-sites sources.
+The internal service assesses official evidence that has already been collected.
+The request stays inside the service: the assessment does not call Ollama, SearXNG
+or the source websites.
 
-## Contrat HTTP
+## HTTP contract
 
-Appeler `POST /research/funding/analyze` avec le profil de recherche habituel,
-puis transmettre le `runId` retourné à `POST /research/funding/evaluate`. Le champ
-facultatif `programKey` sélectionne une seule opportunité de l’analyse.
+Call `POST /research/funding/analyze` with the usual search profile, then pass the
+`runId` it returns to `POST /research/funding/evaluate`. The optional field
+`programKey` selects a single opportunity from the run.
 
 ```json
 {
@@ -24,91 +24,89 @@ facultatif `programKey` sélectionne une seule opportunité de l’analyse.
 }
 ```
 
-L’identifiant d’analyse ci-dessus est un exemple. Le service conserve en mémoire
-jusqu’à huit analyses pendant 30 minutes ; un redémarrage les efface. Une analyse
-absente ou expirée renvoie `404 FUNDING_RUN_NOT_FOUND`. Un programme inconnu dans
-une analyse conservée renvoie `404 FUNDING_PROGRAM_NOT_FOUND`. Une requête
-invalide renvoie `400 INVALID_FUNDING_EVALUATION`. L’appelant fournit les données
-du projet et l’identifiant d’analyse ; le service charge lui-même les règles et
-les preuves depuis son registre et l’analyse conservée.
+The run id above is an example. The service keeps up to eight runs in memory for 30
+minutes, and a restart clears them. A missing or expired run returns
+`404 FUNDING_RUN_NOT_FOUND`. A programme that is not in a kept run returns
+`404 FUNDING_PROGRAM_NOT_FOUND`. An invalid request returns
+`400 INVALID_FUNDING_EVALUATION`. The caller supplies the project data and the run
+id; the service loads the rules and the evidence itself, from its registry and the
+kept run.
 
-Normaliser les pays et nationalités en codes ISO à deux lettres dans le backend
-appelant. Distinguer le pays du projet, le pays du candidat, la nationalité et la
-résidence du réalisateur et du producteur. Exprimer le budget avec un montant et
-une devise explicites. `runtimeMinutes` est la durée totale de l’œuvre soumise,
-épisodes compris lorsque la règle vise une série. `primaryExploitation` désigne
-la destination principale prévue. Pour les conditions booléennes revues dans
-`productionRequirements`, `distributionRequirements` ou `mandatoryRestrictions`,
-n’envoyer `true` ou `false` que si les données du projet l’établissent. Sinon,
-omettre le champ ou utiliser `null`.
+Normalise countries and nationalities to two-letter ISO codes in the calling
+backend. Keep apart the country of the project, the country of the applicant, and
+the nationality and residence of the director and the producer. Give the budget as an
+explicit amount and currency. `runtimeMinutes` is the total running time of the work
+submitted, episodes included when the rule is about a series. `primaryExploitation`
+is the main intended outlet. For the reviewed yes or no conditions in
+`productionRequirements`, `distributionRequirements` or `mandatoryRestrictions`, only
+send `true` or `false` when the project data establishes it. Otherwise leave the
+field out or use `null`.
 
-La réponse contient `evaluations`, `ranking` et `evaluatedAt`. Chaque évaluation
-comprend :
+The response contains `evaluations`, `ranking` and `evaluatedAt`. Each assessment
+has:
 
-- `eligibility` et, indépendamment, le `callStatus` issu de l’analyse ;
-- les `rules` avec `PASS`, `FAIL` ou `UNKNOWN`, leur applicabilité, les valeurs
-  attendues et constatées, la formulation d’origine, les explications et les
-  citations. Une règle définitive cite l’URL source, la page, la date de collecte,
-  le cycle, l’édition et l’empreinte du document ;
-- `missingInformation`, `evidenceGaps`, `recommendedActions` et les observations
-  de financement non confirmées ;
-- la version de notation et les dimensions séparées de pertinence, d’adéquation
-  financière, de préparation du dossier et de confiance dans les preuves. Le score
-  pondéré n’utilise que les dimensions observées. Une opportunité non résolue ou
-  inéligible a un score nul, de même qu’une opportunité éligible sans dimension
-  d’adéquation observée. Le classement ne retient que les opportunités éligibles
-  et privilégie la disponibilité de l’appel avant le score.
+- `eligibility` and, separately, the `callStatus` from the run;
+- the `rules` with `PASS`, `FAIL` or `UNKNOWN`, their applicability, the expected and
+  actual values, the original wording, the explanations and the quotes. A final rule
+  cites the source URL, the page, the collection date, the cycle, the edition and the
+  fingerprint of the document;
+- `missingInformation`, `evidenceGaps`, `recommendedActions` and the funding
+  observations that are not confirmed;
+- the scoring version and the separate dimensions: relevance, financial fit,
+  readiness of the application and confidence in the evidence. The weighted score only
+  uses the dimensions that were observed. An unresolved or ineligible opportunity has
+  a null score, and so does an eligible one with no fit dimension observed. The
+  ranking only keeps eligible opportunities and puts the availability of the call
+  before the score.
 
-## Revue des règles
+## Review of the rules
 
-La politique revue est définie dans le code. Chaque règle obligatoire est liée à
-son programme, son cycle, son édition et au passage exact qui la justifie. Une
-revue de PDF fixe l’empreinte SHA-256 du document brut. Pour une annonce HTML
-dynamique, une revue explicite peut fixer l’empreinte des sections retenues, dans
-l’ordre ; toute modification de ces sections exige une nouvelle revue. Les preuves
-conservent l’empreinte du document collecté. Chaque règle s’appuie sur
-`currentFacts` et sur une observation qui établit la condition précise. Un
-inventaire obligatoire n’est déclaré complet qu’après la revue de toutes les
-exigences officielles applicables. Les éditions inconnues, contradictoires ou
-historiques restent dans les lacunes de preuve. Les exigences dépendant d’un
-contexte ne sont évaluées que lorsque ce contexte est établi.
+The reviewed policy is defined in the code. Each mandatory rule is tied to its
+programme, its cycle, its edition and the exact passage that supports it. The review
+of a PDF fixes the SHA-256 fingerprint of the raw document. For a dynamic HTML
+announcement, an explicit review can fix the fingerprint of the chosen sections, in
+order; any change to these sections requires a new review. The evidence keeps the
+fingerprint of the collected document. Each rule relies on `currentFacts` and on an
+observation that establishes the precise condition. A list of mandatory conditions
+is only declared complete after every official requirement that applies has been
+reviewed. Unknown, contradictory or historical editions stay in the evidence gaps.
+Requirements that depend on a context are only assessed once that context is
+established.
 
-La politique EACEA couvre la partie vérifiée du volet documentaire. Un candidat
-qui confirme le statut de documentaire de création, l’activité de production et
-une exploitation télévisée ou en ligne peut être comparé au seuil de 50 minutes.
-Les autres exigences obligatoires restent à vérifier.
+The EACEA policy covers the verified part of the documentary strand. An applicant who
+confirms creative documentary status, a production activity and a television or online
+outlet can be compared with the 50-minute threshold. The other mandatory requirements
+are still to be checked.
 
-IBF Classic et IBF Europe ont des identités de programme distinctes. L’annonce
-IBF Europe de janvier 2027 impose la post-production pour cette session. Déclarer
-un stade plus avancé laisse encore à vérifier la fenêtre « du montage au premier
-montage » et les autres conditions obligatoires. Les observations Sundance, CNC
-et IDFA Classic nécessitent toujours la revue d’un appel ou d’une édition en
-cours. Le règlement général de l’OIF, la liste de pays IBF Europe et le fonds
-bilatéral franco-tunisien clos sont enregistrés à part des appels actifs.
+IBF Classic and IBF Europe have separate programme identities. The IBF Europe
+announcement for January 2027 requires post-production for that session. Declaring a
+later stage still leaves the window "from the editing stage through to rough cut" and
+the other mandatory conditions to check. The Sundance, CNC and IDFA Classic
+observations always need the review of a current call or edition. The general rules of
+the OIF, the IBF Europe country list and the closed French-Tunisian bilateral fund are
+recorded apart from the active calls.
 
-## Durée d’extraction
+## Extraction time
 
-Le service met en cache pendant 30 minutes, dans le même processus, les
-extractions informatives validées par le schéma. La clé comprend l’URL officielle,
-l’empreinte SHA-256, la page, le texte exact et le contexte d’extraction. La
-collecte et le contrôle de l’édition en cours sont toujours exécutés. Une
-observation réutilisée garde son `extractedAt` initial et reçoit un nouveau
-`verifiedAt`. Une extraction vide ou en échec est relancée. Les diagnostics
-indiquent les durées de recherche, de collecte et d’inférence, le nombre de
-requêtes au modèle, les réutilisations du cache et les programmes candidats.
+The service caches informative extractions that pass the schema for 30 minutes, in
+the same process. The key covers the official URL, the SHA-256 fingerprint, the page,
+the exact text and the extraction context. Collection and the check of the current
+edition always run. A reused observation keeps its first `extractedAt` and gets a new
+`verifiedAt`. An empty or failed extraction is run again. The diagnostics give the
+search, collection and inference times, the number of requests to the model, the cache
+hits and the candidate programmes.
 
-`npm run validate:live -w @cine/intelligence -- --compare-cache` compare deux
-passages sur le même processus. Le rapport JSON contient les contrôles littéraux
-des citations et les évaluations déterministes du projet pour chaque passage.
+`npm run validate:live -w @cine/intelligence -- --compare-cache` compares two passes in
+the same process. The JSON report contains the word for word checks of the quotes and
+the deterministic assessments of the project for each pass.
 
-## Persistance côté backend
+## Storage on the backend
 
-NestJS lance une recherche durable à partir d’un projet existant. SQLite conserve
-l’évaluation, la version des règles et l’instantané immuable des preuves par
-analyse et par cycle canonique de programme. L’API expose l’éligibilité à trois
-états, le statut d’appel séparé et le score facultatif. Voir le
-[guide de l’API Financements](../../apps/api/FUNDING.md).
+NestJS starts a durable search from an existing project. SQLite keeps the assessment,
+the version of the rules and the permanent snapshot of the evidence for each run and
+each canonical programme cycle. The API exposes three-state eligibility, a separate
+call status and the optional score. See the
+[Funding API guide](../../apps/api/FUNDING.md).
 
-Les champs historiques `Match.eligible` et `Match.score` servent toujours les
-correspondances de l’ancien catalogue. Les financements officiels utilisent les
-routes d’évaluation dédiées.
+The older fields `Match.eligible` and `Match.score` still serve the matches of the
+earlier catalogue. Official funding uses the dedicated assessment routes.

@@ -31,7 +31,7 @@ export function getBrowserMonitor() {
           : empty;
     }
   } catch {
-    // Garder le dernier état lisible si le stockage du navigateur devient indisponible.
+    // Keep the last readable state if browser storage becomes unavailable.
   }
   return snapshot;
 }
@@ -45,7 +45,7 @@ export function updateMonitor(update: (current: MonitorState) => MonitorState) {
     lastRaw = raw;
     saved = true;
   } catch {
-    // Poursuivre la session avec un avertissement si l’enregistrement échoue.
+    // Continue the session with a warning if saving fails.
   }
   snapshot = state;
   for (const subscriber of subscribers) subscriber();

@@ -70,7 +70,7 @@ function confirmReviewedScope(observation) {
 const [tags, version, search] = await Promise.all([
   probe(ollamaUrl, '/api/tags'),
   probe(ollamaUrl, '/api/version'),
-  probe(searxngUrl, '/search?q=film+documentary+grant+Tunisia&format=json&language=fr'),
+  probe(searxngUrl, '/search?q=film+documentary+grant+Tunisia&format=json&language=all'),
 ]);
 const tag = config.ollamaModel.slice(config.ollamaModel.lastIndexOf('/') + 1).includes(':') ?
   config.ollamaModel : config.ollamaModel + ':latest';
@@ -93,7 +93,7 @@ try {
 
 async function post(path, payload) {
   const body = JSON.stringify(payload);
-  // L’analyse répond une seule fois à la fin. Fetch a un délai d’en-têtes distinct.
+  // The analysis answers once, at the end. Fetch has its own header timeout.
   const response = await new Promise((resolve, reject) => {
     const call = request('http://127.0.0.1:' + server.address().port + path, {
       method: 'POST',
@@ -116,7 +116,7 @@ async function post(path, payload) {
 async function audit() {
   const started = performance.now();
   const run = await post('/research/funding/analyze', {
-    project: { country: 'Tunisie', format: 'DOCUMENTARY', stage: 'DEVELOPMENT' },
+    project: { country: 'Tunisia', format: 'DOCUMENTARY', stage: 'DEVELOPMENT' },
     options: { collectOnly },
   });
   const analysisMs = Math.round(performance.now() - started);

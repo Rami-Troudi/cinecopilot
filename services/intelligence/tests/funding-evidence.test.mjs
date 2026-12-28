@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { claimIssue } from '../src/funding/funding-evidence.mjs';
 
-test('accepte les dates d’ouverture en français, les fourchettes et les formulations d’aide au pluriel', () => {
+test('accepts opening dates in French, ranges and plural wordings of support', () => {
   assert.equal(claimIssue('openDate', { value: '2027-03-01', excerpt: "L'appel est ouvert du 1er mars 2027" }), null);
   const range = "Le montant de l'aide est compris entre 5 000 € et 15 000 €.";
   assert.equal(claimIssue('grantAmountMin', { value: 5000, excerpt: range }), null);
@@ -13,7 +13,7 @@ test('accepte les dates d’ouverture en français, les fourchettes et les formu
   }), null);
 });
 
-test('rejette toujours les budgets, les montants isolés et les décalages horaires non imprimés', () => {
+test('still rejects budgets, isolated amounts and time offsets that are not printed', () => {
   assert.notEqual(claimIssue('grantAmountMin', {
     value: 200000, excerpt: 'Projects with a total budget between USD 200,000 and USD 1,500,000 may apply.',
   }), null);
@@ -24,7 +24,7 @@ test('rejette toujours les budgets, les montants isolés et les décalages horai
   assert.notEqual(claimIssue('openDate', { value: '2027-06-20', excerpt: 'Results will be announced on 20 June 2027.' }), null);
 });
 
-test('un stade cité dans une exclusion n’est pas un stade admis', () => {
+test('a stage named in an exclusion is not an accepted stage', () => {
   assert.notEqual(claimIssue('allowedStages', {
     value: ['IDEA'], excerpt: 'Animated series at the idea stage or in distribution are not eligible.',
   }), null);

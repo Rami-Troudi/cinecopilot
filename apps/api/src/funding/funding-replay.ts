@@ -6,8 +6,8 @@ type EvaluateSnapshot = (
   project: FundingJobInput['evaluation'], analysis: FundingAnalysis, now: Date,
 ) => Promise<{ analysis: FundingAnalysis; result: unknown }>;
 
-// L’import ESM natif passe par le pont du workspace. L’entrée est chargée depuis
-// SQLite par FundingStore et n’est jamais acceptée comme preuve dans une requête HTTP.
+// The native ESM import goes through the workspace bridge. The input is loaded from
+// SQLite by FundingStore and is never accepted as evidence in an HTTP request.
 const evaluateSnapshot = require('@cine/intelligence/evaluate-snapshot') as EvaluateSnapshot;
 
 export async function evaluatePersistedFunding(project: FundingJobInput['evaluation'], saved: FundingAnalysis, now = new Date()) {

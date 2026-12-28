@@ -10,8 +10,7 @@ import { WorkspaceProvider } from "../components/workspace-provider";
 import { WorkspaceShell } from "../components/workspace-shell";
 export const metadata: Metadata = {
   title: "Agora",
-  description:
-    "Recherche de lieux, de financements et de festivals pour les projets audiovisuels.",
+  description: "Find locations, funding and festivals for film projects.",
 };
 export default function RootLayout({
   children,
@@ -19,7 +18,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="fr" data-scroll-behavior="smooth">
+    <html lang="en" data-scroll-behavior="smooth">
       <body>
         <WorkspaceProvider>
           <WorkspaceShell>{children}</WorkspaceShell>

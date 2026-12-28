@@ -7,10 +7,10 @@ const test = require("node:test");
 const { PrismaClient } = require("@prisma/client");
 const { TeamService } = require("../dist/team/team.service.js");
 
-const owner = { name: "Productrice locale", email: "producer@example.org", password: "A long producer passphrase" };
+const owner = { name: "Local producer", email: "producer@example.org", password: "A long producer passphrase" };
 const editor = { name: "Scouting teammate", email: "scout@example.org", password: "A long scouting passphrase" };
 
-test("enregistre un projet d’équipe, limite les invitations et retire l’accès", async () => {
+test("saves a team project, limits invitations and removes access", async () => {
   const dir = await mkdtemp(path.join(os.tmpdir(), "agora-team-"));
   const database = "file:" + path.join(dir, "team.sqlite").replaceAll("\\", "/");
   const client = new PrismaClient({ datasourceUrl: database });
@@ -23,14 +23,14 @@ test("enregistre un projet d’équipe, limite les invitations et retire l’acc
     const admin = await service.bootstrap(owner);
     await assert.rejects(() => service.bootstrap(editor), {status:409});
     await assert.rejects(() => service.login({...owner,password:"The wrong password here"}), {status:401});
-    const project = await service.createProject(admin.token,{title:"Une équipe",notes:"Repérages au sud"});
+    const project = await service.createProject(admin.token,{title:"A team",notes:"Scouting in the south"});
     const invitation = await service.invite(admin.token,project.id,{email:editor.email,role:"EDITOR"});
     const member = await service.accept({...editor, code:invitation.code});
     await assert.rejects(() => service.accept({...editor,code:invitation.code}), {status:404});
     assert.equal((await service.status(member.token)).projects[0].role,"EDITOR");
-    const updated = await service.editProject(member.token,project.id,{title:"Une équipe",notes:"Repérage effectué",revision:0});
+    const updated = await service.editProject(member.token,project.id,{title:"A team",notes:"Scouting done",revision:0});
     assert.equal(updated.revision,1);
-    await assert.rejects(() => service.editProject(member.token,project.id,{title:"Une équipe",notes:"Édition périmée",revision:0}),{status:409});
+    await assert.rejects(() => service.editProject(member.token,project.id,{title:"A team",notes:"Outdated edition",revision:0}),{status:409});
     await assert.rejects(() => service.invite(member.token,project.id,{email:"else@example.org",role:"READER"}),{status:403});
     await service.removeMember(admin.token,project.id,member.user.id);
     assert.deepEqual((await service.status(member.token)).projects,[]);

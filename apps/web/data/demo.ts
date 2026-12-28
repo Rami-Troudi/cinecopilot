@@ -12,7 +12,7 @@ export interface Project {
   synopsis: string;
   team: string;
   goals: string;
-  premiere?: "À renseigner" | "Jamais diffusé" | "Déjà diffusé";
+  premiere?: "To enter" | "Never shown" | "Already shown";
 }
 export interface Funding {
   id: string;
@@ -35,32 +35,32 @@ export interface Location {
 }
 export const initialProject: Project = {
   id: "sud",
-  title: "Les voix du Sud",
-  format: "Documentaire",
-  country: "Tunisie",
+  title: "Voices of the South",
+  format: "Documentary",
+  country: "Tunisia",
   duration: 72,
   budget: 120000,
   financed: 28000,
-  stage: "En développement",
-  genre: "Documentaire de création",
-  languages: "Arabe, tunisien, français",
+  stage: "In development",
+  genre: "Creative documentary",
+  languages: "Arabic, Tunisian, French",
   synopsis:
-    "À travers les voix de trois générations, un voyage dans le sud tunisien explore la mémoire, les paysages et les liens qui unissent un territoire à ses habitants.",
-  team: "Emna Gharbi — Réalisation\nYoussef Ben Ali — Production",
-  goals:
-    "Festivals documentaires méditerranéens, puis diffusion en salles et télévision.",
+    "Through the voices of three generations, a journey across southern Tunisia explores memory, landscapes and the ties between a land and its people.",
+  team: "Emna Gharbi, director\nYoussef Ben Ali, producer",
+  goals: "Mediterranean documentary festivals, then cinemas and television.",
 };
 export const projects: Project[] = [
   initialProject,
   {
     ...initialProject,
     id: "rivages",
-    title: "Rivages",
+    title: "Shores",
     duration: 26,
     budget: 45000,
     financed: 10000,
-    stage: "En écriture",
-    synopsis: "Portrait sensible des communautés du littoral tunisien.",
+    stage: "Writing",
+    synopsis:
+      "A sensitive portrait of the communities along the Tunisian coast.",
   },
 ];
 export const funding: Funding[] = [
@@ -68,62 +68,58 @@ export const funding: Funding[] = [
     id: "cnci",
     organization: "Centre National du Cinéma et de l’Image",
     short: "CNCI",
-    country: "Tunisie",
-    name: "Aide au développement documentaire",
+    country: "Tunisia",
+    name: "Documentary development support",
     amount: 40000,
-    stage: "Développement",
+    stage: "Development",
     deadline: "2026-12-15",
     criteria: [
-      "Projet documentaire tunisien",
-      "Projet au stade de développement",
-      "Budget détaillé à joindre",
-      "Note d’intention à joindre",
+      "Tunisian documentary project",
+      "Project at the development stage",
+      "Detailed budget to attach",
+      "Statement of intent to attach",
     ],
   },
   {
     id: "if",
     organization: "Institut Français",
     short: "Institut Français",
-    country: "Francophonie",
-    name: "Soutien à la production documentaire",
+    country: "French-speaking countries",
+    name: "Documentary production support",
     amount: 60000,
     stage: "Production",
     deadline: "2027-01-30",
     criteria: [
-      "Projet au stade de production",
-      "Coproduction à confirmer",
-      "Dossier artistique complet",
+      "Project at the production stage",
+      "Co-production to confirm",
+      "Complete artistic file",
     ],
   },
   {
     id: "med",
-    organization: "Atelier Méditerranée — Démonstration",
+    organization: "Atelier Méditerranée (demonstration)",
     short: "Atelier Méditerranée",
-    country: "Méditerranée",
-    name: "Résidence d’écriture documentaire",
+    country: "Mediterranean",
+    name: "Documentary writing residency",
     amount: 8000,
-    stage: "Développement",
+    stage: "Development",
     deadline: "2026-12-08",
     criteria: [
-      "Documentaire de création",
-      "Disponibilité pour la résidence",
-      "Synopsis et note de réalisation",
+      "Creative documentary",
+      "Available for the residency",
+      "Synopsis and director's note",
     ],
   },
   {
     id: "sud",
-    organization: "Fonds des récits du Sud — Démonstration",
-    short: "Récits du Sud",
-    country: "Tunisie",
-    name: "Bourse de recherche et repérage",
+    organization: "Southern Stories Fund (demonstration)",
+    short: "Southern Stories",
+    country: "Tunisia",
+    name: "Research and scouting grant",
     amount: 12000,
-    stage: "Développement",
+    stage: "Development",
     deadline: "2027-02-12",
-    criteria: [
-      "Projet tunisien",
-      "Calendrier de repérage",
-      "Budget prévisionnel",
-    ],
+    criteria: ["Tunisian project", "Scouting schedule", "Provisional budget"],
   },
 ];
 export const locations: Location[] = [
@@ -131,27 +127,27 @@ export const locations: Location[] = [
     id: "tunis",
     name: "Tunis",
     coordinates: [10.1815, 36.8065],
-    category: "Ville",
+    category: "Town",
     description:
-      "Médina, ruelles et architecture urbaine. Autorisations de tournage à vérifier auprès des autorités compétentes.",
+      "Medina, alleys and urban architecture. Check filming permits with the competent authorities.",
     image: "/assets/tunis.jpg",
   },
   {
     id: "sidi",
     name: "Sidi Bou Saïd",
     coordinates: [10.3472, 36.8702],
-    category: "Littoral",
+    category: "Coast",
     description:
-      "Maisons blanches, portes bleues et vues sur la Méditerranée. Repérage proposé à titre de démonstration.",
+      "White houses, blue doors and views of the Mediterranean. Scouting suggestion for the demonstration.",
     image: "/assets/sidi.jpg",
   },
   {
     id: "korba",
     name: "Korba",
     coordinates: [10.8586, 36.5786],
-    category: "Littoral",
+    category: "Coast",
     description:
-      "Littoral du Cap Bon, paysages côtiers et espaces agricoles. Conditions d’accès à confirmer.",
+      "Cap Bon coast, seaside landscapes and farmland. Access conditions to confirm.",
     image: "/assets/korba.jpg",
   },
   {
@@ -160,92 +156,92 @@ export const locations: Location[] = [
     coordinates: [10.1429, 36.4029],
     category: "Nature",
     description:
-      "Reliefs, patrimoine et paysages ouverts au pied du Djebel Zaghouan. Photographie illustrative à vérifier sur place.",
+      "Relief, heritage and open landscapes at the foot of Djebel Zaghouan. Illustrative photograph to check on site.",
     image: "/assets/zaghouan.jpg",
   },
 ];
 export const festivals = [
   {
     id: "jcc",
-    name: "Journées cinématographiques de Carthage",
-    country: "Tunisie",
-    type: "Méditerranée",
+    name: "Carthage Film Festival",
+    country: "Tunisia",
+    type: "Mediterranean",
     deadline: "2027-02-01",
-    premiere: "Conditions de première à vérifier",
-    description: "Rencontre des cinématographies africaines et arabes.",
+    premiere: "Premiere conditions to check",
+    description: "A meeting place for African and Arab cinema.",
   },
   {
     id: "fid",
     name: "FIDMarseille",
     country: "France",
-    type: "Documentaire",
+    type: "Documentary",
     deadline: "2027-01-20",
-    premiere: "Première internationale à vérifier",
-    description: "Cinéma documentaire et écritures singulières.",
+    premiere: "International premiere to check",
+    description: "Documentary cinema and distinctive voices.",
   },
   {
     id: "visions",
     name: "Visions du Réel",
-    country: "Suisse",
-    type: "Documentaire",
+    country: "Switzerland",
+    type: "Documentary",
     deadline: "2026-12-20",
-    premiere: "Priorité de première à confirmer",
-    description: "Cinéma du réel et création contemporaine.",
+    premiere: "Premiere priority to confirm",
+    description: "Cinema of the real and contemporary work.",
   },
 ];
 export const professionals = [
   {
     id: "amina",
     name: "Amina Ben Salem",
-    role: "Productrice",
-    company: "Sud Films — profil fictif",
-    country: "Tunisie",
-    specialty: "Documentaire de création",
+    role: "Producer",
+    company: "Sud Films (fictional profile)",
+    country: "Tunisia",
+    specialty: "Creative documentary",
     initials: "AB",
   },
   {
     id: "karim",
     name: "Karim Mansour",
-    role: "Société de services",
-    company: "Lumière Services — profil fictif",
-    country: "Tunisie",
-    specialty: "Repérage et production exécutive",
+    role: "Service company",
+    company: "Lumière Services (fictional profile)",
+    country: "Tunisia",
+    specialty: "Scouting and line production",
     initials: "KM",
   },
   {
     id: "lea",
     name: "Léa Martin",
-    role: "Distributrice",
-    company: "Regards Croisés — profil fictif",
+    role: "Distributor",
+    company: "Regards Croisés (fictional profile)",
     country: "France",
-    specialty: "Diffusion et festivals",
+    specialty: "Distribution and festivals",
     initials: "LM",
   },
   {
     id: "sami",
     name: "Sami Haddad",
-    role: "Agence",
-    company: "Atlas Créatif — profil fictif",
-    country: "Tunisie",
-    specialty: "Accompagnement et coproduction",
+    role: "Agency",
+    company: "Atlas Créatif (fictional profile)",
+    country: "Tunisia",
+    specialty: "Support and co-production",
     initials: "SH",
   },
 ];
 export const documentNames = [
   "Synopsis",
-  "Présentation de l’équipe",
-  "Budget détaillé",
-  "Note d’intention",
-  "Calendrier de production",
+  "Team presentation",
+  "Detailed budget",
+  "Statement of intent",
+  "Production schedule",
 ];
 export const money = (n: number) =>
-  new Intl.NumberFormat("fr-FR", {
+  new Intl.NumberFormat("en-GB", {
     style: "currency",
     currency: "EUR",
     maximumFractionDigits: 0,
   }).format(n);
 export const dateLabel = (date: string) =>
-  new Date(date + "T12:00:00").toLocaleDateString("fr-FR", {
+  new Date(date + "T12:00:00").toLocaleDateString("en-GB", {
     day: "numeric",
     month: "short",
     year: "numeric",

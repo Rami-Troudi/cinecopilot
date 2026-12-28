@@ -34,12 +34,12 @@ export function SourceDiscovery({
       });
       const data = await response.json();
       if (!response.ok)
-        throw new Error(data.error || "Recherche indisponible.");
+        throw new Error(data.error || "Search is not available.");
       if (!controller.signal.aborted) setResults(data.results);
     } catch (error) {
       if (!controller.signal.aborted)
         setError(
-          error instanceof Error ? error.message : "Recherche indisponible.",
+          error instanceof Error ? error.message : "Search is not available.",
         );
     } finally {
       if (!controller.signal.aborted) setLoading(false);
@@ -54,28 +54,28 @@ export function SourceDiscovery({
         aria-expanded={open}
         onClick={() => setOpen(!open)}
       >
-        Rechercher des sources
+        Search for sources
       </button>
       {open && (
         <>
           <label className="catalog-status">
-            Mots-clés publics
+            Public keywords
             <input
               value={terms}
               maxLength={240}
               onChange={(event) => setTerms(event.target.value)}
             />
           </label>
-          <small>La recherche envoie ces mots-clés à SearXNG.</small>
+          <small>The search sends these keywords to SearXNG.</small>
           <button
             type="button"
             className="button"
             disabled={loading || terms.trim().length < 3}
             onClick={search}
           >
-            Lancer la recherche
+            Start the search
           </button>
-          {loading && <p role="status">Recherche en cours…</p>}
+          {loading && <p role="status">Searching…</p>}
           {error && <p role="alert">{error}</p>}
           {results && (
             <div className="collection-preview">
@@ -87,17 +87,17 @@ export function SourceDiscovery({
                   <button
                     type="button"
                     className="button"
-                    aria-label={"Sélectionner " + result.title}
+                    aria-label={"Select " + result.title}
                     onClick={() => {
                       onPick(result.url);
                       setOpen(false);
                     }}
                   >
-                    Sélectionner
+                    Select
                   </button>
                 </article>
               ))}
-              {!results.length && <p>Aucune source trouvée.</p>}
+              {!results.length && <p>No source found.</p>}
             </div>
           )}
         </>

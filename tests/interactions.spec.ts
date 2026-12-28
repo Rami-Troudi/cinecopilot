@@ -1,17 +1,17 @@
 import {test,expect} from '@playwright/test';
-test('les sigles d’organismes trouvent les financements et affichent une provenance honnête',async({page})=>{
- await page.goto('/financements');await page.getByPlaceholder('Rechercher un financement...').fill('CNCI');
- await expect(page.locator('.funding-row')).toHaveCount(1);await page.getByRole('button',{name:'Voir la source',exact:true}).click();
- await expect(page.getByRole('dialog')).toContainText('aucune preuve vérifiée');
+test('organisation acronyms find funding and show an honest origin',async({page})=>{
+ await page.goto('/financements');await page.getByPlaceholder('Search for funding...').fill('CNCI');
+ await expect(page.locator('.funding-row')).toHaveCount(1);await page.getByRole('button',{name:'View the source',exact:true}).click();
+ await expect(page.getByRole('dialog')).toContainText('no verified evidence');
 });
-test('la sélection de festivals et les repères géographiques répondent',async({page})=>{
- await page.goto('/festivals');await page.getByRole('button',{name:'Ajouter FIDMarseille à la sélection'}).click();
+test('the festival selection and the map markers respond',async({page})=>{
+ await page.goto('/festivals');await page.getByRole('button',{name:'Add FIDMarseille to the selection'}).click();
  await expect(page.locator('.festival-strategy')).toContainText('FIDMarseille');
- await page.goto('/carte');await page.getByRole('button',{name:'Sélectionner Korba',exact:true}).click();
+ await page.goto('/carte');await page.getByRole('button',{name:'Select Korba',exact:true}).click();
  await expect(page.locator('.location-inspector')).toContainText('Korba');
  await expect(page.locator('.location-inspector')).toContainText('36.5786');
 });
-test('un état enregistré invalide est remplacé sans plantage',async({page})=>{
+test('an invalid saved state is replaced without a crash',async({page})=>{
  await page.addInitScript(()=>localStorage.setItem('cinecopilot.demo.v1','{broken'));
- await page.goto('/projets');await expect(page.getByLabel('Titre du projet')).toHaveValue('Les voix du Sud');
+ await page.goto('/projets');await expect(page.getByLabel('Project title')).toHaveValue('Voices of the South');
 });

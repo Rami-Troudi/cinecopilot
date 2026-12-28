@@ -15,19 +15,19 @@ export function FestivalStrategy({ detailed = false }: { detailed?: boolean }) {
   const premieres = selection.filter(
     (item) =>
       item.rules?.worldPremiere &&
-      work.tracking[item.id] !== "Refusé" &&
+      work.tracking[item.id] !== "Rejected" &&
       (item.deadline >= localDate() ||
-        ["Déposé", "Accepté"].includes(work.tracking[item.id])),
+        ["Submitted", "Accepted"].includes(work.tracking[item.id])),
   );
   return (
     <section className="panel festival-strategy">
       <div className="panel-heading">
         <h2>
-          <Clapperboard size={24} /> Stratégie festivals
+          <Clapperboard size={24} /> Festival strategy
         </h2>
         {!detailed && (
           <Link href="/festivals" className="text-link">
-            Ouvrir le catalogue <ArrowRight size={16} />
+            Open the catalogue <ArrowRight size={16} />
           </Link>
         )}
       </div>
@@ -40,22 +40,21 @@ export function FestivalStrategy({ detailed = false }: { detailed?: boolean }) {
               </Link>
               <small>
                 {dateLabel(item.deadline)} ·{" "}
-                {work.tracking[item.id] ?? "À préparer"}
-                {!item.source && " · Exemple"}
+                {work.tracking[item.id] ?? "To prepare"}
+                {!item.source && " · Example"}
               </small>
             </li>
           ))}
         </ol>
       ) : (
         <p>
-          Ajoutez des festivals à votre sélection pour organiser vos soumissions
-          par échéance.
+          Add festivals to your selection to order your submissions by deadline.
         </p>
       )}
       {premieres.length > 1 && (
         <div className="notice">
           <div>
-            <strong>Conflit potentiel de première mondiale</strong>
+            <strong>Possible world premiere conflict</strong>
             <p>{premieres.map((item) => item.name).join(" · ")}</p>
           </div>
         </div>

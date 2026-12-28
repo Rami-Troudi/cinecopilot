@@ -47,7 +47,7 @@ export function useProduction(projectId: string) {
   function update(change: (current: ProductionData) => ProductionData) {
     const next = change(parse(localStorage.getItem(key)));
     if (!readProduction(next))
-      throw new Error("Vérifiez les champs de la fiche.");
+      throw new Error("Check the fields of the record.");
     localStorage.setItem(key, JSON.stringify(next));
     window.dispatchEvent(new Event(changeEvent));
   }

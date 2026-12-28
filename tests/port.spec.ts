@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-test("relit un extrait collecté avant d’enregistrer un appel de festival", async ({
+test("reads a collected excerpt again before saving a festival call", async ({
   page,
 }) => {
   const source = "https://example.org/festival";
@@ -11,9 +11,9 @@ test("relit un extrait collecté avant d’enregistrer un appel de festival", as
         pages: [
           {
             url: source,
-            title: "Festival de la médina",
+            title: "Medina festival",
             excerpt:
-              "Les courts métrages documentaires sont admis pour cette édition.",
+              "Short documentary films are accepted for this edition.",
             retrievedAt: "2026-11-15T08:00:00.000Z",
             checksum: "a".repeat(64),
           },
@@ -23,53 +23,53 @@ test("relit un extrait collecté avant d’enregistrer un appel de festival", as
     });
   });
   await page.goto("/festivals");
-  await page.getByRole("button", { name: "Ajouter un festival" }).click();
+  await page.getByRole("button", { name: "Add a festival" }).click();
   const form = page.getByRole("dialog");
-  await form.getByLabel("URL de la source").fill(source);
-  await form.getByRole("button", { name: "Collecter la source" }).click();
+  await form.getByLabel("Source URL").fill(source);
+  await form.getByRole("button", { name: "Collect the source" }).click();
   await expect(
-    form.getByText("Festival de la médina", { exact: true }),
+    form.getByText("Medina festival", { exact: true }),
   ).toBeVisible();
-  await expect(form.getByLabel("Nom de l’appel")).toHaveValue("");
-  await form.getByRole("button", { name: "Utiliser cet extrait" }).click();
-  await expect(form.getByLabel("Nom de l’appel")).toHaveValue(
-    "Festival de la médina",
+  await expect(form.getByLabel("Name of the call")).toHaveValue("");
+  await form.getByRole("button", { name: "Use this excerpt" }).click();
+  await expect(form.getByLabel("Name of the call")).toHaveValue(
+    "Medina festival",
   );
-  await form.getByLabel("Échéance").fill("2027-03-15");
-  await form.getByRole("button", { name: "Enregistrer l’appel" }).click();
+  await form.getByLabel("Deadline").fill("2027-03-15");
+  await form.getByRole("button", { name: "Save the call" }).click();
   await page.reload();
   const card = page
     .locator(".catalog-card")
-    .filter({ hasText: "Festival de la médina" });
-  await card.getByRole("button", { name: "Conditions & détails" }).click();
+    .filter({ hasText: "Medina festival" });
+  await card.getByRole("button", { name: "Conditions & details" }).click();
   await expect(page.getByRole("dialog")).toContainText(
-    "courts métrages documentaires",
+    "Short documentary films",
   );
   await expect(
-    page.getByRole("link", { name: "Ouvrir le règlement" }),
+    page.getByRole("link", { name: "Open the rules" }),
   ).toHaveAttribute("href", source);
 });
 
-test("la carte avancée partage le repérage et exporte le GeoJSON du projet", async ({
+test("the advanced map shares the scouting list and exports the project GeoJSON", async ({
   page,
 }) => {
   await page.goto("/carte");
-  await page.getByRole("button", { name: "Ajouter au repérage" }).click();
-  await page.getByRole("link", { name: "Outils cartographiques" }).click();
+  await page.getByRole("button", { name: "Add to scouting" }).click();
+  await page.getByRole("link", { name: "Map tools" }).click();
   await expect(
-    page.getByRole("heading", { name: "Outils cartographiques" }),
+    page.getByRole("heading", { name: "Map tools" }),
   ).toBeVisible();
-  await page.getByRole("button", { name: /Rechercher un lieu/ }).click();
+  await page.getByRole("button", { name: /Search for a location/ }).click();
   await page
     .getByRole("button", { name: /^Tunis\b/ })
     .first()
     .click();
   await expect(
-    page.getByRole("button", { name: "Retirer du repérage" }),
+    page.getByRole("button", { name: "Remove from scouting" }),
   ).toBeVisible();
   const pending = page.waitForEvent("download");
   await page
-    .getByRole("button", { name: "Exporter les données en GeoJSON" })
+    .getByRole("button", { name: "Export the data as GeoJSON" })
     .click();
   const download = await pending;
   expect(download.suggestedFilename()).toMatch(/\.geojson$/);
@@ -82,7 +82,7 @@ test("la carte avancée partage le repérage et exporte le GeoJSON du projet", a
   ).toBe("Tunis");
 });
 
-test("découvre une source candidate sans envoyer le profil du projet", async ({
+test("finds a candidate source without sending the project profile", async ({
   page,
 }) => {
   await page.route("**/api/source-discovery", async (route) => {
@@ -94,9 +94,9 @@ test("découvre une source candidate sans envoyer le profil du projet", async ({
       json: {
         results: [
           {
-            title: "Règlement du fonds",
+            title: "Fund rules",
             url: "https://example.org/reglement",
-            excerpt: "Appel à projets",
+            excerpt: "Call for projects",
           },
         ],
         warnings: [],
@@ -104,21 +104,21 @@ test("découvre une source candidate sans envoyer le profil du projet", async ({
     });
   });
   await page.goto("/financements");
-  await page.getByRole("button", { name: "Ajouter un financement" }).click();
+  await page.getByRole("button", { name: "Add funding" }).click();
   const dialog = page.getByRole("dialog");
-  await dialog.getByRole("button", { name: "Rechercher des sources" }).click();
-  await dialog.getByLabel("Mots-clés publics").fill("documentaire tunisien");
-  await dialog.getByRole("button", { name: "Lancer la recherche" }).click();
+  await dialog.getByRole("button", { name: "Search for sources" }).click();
+  await dialog.getByLabel("Public keywords").fill("documentaire tunisien");
+  await dialog.getByRole("button", { name: "Start the search" }).click();
   await dialog
-    .getByRole("button", { name: "Sélectionner Règlement du fonds" })
+    .getByRole("button", { name: "Select Fund rules" })
     .click();
-  await expect(dialog.getByLabel("URL de la source")).toHaveValue(
+  await expect(dialog.getByLabel("Source URL")).toHaveValue(
     "https://example.org/reglement",
   );
-  await expect(dialog.getByLabel("Extrait du règlement")).toHaveValue("");
+  await expect(dialog.getByLabel("Excerpt from the rules")).toHaveValue("");
 });
 
-test("enregistre une vue et une annotation sans tuiles en ligne", async ({
+test("saves a view and an annotation without online tiles", async ({
   page,
   baseURL,
 }) => {
@@ -133,21 +133,21 @@ test("enregistre une vue et une annotation sans tuiles en ligne", async ({
   await page.goto("/carte/outils");
   const canvas = page.locator(".maplibregl-canvas");
   await expect(canvas).toBeVisible();
-  await page.getByRole("button", { name: "Outils spatiaux" }).click();
+  await page.getByRole("button", { name: "Spatial tools" }).click();
   await page.getByRole("button", { name: "Annotation", exact: true }).click();
   await canvas.click({ position: { x: 410, y: 300 } });
   await expect(
-    page.getByRole("button", { name: "Annuler la dernière géométrie" }),
+    page.getByRole("button", { name: "Undo the last shape" }),
   ).toBeEnabled();
-  page.once("dialog", (dialog) => dialog.accept("Repérage est"));
-  await page.getByRole("button", { name: "Sauvegarder la vue" }).click();
+  page.once("dialog", (dialog) => dialog.accept("Eastern scouting"));
+  await page.getByRole("button", { name: "Save the view" }).click();
   await page.reload();
   await expect(
-    page.getByRole("button", { name: "Repérage est", exact: true }),
+    page.getByRole("button", { name: "Eastern scouting", exact: true }),
   ).toBeVisible();
   const pending = page.waitForEvent("download");
   await page
-    .getByRole("button", { name: "Exporter les données en GeoJSON" })
+    .getByRole("button", { name: "Export the data as GeoJSON" })
     .click();
   const file = await pending;
   const chunks: Buffer[] = [];

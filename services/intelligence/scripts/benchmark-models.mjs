@@ -1,4 +1,4 @@
-// Compare des modèles Ollama locaux sur les cas d’extraction annotés.
+// Compares local Ollama models on the annotated extraction cases.
 // Usage : node scripts/benchmark-models.mjs qwen3.5:9b qwen3.5:4b [--out rapport.json]
 import { writeFileSync } from 'node:fs';
 import { createOllamaClient } from '../src/llm/ollama-client.mjs';
@@ -17,7 +17,7 @@ function matches(expected, actual) {
   if (Array.isArray(expected)) {
     if (!Array.isArray(actual)) return false;
     const got = actual.map(fold);
-    // Un élément attendu peut lister des graphies acceptées séparées par « | ».
+    // An expected item can list accepted spellings separated by "|".
     return expected.every((item) => fold(item).split('|').some((option) => got.some((value) => value.includes(option))));
   }
   if (typeof expected === 'number') return actual === expected;
@@ -45,7 +45,7 @@ async function score(model) {
     return { model, error: health.reachable ? 'MODEL_NOT_INSTALLED' : 'OLLAMA_UNREACHABLE' };
   }
   const extract = createFundingExtractor(client);
-  // Charger les poids avant de chronométrer.
+  // Load the weights before timing.
   await extract(cases[0].text, metadata).catch(() => {});
   const rows = [];
   for (const sample of cases) {

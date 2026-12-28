@@ -16,7 +16,7 @@ function publicAddress(address) {
   const ip = ipaddr.parse(address);
   if (ip.range() !== 'unicast') return false;
   if (ip.kind() === 'ipv4') {
-    // Le bloc d’attribution des protocoles contient des adresses à usage spécial.
+    // The protocol assignment block holds special-purpose addresses.
     const [a, b, c] = ip.octets;
     return !(a === 192 && b === 0 && c === 0);
   }

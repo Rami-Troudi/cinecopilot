@@ -1,11 +1,11 @@
 import { IntelligenceError } from '../common/errors.mjs';
 
 const terms = {
-  FUNDING: 'film fund grant appel à projets cinéma',
+  FUNDING: 'film fund grant call for projects appel à projets cinéma',
   FESTIVAL: 'festival film call for entries',
   MARKET: 'film market pitching lab',
-  INDUSTRY_CONTACT: 'producteur société de production cinéma',
-  LOCATION: 'lieu tournage film permit autorisation',
+  INDUSTRY_CONTACT: 'film producer production company producteur cinéma',
+  LOCATION: 'filming location permit lieu tournage autorisation',
 };
 
 const formats = new Set(['SHORT', 'FEATURE', 'DOCUMENTARY', 'ANIMATION', 'SERIES']);

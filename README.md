@@ -1,113 +1,120 @@
-# Agora — espace de création audiovisuelle
+# Agora
 
-Agora aide une productrice ou un producteur indépendant à préparer un film, du
-développement à la diffusion : trouver des financements publics et vérifier
-l’éligibilité, construire une stratégie de festivals, repérer des lieux de
-tournage en Tunisie et suivre la production. Tout fonctionne sur le poste, en
-français, sans service d’IA en ligne.
+Agora helps independent film producers in Tunisia prepare a film, from development to
+distribution: find public funding and check eligibility, plan a festival strategy,
+scout filming locations and follow the production. Everything runs on your own
+computer. No online AI service is used.
 
-Le principe central : **le modèle d’IA ne décide jamais de l’éligibilité.** Un
-modèle local (Ollama) extrait des faits et doit citer mot pour mot sa source. Des
-contrôles déterministes écartent toute citation introuvable ou mal interprétée,
-puis des règles revues dans le code rendent la décision. En cas de doute, le
-résultat est « À vérifier ».
+![An official funding call opened in Agora, with the condition the project does not meet and the quoted source](docs/funding-evidence.png)
 
-## Démarrer sous Windows
+**The AI model never decides eligibility.** A local model reads the funding documents
+and must quote its source word for word. Deterministic checks discard any quote that
+cannot be found in the source or that does not support the fact. Rules written and
+reviewed in the code then make the decision. When there is a doubt, the result is
+"To check".
 
-Prérequis : Node.js 22 ou plus récent. Les services facultatifs s’installent
-nativement, sans Docker ni WSL, sur le disque de votre choix (D: par défaut).
+Agora was built on 14 and 15 November 2026 for an INSAT Junior Enterprise event. The
+first version of the interface was in French and was translated afterwards. Page
+addresses such as `/financements` and `/carte` still use the French words.
+
+## What it does
+
+- **Home**: a request in plain English or French (locations, funding, festivals)
+  searches selected public pages, Wikipedia for locations, and SearXNG if it is
+  configured. Each result shows its source, an extract and the date it was read. The
+  search works without a model. If a source is missing, the interface says so.
+- **My project**: the film's record (synopsis, team, budget, stage, premiere status)
+  and its application file.
+- **Funding**: a local catalogue with the criteria you enter and the extracts you
+  collect, kept with their date and SHA-256 fingerprint. For the demo project *Les Voix
+  de Carthage*, an analysis of official sources: saved searches, eligibility in three
+  states, quotes, questions, and reassessment without a connection.
+- **Festivals & distribution**: selection, world premiere conflicts, list of documents
+  and a draft application.
+- **Location map**: an offline base map of Tunisia, scouting, measuring and drawing
+  tools, saved views, PNG and GeoJSON export, imported GeoJSON layers, and distances
+  between locations and services.
+- **Production**: assignments, scouting calendar, tickets, and field reports that can be
+  reviewed and printed to PDF.
+- **Team**: local accounts, single-use invitations, roles, and shared files with
+  revision checks.
+- **Professional network**: contacts with CSV import and export (Name, Role, Company,
+  Country, Email, Notes). Files with the earlier French headings can still be imported.
+- **Monitoring**: a list of sources to watch, with changes detected by fingerprint,
+  a history and retries.
+
+The workspace is saved in the browser. **About & credits** exports a full JSON backup
+and restores it in another browser. Team files and official funding results are in
+SQLite.
+
+## Architecture
+
+| Folder | Role |
+| --- | --- |
+| `apps/web` | Interface in Next.js 16 and React 19, with MapLibre. Its API routes relay the local services. |
+| `apps/api` | NestJS API with Prisma and SQLite: queue of funding searches, permanent assessments, team accounts. |
+| `services/intelligence` | Search planning, SearXNG, a collector of public pages (robots.txt, checked redirects, size limits on PDFs), Ollama extraction validated with Zod, eligibility engine. |
+| `packages/contracts`, `packages/map-engine` | Shared types and map helpers. |
+| `infra/searxng` | SearXNG configuration. |
+| `tests` | Playwright tests. The API and Intelligence services also have their own `node:test` suites. |
+
+## Run it
+
+You need Node.js 22 or later. Ollama and SearXNG are optional.
+
+### Windows
+
+The scripts install the optional services natively, without Docker or WSL, on drive D:
+by default.
 
 ```powershell
-# 1. Modèle local (facultatif, nécessaire pour l’extraction des règlements)
+# 1. Local model (optional, needed to extract facts from funding rules)
 .\scripts\start-ollama.ps1 -Pull qwen3.5:9b
 
-# 2. Moteur de recherche local (facultatif, élargit la recherche web)
+# 2. Local search engine (optional, widens the web search)
 .\scripts\start-searxng.ps1
 
-# 3. Application : interface, API SQLite et service Intelligence
+# 3. Application: interface, API with SQLite, and Intelligence service
 $env:SEARXNG_URL = 'http://127.0.0.1:8080'
 .\scripts\start-solution.ps1 -FundingCapture
 ```
 
-Ouvrir http://127.0.0.1:3031. Le lanceur installe les dépendances manquantes,
-compile les services, migre SQLite et écrit les journaux dans `.agora`.
-`-FundingCapture` importe la capture officielle de démonstration à la création de
-la base ; l’omettre pour un espace vierge. `-SkipBuild` réutilise une compilation
-existante. Ports et dossier de données sont paramétrables.
+Open http://127.0.0.1:3031. The script installs missing dependencies, builds the
+services, migrates SQLite and writes its logs to `.agora`. `-FundingCapture` imports the
+official demo capture when the database is created; leave it out for an empty workspace.
+`-SkipBuild` reuses an existing build. The ports and the data folder can be changed.
 
-Pour l’interface seule en développement : `npm ci` puis `npm run dev:web`.
+### Interface only
 
-### Ouvrir depuis un autre appareil du tailnet
-
-```powershell
-tailscale cert --cert-file D:agora-tlsagora.crt --key-file D:agora-tlsagora.key <machine>.<tailnet>.ts.net
-node scripts/tailnet-proxy.mjs --cert D:agora-tlsagora.crt --key D:agora-tlsagora.key --host <machine>.<tailnet>.ts.net --bind <IP Tailscale>
+```sh
+npm ci
+npm run dev:web
 ```
 
-Le relais HTTPS n’écoute que sur l’adresse Tailscale et ne relaie que l’interface
-(port 3000). Il refuse les requêtes d’une autre origine ; l’API et les services
-d’IA restent en boucle locale. HTTPS est nécessaire : hors localhost, le navigateur
-bloque les fonctions cryptographiques utilisées pour créer projets et contacts.
+### From another device on your Tailscale network
 
-## Ce que fait Agora
+```powershell
+tailscale cert --cert-file D:\agora-tls\agora.crt --key-file D:\agora-tls\agora.key <machine>.<tailnet>.ts.net
+node scripts/tailnet-proxy.mjs --cert D:\agora-tls\agora.crt --key D:\agora-tls\agora.key --host <machine>.<tailnet>.ts.net --bind <Tailscale IP>
+```
 
-- **Accueil** : une demande en langage courant (lieux, financements, festivals)
-  interroge des pages publiques ciblées, Wikipédia pour les lieux et SearXNG s’il
-  est configuré. Chaque résultat indique la source, l’extrait et la date de
-  lecture. La recherche fonctionne sans modèle ; une source absente réduit la
-  couverture et l’interface le signale.
-- **Mon projet** : fiche du film (synopsis, équipe, budget, stade, statut de
-  première) et dossier de candidature.
-- **Financements** : catalogue local avec critères saisis et extraits collectés
-  (date de collecte et empreinte SHA-256 conservées), plus l’analyse officielle
-  pour le projet de démonstration *Les Voix de Carthage* : recherche durable,
-  éligibilité à trois états, citations, questions et réévaluation hors ligne.
-- **Festivals & diffusion** : sélection, conflits de première mondiale, liste de
-  pièces et brouillon de candidature.
-- **Carte de tournage** : fond de carte tunisien hors ligne, repérages, outils de
-  mesure et de dessin, vues enregistrées, exports PNG et GeoJSON.
-- **Territoire et logistique** : couches GeoJSON importées et distances entre
-  repérages et points de service.
-- **Production** : affectations, agenda de repérage, tickets, rapports de terrain
-  avec relecture et impression en PDF.
-- **Équipe** : comptes locaux, invitations à usage unique, rôles et dossiers
-  partagés avec contrôle de révision.
-- **Réseau professionnel** : contacts, import et export CSV (colonnes Nom,
-  Fonction, Organisation, Pays, E-mail, Notes).
-- **Veille** : liste de sources surveillées, détection des changements par
-  empreinte, historique et nouvelles tentatives.
+The HTTPS relay only listens on the Tailscale address and only relays the interface, on
+port 3000. It refuses requests from another origin. The API and the AI services stay on
+the loopback interface. HTTPS is needed because, outside localhost, the browser blocks
+the cryptographic functions used to create projects and contacts.
 
-Les données de l’espace sont enregistrées dans le navigateur. **À propos &
-crédits** exporte une sauvegarde JSON complète (projets, catalogue, production,
-vues cartographiques, veille) et la restaure sur un autre navigateur. Les
-dossiers d’équipe et les financements officiels sont dans SQLite.
+## Local models
 
-## Architecture
+The default is `qwen3.5:9b` (variable `OLLAMA_MODEL`). It fits on a GPU with 8 to 10 GB
+and a window of 8,192 tokens.
 
-| Dossier | Rôle |
-| --- | --- |
-| `apps/web` | Interface Next.js 16 / React 19, MapLibre ; ses routes API relaient les services locaux. |
-| `apps/api` | API NestJS + Prisma/SQLite : file durable de recherches de financement, évaluations immuables, comptes d’équipe. |
-| `services/intelligence` | Planification de requêtes, SearXNG, collecteur public (robots.txt, redirections contrôlées, PDF bornés), extraction Ollama validée par Zod, moteur d’éligibilité. |
-| `packages/contracts`, `packages/map-engine` | Types partagés et utilitaires cartographiques. |
-| `infra/searxng` | Configuration de SearXNG. |
-| `tests` | Parcours Playwright ; chaque service a ses tests `node:test`. |
+`npm run benchmark -w @cine/intelligence -- <model> …` compares Ollama models on eight
+annotated funding texts in French and English. They contain traps: a budget presented as
+a grant, an announcement date instead of a deadline, an instruction injection, several
+sessions, excluded stages. The five models tested, and the validation on the real
+official sources, are in [docs/MODELS.md](docs/MODELS.md).
 
-## Modèles locaux
-
-`npm run benchmark -w @cine/intelligence -- <modèle> …` compare des modèles
-Ollama sur huit textes de financement annotés (français et anglais) avec des
-pièges : budget présenté comme une aide, date d’annonce au lieu d’une échéance,
-injection d’instructions, sessions multiples, stades exclus. Les mesures portent
-sur les réponses valides, les faits attendus retrouvés, les faits interdits
-acceptés malgré les contrôles et la durée. Les résultats détaillés et la
-validation sur les sources officielles réelles figurent dans
-[docs/MODELES.md](docs/MODELES.md).
-
-Le modèle par défaut est `qwen3.5:9b` (variable `OLLAMA_MODEL`). Il tient sur un
-GPU de 8 à 10 Go avec une fenêtre de 8 192 jetons.
-
-## Vérifier
+## Test it
 
 ```powershell
 npm run prisma:generate -w @cine/api
@@ -118,30 +125,41 @@ npm run test -w @cine/api
 npm run test -w @cine/intelligence
 node --test apps/web/lib/research-monitor.test.mjs
 npx playwright install chromium --only-shell
-# Application démarrée sur le port 3000 avec une base neuve :
+# With the application running on port 3000 and a new database:
 $env:CINE_FUNDING_E2E = '1'; $env:CINE_TEAM_E2E = '1'
 npx playwright test
 ```
 
-`CINE_FUNDING_LIVE=1` active en plus le parcours de recherche réelle, qui exige
-Ollama, SearXNG et le service Intelligence. `npm run validate:live -w
-@cine/intelligence` mesure l’extraction sur les sources officielles.
+Official evidence can only be reassessed for 24 hours after it was collected. The
+capture in the repository dates from 15 November 2026, so the test "reads the official
+assessments and reuses the evidence without a web search" stops with a `409` when it
+reaches the reassessment, unless a newer capture is imported.
+
+`CINE_FUNDING_LIVE=1` adds the real search, which needs Ollama, SearXNG and the
+Intelligence service. `npm run validate:live -w @cine/intelligence` measures the
+extraction on the official sources.
+
+## Known limits
+
+- The official funding analysis covers a single demo project. General extraction for any
+  project, for festivals and for locations is still to be extended.
+- On the official documents, the recommended model keeps one to three fields out of 28
+  per programme. The system is careful rather than exhaustive.
+- Automatic monitoring only runs while the Monitoring page is open.
+- The security model is local, for one user. Do not expose it on a network without
+  authentication and a check of who owns each project.
+- A person must always review a quoted extract, especially dates, amounts and
+  exceptions.
 
 ## Documentation
 
-- [Financements dans l’interface](apps/web/FUNDING.md)
-- [API Financements](apps/api/FUNDING.md) et [guide d’intégration](apps/api/FUNDING_HANDOFF.md)
-- [Évaluation de l’éligibilité](services/intelligence/FUNDING_ELIGIBILITY.md)
-- [Comparatif des modèles locaux](docs/MODELES.md)
-- [Crédits des images et polices](apps/web/public/assets/ASSETS.md)
+- [Funding in the interface](apps/web/FUNDING.md)
+- [Funding API](apps/api/FUNDING.md) and [integration guide](apps/api/FUNDING_HANDOFF.md)
+- [Assessing eligibility](services/intelligence/FUNDING_ELIGIBILITY.md)
+- [Comparison of the local models](docs/MODELS.md)
+- [Credits for the images and fonts](apps/web/public/assets/ASSETS.md)
 
-## Limites connues
+## Team
 
-- L’analyse officielle des financements porte sur un seul projet de
-  démonstration ; l’extraction générale pour tout projet, les festivals et les
-  lieux reste à étendre.
-- La veille automatique ne s’exécute que lorsque la page Veille est ouverte.
-- Modèle de sécurité local et mono-utilisateur : pas de déploiement réseau sans
-  authentification et contrôle de propriété des projets.
-- La conformité d’un extrait cité doit toujours être relue par une personne,
-  notamment pour les dates, les montants et les exceptions.
+Names as they appear in the git history: youssefrekik1, Rami Troudi and
+hamzasammoud11-dotcom.

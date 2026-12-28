@@ -33,7 +33,7 @@ export function Modal({
     >
       <header>
         <h2 id={titleId}>{title}</h2>
-        <button className="icon-button" onClick={onClose} aria-label="Fermer">
+        <button className="icon-button" onClick={onClose} aria-label="Close">
           <X />
         </button>
       </header>

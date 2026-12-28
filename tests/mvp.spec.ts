@@ -1,144 +1,144 @@
 import { test, expect } from "@playwright/test";
 
-test("crée un projet, garde ses sélections propres et télécharge un brouillon local", async ({
+test("creates a project, keeps its own selections and downloads a local draft", async ({
   page,
 }) => {
   await page.goto("/projets");
-  await page.getByRole("button", { name: "Nouveau projet" }).click();
-  const form = page.getByRole("dialog", { name: "Nouveau projet" });
-  await form.getByLabel("Titre du projet").fill("La vallée");
-  await form.getByRole("button", { name: "Créer le projet" }).click();
-  await expect(page.getByLabel("Titre du projet")).toHaveValue("La vallée");
-  await page.getByRole("button", { name: "Dossier de candidature" }).click();
-  await expect(page.getByLabel("État : Synopsis")).toHaveValue("Manquant");
+  await page.getByRole("button", { name: "New project" }).click();
+  const form = page.getByRole("dialog", { name: "New project" });
+  await form.getByLabel("Project title").fill("The valley");
+  await form.getByRole("button", { name: "Create the project" }).click();
+  await expect(page.getByLabel("Project title")).toHaveValue("The valley");
+  await page.getByRole("button", { name: "Application file" }).click();
+  await expect(page.getByLabel("Status: Synopsis")).toHaveValue("Missing");
   const download = page.waitForEvent("download");
-  await page.getByRole("button", { name: "Exporter le brouillon" }).click();
+  await page.getByRole("button", { name: "Export the draft" }).click();
   expect((await download).suggestedFilename()).toBe(
     "brouillon-candidature.txt",
   );
-  await page.getByRole("button", { name: "Fermer", exact: true }).click();
+  await page.getByRole("button", { name: "Close", exact: true }).click();
   await page.goto("/carte");
-  await page.getByRole("button", { name: "Ajouter au repérage" }).click();
+  await page.getByRole("button", { name: "Add to scouting" }).click();
   await page.reload();
   await expect(
-    page.getByRole("button", { name: "Retirer du repérage" }),
+    page.getByRole("button", { name: "Remove from scouting" }),
   ).toBeVisible();
   await page.goto("/projets");
-  await page.getByLabel("Projet actif", { exact: true }).selectOption("sud");
+  await page.getByLabel("Active project", { exact: true }).selectOption("sud");
   await page.goto("/carte");
   await expect(
-    page.getByRole("button", { name: "Ajouter au repérage" }),
+    page.getByRole("button", { name: "Add to scouting" }),
   ).toBeVisible();
 });
 
-test("enregistre un appel avec sa preuve et applique le stade requis", async ({
+test("saves a call with its evidence and applies the required stage", async ({
   page,
 }) => {
   await page.goto("/financements");
-  await page.getByRole("button", { name: "Ajouter un financement" }).click();
+  await page.getByRole("button", { name: "Add funding" }).click();
   const form = page.getByRole("dialog");
-  await form.getByLabel("Nom de l’appel").fill("Fonds test");
-  await form.getByLabel("Organisme", { exact: true }).fill("Association test");
-  await form.getByLabel("Échéance").fill("2027-03-15");
-  await form.getByLabel("Stade requis").selectOption("En production");
+  await form.getByLabel("Name of the call").fill("Fonds test");
+  await form.getByLabel("Organisation", { exact: true }).fill("Association test");
+  await form.getByLabel("Deadline").fill("2027-03-15");
+  await form.getByLabel("Required stage").selectOption("In production");
   await form
-    .getByLabel("URL de la source")
+    .getByLabel("Source URL")
     .fill("https://example.org/reglement");
-  await form.getByLabel("Date de vérification").fill("2026-11-15");
+  await form.getByLabel("Date checked").fill("2026-11-15");
   await form
-    .getByLabel("Extrait du règlement")
-    .fill("Le projet doit être en production.");
-  await form.getByRole("button", { name: "Enregistrer l’appel" }).click();
+    .getByLabel("Excerpt from the rules")
+    .fill("The project must be in production.");
+  await form.getByRole("button", { name: "Save the call" }).click();
   const card = page.locator(".funding-row").filter({ hasText: "Fonds test" });
-  await expect(card).toContainText("Non compatible");
-  await card.getByRole("button", { name: "Voir la source" }).click();
+  await expect(card).toContainText("Not compatible");
+  await card.getByRole("button", { name: "View the source" }).click();
   await expect(page.getByRole("dialog")).toContainText(
-    "Le projet doit être en production.",
+    "The project must be in production.",
   );
   await page.goto("/projets");
-  await page.getByLabel("Stade de production").selectOption("En production");
-  await page.getByRole("button", { name: "Enregistrer le projet" }).click();
+  await page.getByLabel("Production stage").selectOption("In production");
+  await page.getByRole("button", { name: "Save the project" }).click();
   await page.goto("/financements");
-  await expect(card).toContainText("Critères compatibles");
+  await expect(card).toContainText("Criteria met");
 });
 
-test("détecte un conflit de première mondiale dans la stratégie festivals", async ({
+test("detects a world premiere conflict in the festival strategy", async ({
   page,
 }) => {
   await page.goto("/festivals");
   for (const name of ["Festival A", "Festival B"]) {
-    await page.getByRole("button", { name: "Ajouter un festival" }).click();
+    await page.getByRole("button", { name: "Add a festival" }).click();
     const form = page.getByRole("dialog");
-    await form.getByLabel("Nom de l’appel").fill(name);
-    await form.getByLabel("Échéance").fill("2027-03-15");
-    await form.getByLabel("Première mondiale exigée").check();
+    await form.getByLabel("Name of the call").fill(name);
+    await form.getByLabel("Deadline").fill("2027-03-15");
+    await form.getByLabel("World premiere required").check();
     await form
-      .getByLabel("URL de la source")
+      .getByLabel("Source URL")
       .fill("https://example.org/festival");
     await form
-      .getByLabel("Extrait du règlement")
-      .fill("Première mondiale obligatoire.");
-    await form.getByRole("button", { name: "Enregistrer l’appel" }).click();
+      .getByLabel("Excerpt from the rules")
+      .fill("World premiere mandatory.");
+    await form.getByRole("button", { name: "Save the call" }).click();
     await page
-      .getByRole("button", { name: "Ajouter " + name + " à la sélection" })
+      .getByRole("button", { name: "Add " + name + " to the selection" })
       .click();
   }
   await page.reload();
   await expect(
-    page.getByText("Conflit potentiel de première mondiale"),
+    page.getByText("Possible world premiere conflict"),
   ).toBeVisible();
   await expect(page.locator(".festival-strategy")).toContainText("Festival A");
   await expect(page.locator(".festival-strategy")).toContainText("Festival B");
 });
 
-test("ajoute un contact privé et le retrouve par la recherche globale", async ({
+test("adds a private contact and finds it through the global search", async ({
   page,
 }) => {
   await page.goto("/reseau");
-  await page.getByRole("button", { name: "Nouveau contact" }).click();
+  await page.getByRole("button", { name: "New contact" }).click();
   const form = page.getByRole("dialog");
-  await form.getByLabel("Nom du contact").fill("Contact projet");
-  await form.getByLabel("Fonction").fill("Production");
-  await form.getByRole("button", { name: "Enregistrer le contact" }).click();
-  await page.getByLabel("Recherche globale").fill("Contact projet");
-  await page.getByLabel("Recherche globale").press("Enter");
-  await page.getByRole("link", { name: /Contact projet/ }).click();
+  await form.getByLabel("Contact name").fill("Project contact");
+  await form.getByLabel("Role").fill("Production");
+  await form.getByRole("button", { name: "Save the contact" }).click();
+  await page.getByLabel("Global search").fill("Project contact");
+  await page.getByLabel("Global search").press("Enter");
+  await page.getByRole("link", { name: /Project contact/ }).click();
   await expect(
-    page.getByPlaceholder("Rechercher un partenaire..."),
-  ).toHaveValue("Contact projet");
+    page.getByPlaceholder("Search for a partner..."),
+  ).toHaveValue("Project contact");
   await expect(
-    page.getByRole("heading", { name: "Contact projet" }),
+    page.getByRole("heading", { name: "Project contact" }),
   ).toBeVisible();
 });
 
-test("ajoute un lieu de repérage et l’ouvre depuis la recherche globale", async ({
+test("adds a scouting location and opens it from the global search", async ({
   page,
 }) => {
   await page.goto("/carte");
-  await page.getByRole("button", { name: "Nouveau lieu" }).click();
+  await page.getByRole("button", { name: "New location" }).click();
   const form = page.getByRole("dialog");
-  await form.getByLabel("Nom du lieu").fill("Atelier du lac");
-  await form.getByLabel("Environnement").fill("Intérieur");
+  await form.getByLabel("Location name").fill("Lake workshop");
+  await form.getByLabel("Setting").fill("Interior");
   await form.getByLabel("Latitude").fill("36.81");
   await form.getByLabel("Longitude").fill("10.22");
-  await form.getByRole("button", { name: "Enregistrer le lieu" }).click();
+  await form.getByRole("button", { name: "Save the location" }).click();
   await expect(page.locator(".location-inspector")).toContainText(
-    "Atelier du lac",
+    "Lake workshop",
   );
-  await page.getByLabel("Recherche globale").fill("Atelier du lac");
-  await page.getByLabel("Recherche globale").press("Enter");
-  await page.getByRole("link", { name: /Atelier du lac/ }).click();
+  await page.getByLabel("Global search").fill("Lake workshop");
+  await page.getByLabel("Global search").press("Enter");
+  await page.getByRole("link", { name: /Lake workshop/ }).click();
   await expect(page.locator(".location-inspector")).toContainText("36.8100");
 });
 
-test("exporte l’espace local et le restaure dans un navigateur vierge", async ({
+test("exports the local workspace and restores it in a clean browser", async ({
   page,
   browser,
   baseURL,
 }, testInfo) => {
   await page.goto("/projets");
-  await page.getByLabel("Titre du projet").fill("Projet à sauvegarder");
-  await page.getByRole("button", { name: "Enregistrer le projet" }).click();
+  await page.getByLabel("Project title").fill("Project to back up");
+  await page.getByRole("button", { name: "Save the project" }).click();
   const production = { crew: [], visits: [], tickets: [], reports: [] };
   await page.evaluate((value) => {
     localStorage.setItem(
@@ -154,9 +154,9 @@ test("exporte l’espace local et le restaure dans un navigateur vierge", async 
       JSON.stringify({ sources: [], minutes: 60 }),
     );
   }, production);
-  await page.getByRole("button", { name: "À propos & crédits" }).click();
+  await page.getByRole("button", { name: "About & credits" }).click();
   const download = page.waitForEvent("download");
-  await page.getByRole("button", { name: "Exporter l’espace" }).click();
+  await page.getByRole("button", { name: "Export the workspace" }).click();
   const backup = testInfo.outputPath("workspace.json");
   await (await download).saveAs(backup);
 
@@ -166,17 +166,17 @@ test("exporte l’espace local et le restaure dans un navigateur vierge", async 
   try {
     const clean = await context.newPage();
     await clean.goto("/projets");
-    await clean.getByRole("button", { name: "À propos & crédits" }).click();
-    await clean.getByLabel("Importer une sauvegarde").setInputFiles(backup);
+    await clean.getByRole("button", { name: "About & credits" }).click();
+    await clean.getByLabel("Import a backup").setInputFiles(backup);
     await clean
-      .getByRole("button", { name: "Remplacer l’espace local" })
+      .getByRole("button", { name: "Replace the local workspace" })
       .click();
-    await expect(clean.getByLabel("Titre du projet")).toHaveValue(
-      "Projet à sauvegarder",
+    await expect(clean.getByLabel("Project title")).toHaveValue(
+      "Project to back up",
     );
     await clean.reload();
-    await expect(clean.getByLabel("Titre du projet")).toHaveValue(
-      "Projet à sauvegarder",
+    await expect(clean.getByLabel("Project title")).toHaveValue(
+      "Project to back up",
     );
     expect(
       await clean.evaluate(() => [

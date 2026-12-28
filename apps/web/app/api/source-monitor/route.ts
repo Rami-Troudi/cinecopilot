@@ -11,13 +11,13 @@ let activeChecks = 0;
 export async function POST(request: Request) {
   if (!isResearchRequest(request)) {
     return Response.json(
-      { error: "La vérification doit être lancée depuis Agora." },
+      { error: "The check must be started from Agora." },
       { status: 403 },
     );
   }
   if (activeChecks >= 2) {
     return Response.json(
-      { error: "Collecte occupée. Réessayez dans quelques secondes." },
+      { error: "Collection is busy. Try again in a few seconds." },
       { status: 429 },
     );
   }
@@ -29,7 +29,7 @@ export async function POST(request: Request) {
       { headers: { "cache-control": "no-store" } },
     );
   } catch (error) {
-    return researchError(error, "La vérification n’a pas abouti.", 502);
+    return researchError(error, "The check did not succeed.", 502);
   } finally {
     activeChecks--;
   }

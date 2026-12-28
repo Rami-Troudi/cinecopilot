@@ -7,8 +7,8 @@ const collectDocument = createCollector({ timeoutMs: 12_000 });
 const relevantLink =
   /r[èe]glement|eligibil|éligibil|guideline|conditions|registration|submission|candidature|appel[- ]à[- ]projets/i;
 const topics = new Map([
-  ["funding", "cinéma financement appel à projets règlement"],
-  ["festivals", "festival film appel à films règlement"],
+  ["funding", "film funding call for projects rules appel à projets règlement"],
+  ["festivals", "film festival call for entries rules appel à films règlement"],
 ]);
 
 export class SourceInputError extends Error {}
@@ -17,7 +17,7 @@ function publicUrl(raw, base) {
   try {
     return canonicalUrl(raw, base);
   } catch {
-    throw new SourceInputError("Utilisez une URL HTTP(S) publique.");
+    throw new SourceInputError("Use a public HTTP(S) URL.");
   }
 }
 
@@ -74,17 +74,17 @@ export async function collectPublicPages(
         index === 0
       ) {
         throw new SourceInputError(
-          "La source doit rester sur un domaine public.",
+          "The source must stay on a public domain.",
         );
       }
       const cause =
         error instanceof IntelligenceError
           ? error.message
-          : "Le document public est indisponible.";
+          : "The public document is not available.";
       warnings.push(url.pathname + " · " + cause);
     }
   }
-  if (budget.aborted) warnings.push("Le délai de collecte est atteint.");
+  if (budget.aborted) warnings.push("The time limit for collection was reached.");
   return { pages, warnings };
 }
 
@@ -97,7 +97,7 @@ export async function discoverPublicSources(
   const terms = typeof raw === "string" ? raw.trim() : "";
   if (!topic || terms.length < 3 || terms.length > 240) {
     throw new SourceInputError(
-      "Saisissez entre 3 et 240 caractères de recherche publique.",
+      "Enter 3 to 240 characters of public search words.",
     );
   }
   const hits = await search(topic + " " + terms, signal);

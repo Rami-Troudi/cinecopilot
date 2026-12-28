@@ -166,7 +166,7 @@ export default function TerritoryMap({
         renderWorldCopies: false,
       });
     } catch {
-      // Les contrôles de couches et l’inspection restent disponibles sans WebGL.
+      // Layer controls and details still work without WebGL.
       const timer = window.setTimeout(() => setUnavailable(true), 0);
       return () => window.clearTimeout(timer);
     }
@@ -247,12 +247,12 @@ export default function TerritoryMap({
       <div
         ref={surface}
         className="territory-map-surface"
-        aria-label="Carte des couches territoriales et du repérage"
+        aria-label="Map of the territorial layers and the scouting list"
       />
       {unavailable && (
         <p role="status" className="territory-map-message">
-          Carte indisponible sur cet appareil. L’inspection et la logistique
-          restent accessibles.
+          The map is not available on this device. Details and logistics still
+          work.
         </p>
       )}
     </div>

@@ -1,11 +1,11 @@
 import { expect, test } from "@playwright/test";
 
-test("lance une recherche depuis l’accueil et renvoie des preuves", async ({
+test("starts a search from the home page and returns evidence", async ({
   page,
 }) => {
   await page.route("**/api/research", async (route) => {
     expect(route.request().postDataJSON()).toEqual({
-      command: "Cherche des festivals pour mon documentaire",
+      command: "Look for festivals for my documentary",
       mode: "festivals",
     });
     await route.fulfill({
@@ -27,21 +27,21 @@ test("lance une recherche depuis l’accueil et renvoie des preuves", async ({
   });
   await page.goto("/");
   await expect(
-    page.getByRole("button", { name: "Lieux", exact: true }),
+    page.getByRole("button", { name: "Locations", exact: true }),
   ).toBeVisible();
   await expect(
     page.getByRole("link", { name: "Production", exact: true }),
   ).toHaveCount(0);
-  await page.getByRole("button", { name: "Festivals et diffusion" }).click();
+  await page.getByRole("button", { name: "Festivals and distribution" }).click();
   await page
-    .getByLabel("Votre demande")
-    .fill("Cherche des festivals pour mon documentaire");
-  await page.getByRole("button", { name: "Lancer la recherche" }).click();
+    .getByLabel("Your request")
+    .fill("Look for festivals for my documentary");
+  await page.getByRole("button", { name: "Start the search" }).click();
   await expect(
     page.getByRole("heading", { name: "Visions du Réel" }),
   ).toBeVisible();
   await expect(
-    page.getByRole("link", { name: "Ouvrir la source" }),
+    page.getByRole("link", { name: "Open the source" }),
   ).toHaveAttribute(
     "href",
     "https://www.visionsdureel.ch/en/call-for-entries/",

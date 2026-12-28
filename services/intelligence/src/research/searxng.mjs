@@ -7,7 +7,7 @@ async function search(query, timeoutMs, parentSignal) {
     const url = new URL('/search', config.searxngUrl);
     url.searchParams.set('q', query);
     url.searchParams.set('format', 'json');
-    url.searchParams.set('language', 'fr');
+    url.searchParams.set('language', 'all');
     const response = await fetch(url, {
       headers: { accept: 'application/json' },
       redirect: 'error',

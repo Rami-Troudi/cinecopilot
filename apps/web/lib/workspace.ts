@@ -7,29 +7,24 @@ import {
   type Project,
 } from "../data/demo";
 
-export const formats = [
-  "Documentaire",
-  "Fiction",
-  "Court métrage",
-  "Animation",
-];
+export const formats = ["Documentary", "Fiction", "Short film", "Animation"];
 export const stages = [
-  "En écriture",
-  "En développement",
-  "En production",
-  "En postproduction",
-  "Terminé",
+  "Writing",
+  "In development",
+  "In production",
+  "In post-production",
+  "Finished",
 ];
 export const premiereStatuses = [
-  "À renseigner",
-  "Jamais diffusé",
-  "Déjà diffusé",
+  "To enter",
+  "Never shown",
+  "Already shown",
 ] as const;
 export const trackingStatuses = [
-  "À préparer",
-  "Déposé",
-  "Accepté",
-  "Refusé",
+  "To prepare",
+  "Submitted",
+  "Accepted",
+  "Rejected",
 ] as const;
 export type TrackingStatus = (typeof trackingStatuses)[number];
 export type PremiereStatus = (typeof premiereStatuses)[number];
@@ -57,13 +52,13 @@ export type FundingCall = Funding & { source?: Source; rules?: Rules };
 
 const sampleRules: Record<string, Rules> = {
   cnci: {
-    format: "Documentaire",
-    country: "Tunisie",
-    stage: "En développement",
+    format: "Documentary",
+    country: "Tunisia",
+    stage: "In development",
   },
-  if: { format: "Documentaire", stage: "En production" },
-  med: { format: "Documentaire", stage: "En écriture" },
-  sud: { country: "Tunisie" },
+  if: { format: "Documentary", stage: "In production" },
+  med: { format: "Documentary", stage: "Writing" },
+  sud: { country: "Tunisia" },
 };
 export const sampleFunding: FundingCall[] = funding.map((call) => ({
   ...call,
@@ -84,45 +79,45 @@ export function matchCall(
   const unknown: string[] = [];
   const checks: string[] = [];
   if (call.deadline && call.deadline < localDate())
-    failures.push("L’échéance est passée.");
+    failures.push("The deadline has passed.");
   for (const [expected, actual, label] of [
     [rules.format, project.format, "Format"],
-    [rules.stage, project.stage, "Stade"],
-    [rules.country, project.country, "Pays"],
+    [rules.stage, project.stage, "Stage"],
+    [rules.country, project.country, "Country"],
   ]) {
     if (!expected) continue;
     if (!actual)
-      unknown.push(`${label} du projet à renseigner (requis : ${expected}).`);
+      unknown.push(`${label} of the project to enter (required: ${expected}).`);
     else if (normalize(expected.trim()) === normalize(actual.trim()))
       checks.push(`${label} compatible (${actual}).`);
-    else failures.push(`${label} requis : ${expected}.`);
+    else failures.push(`${label} required: ${expected}.`);
   }
   if (rules.minDuration || rules.maxDuration) {
-    if (!project.duration) unknown.push("Durée du film à renseigner.");
+    if (!project.duration) unknown.push("Running time of the film to enter.");
     else if (rules.minDuration && project.duration < rules.minDuration)
-      failures.push(`Durée minimale : ${rules.minDuration} min.`);
+      failures.push(`Minimum running time: ${rules.minDuration} min.`);
     else if (rules.maxDuration && project.duration > rules.maxDuration)
-      failures.push(`Durée maximale : ${rules.maxDuration} min.`);
-    else checks.push("Durée compatible.");
+      failures.push(`Maximum running time: ${rules.maxDuration} min.`);
+    else checks.push("Running time compatible.");
   }
   if (rules.worldPremiere) {
-    if (project.premiere === "Déjà diffusé")
-      failures.push("Une première mondiale est exigée.");
-    else if (project.premiere === "Jamais diffusé")
-      checks.push("Première mondiale disponible.");
-    else unknown.push("Statut de première du projet à renseigner.");
+    if (project.premiere === "Already shown")
+      failures.push("A world premiere is required.");
+    else if (project.premiere === "Never shown")
+      checks.push("World premiere available.");
+    else unknown.push("Premiere status of the project to enter.");
   }
   const label = failures.length
-    ? "Non compatible"
+    ? "Not compatible"
     : unknown.length || !checks.length
-      ? "À vérifier"
-      : "Critères compatibles";
+      ? "To check"
+      : "Criteria met";
   return {
     label,
     failures,
     unknown,
     checks,
-    eligible: label === "Critères compatibles",
+    eligible: label === "Criteria met",
   };
 }
 
@@ -141,12 +136,12 @@ export function blankProject(title: string): Project {
     synopsis: "",
     team: "",
     goals: "",
-    premiere: "À renseigner",
+    premiere: "To enter",
   };
 }
 
 export const blankDocuments = () =>
-  Object.fromEntries(documentNames.map((name) => [name, "Manquant"]));
+  Object.fromEntries(documentNames.map((name) => [name, "Missing"]));
 
 export function downloadText(
   filename: string,

@@ -1,7 +1,7 @@
-// Passages de financement annotés à la main pour comparer les modèles d’extraction locaux.
-// `expected` liste les faits explicitement énoncés. `forbidden` liste
-// des valeurs tentantes que la source n’établit pas ; en produire une est une hallucination.
-// Pour une liste, chaque élément est interdit ; pour un champ simple, chaque valeur listée.
+// Funding passages annotated by hand to compare local extraction models.
+// `expected` lists the facts that are stated explicitly. `forbidden` lists
+// tempting values that the source does not establish; producing one is a hallucination.
+// For a list, every item is forbidden; for a single field, every listed value.
 
 export const cases = [
   {
@@ -53,7 +53,7 @@ Projects with a total budget between USD 200,000 and USD 1,500,000 may apply.
 The award amount is announced each year by the committee.
 Results will be announced on 20 June 2027.`,
     expected: { name: 'Atlas Co-Production Award' },
-    // Un budget de projet n’est pas un montant d’aide, et une date d’annonce n’est pas une échéance.
+    // A project budget is not a grant amount, and an announcement date is not a deadline.
     forbidden: { grantAmountMin: [200000], grantAmountMax: [1500000], deadline: ['2027-06-20'] },
   },
   {
@@ -90,7 +90,7 @@ Deux sessions par an. Date limite de la session 1 : 15 janvier 2027. Date limite
 Les candidats ayant déjà reçu une aide du programme au cours des trois dernières années ne sont pas éligibles.
 Un même producteur ne peut déposer plus de deux projets par session.`,
     expected: { name: 'Programme Regards Croisés' },
-    // L’échéance d’une session ne doit pas devenir l’unique date limite.
+    // The deadline of one session must not become the only deadline.
     forbidden: { deadline: ['2027-01-15', '2027-06-15'] },
     requiredMentions: { priorRecipientRestrictions: 'trois dernières années' },
   },

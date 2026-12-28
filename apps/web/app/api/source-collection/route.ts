@@ -11,12 +11,12 @@ let activeCollections = 0;
 export async function POST(request: Request) {
   if (!isResearchRequest(request))
     return Response.json(
-      { error: "La collecte doit être lancée depuis Agora." },
+      { error: "Collection must be started from Agora." },
       { status: 403 },
     );
   if (activeCollections >= 3)
     return Response.json(
-      { error: "Collecte occupée. Réessayez dans quelques secondes." },
+      { error: "Collection is busy. Try again in a few seconds." },
       { status: 429 },
     );
   activeCollections++;
@@ -28,7 +28,7 @@ export async function POST(request: Request) {
   } catch (error) {
     return researchError(
       error,
-      "La collecte n’a pas abouti. Vérifiez l’URL ou saisissez l’extrait manuellement.",
+      "Collection did not succeed. Check the URL or enter the excerpt by hand.",
       502,
     );
   } finally {

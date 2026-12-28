@@ -11,12 +11,12 @@ let active = 0;
 export async function POST(request: Request) {
   if (!isResearchRequest(request))
     return Response.json(
-      { error: "Lancez la recherche depuis Agora." },
+      { error: "Start the search from Agora." },
       { status: 403 },
     );
   if (active >= 2)
     return Response.json(
-      { error: "Recherche occupée. Réessayez dans un instant." },
+      { error: "Search is busy. Try again in a moment." },
       { status: 429 },
     );
   active++;
@@ -31,7 +31,7 @@ export async function POST(request: Request) {
   } catch (error) {
     return researchError(
       error,
-      "La recherche n’a pas abouti. Réessayez avec une demande plus précise.",
+      "The search did not succeed. Try again with a more precise request.",
       502,
     );
   } finally {

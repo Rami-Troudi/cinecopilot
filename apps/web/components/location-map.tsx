@@ -134,7 +134,7 @@ export function LocationMap({
         el.type = "button";
         el.className =
           "map-marker " + (selected === location.id ? "selected" : "");
-        el.setAttribute("aria-label", "Sélectionner " + location.name);
+        el.setAttribute("aria-label", "Select " + location.name);
         el.innerHTML =
           '<span class="pin"></span><span class="marker-label"></span>';
         el.querySelector(".marker-label")!.textContent = location.name;
@@ -157,12 +157,12 @@ export function LocationMap({
       <div
         ref={node}
         className="map-canvas"
-        aria-label="Carte interactive des lieux de tournage"
+        aria-label="Interactive map of filming locations"
       />
       {error && (
         <div className="map-warning" role="status">
-          Fond détaillé indisponible. Les lieux restent accessibles dans la
-          liste.
+          The detailed background is not available. The locations are still in
+          the list.
         </div>
       )}
     </div>

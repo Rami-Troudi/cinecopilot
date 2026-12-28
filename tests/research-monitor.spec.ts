@@ -6,14 +6,14 @@ const document = (url: string, checksum: string, excerpt: string) => ({
   url,
   checksum: checksum.repeat(64),
   excerpt,
-  title: url === source ? "Appel à films" : "Règlement officiel",
+  title: url === source ? "Call for films" : "Official rules",
   retrievedAt: "2026-11-15T08:00:00.000Z",
 });
 
-test("garde la référence après rechargement et signale le document modifié après une nouvelle tentative", async ({
+test("keeps the reference after a reload and reports the changed document after a new attempt", async ({
   page,
 }) => {
-  const program = document(source, "a", "Appel à films ouvert.");
+  const program = document(source, "a", "Call for films open.");
   let attempt = 0;
   await page.route("**/api/source-monitor", async (route) => {
     expect(route.request().postDataJSON()).toEqual({ url: source });
@@ -22,7 +22,7 @@ test("garde la référence après rechargement et signale le document modifié a
       await route.fulfill({
         json: {
           pages: [program],
-          warnings: ["Le règlement est indisponible."],
+          warnings: ["The rules are not available."],
         },
       });
       return;
@@ -32,60 +32,60 @@ test("garde la référence après rechargement et signale le document modifié a
         pages: [
           program,
           attempt === 1
-            ? document(regulation, "b", "Date limite 3 mai.")
-            : document(regulation, "c", "Date limite 6 mai."),
+            ? document(regulation, "b", "Deadline 3 May.")
+            : document(regulation, "c", "Deadline 6 May."),
         ],
         warnings: [],
       },
     });
   });
   await page.goto("/veille");
-  await page.getByLabel("Nom de la source").fill("Festival de la médina");
-  await page.getByLabel("URL publique").fill(source);
-  await page.getByRole("button", { name: "Suivre la source" }).click();
-  const tracked = page.getByRole("article", { name: "Festival de la médina" });
-  await tracked.getByRole("button", { name: "Vérifier", exact: true }).click();
+  await page.getByLabel("Source name").fill("Medina festival");
+  await page.getByLabel("Public URL").fill(source);
+  await page.getByRole("button", { name: "Follow the source" }).click();
+  const tracked = page.getByRole("article", { name: "Medina festival" });
+  await tracked.getByRole("button", { name: "Check", exact: true }).click();
   await expect(
     tracked
-      .getByText("Première collecte", { exact: true })
+      .getByText("First collection", { exact: true })
       .filter({ visible: true }),
   ).toBeVisible();
   await page.reload();
-  await tracked.getByRole("button", { name: "Vérifier", exact: true }).click();
+  await tracked.getByRole("button", { name: "Check", exact: true }).click();
   await expect(
     tracked
-      .getByText("Collecte partielle", { exact: true })
+      .getByText("Partial collection", { exact: true })
       .filter({ visible: true }),
   ).toBeVisible();
   await expect(
     tracked
-      .getByText("Le règlement est indisponible.")
+      .getByText("The rules are not available.")
       .filter({ visible: true }),
   ).toBeVisible();
-  await tracked.getByRole("button", { name: "Réessayer" }).click();
+  await tracked.getByRole("button", { name: "Try again" }).click();
   await expect(
     tracked
-      .getByText("Changement détecté", { exact: true })
+      .getByText("Change detected", { exact: true })
       .filter({ visible: true }),
   ).toBeVisible();
-  await expect(page.getByText("1 changement à consulter")).toBeVisible();
+  await expect(page.getByText("1 change to review")).toBeVisible();
   await expect(
-    tracked.getByText("Document modifié", { exact: true }),
+    tracked.getByText("Document changed", { exact: true }),
   ).toBeVisible();
-  await tracked.getByText(/Documents relevés/).click();
-  await expect(tracked.getByText("Date limite 6 mai.")).toBeVisible();
+  await tracked.getByText(/Documents found/).click();
+  await expect(tracked.getByText("Deadline 6 May.")).toBeVisible();
   await page
-    .getByRole("button", { name: "Marquer les alertes comme lues" })
+    .getByRole("button", { name: "Mark the alerts as read" })
     .click();
   await page.reload();
-  await expect(page.getByText("1 changement à consulter")).toHaveCount(0);
-  await tracked.getByText(/Historique des vérifications/).click();
+  await expect(page.getByText("1 change to review")).toHaveCount(0);
+  await tracked.getByText(/Check history/).click();
   await expect(
-    tracked.getByText("Collecte partielle", { exact: true }),
+    tracked.getByText("Partial collection", { exact: true }),
   ).toBeVisible();
 });
 
-test("la route de veille refuse les requêtes d’autres origines et les URL bloquées", async ({
+test("the monitoring route refuses requests from other origins and blocked URLs", async ({
   request,
   baseURL,
 }) => {

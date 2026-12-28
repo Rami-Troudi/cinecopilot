@@ -1,13 +1,15 @@
-# Financements · application locale
+# Funding in the local application
 
-Sur la page **Financements**, le sélecteur **Projet de financement** permet d’ouvrir
-**Les Voix de Carthage**. Le projet appartient à la base Prisma et les évaluations
-utilisent des sources officielles. Le mode **Catalogue local** ouvre les fiches enregistrées dans le navigateur et des exemples signalés. Il peut collecter un extrait public pour revue et fonctionne sans modèle IA.
+On the **Funding** page, the **Funding project** selector opens **Les Voix de
+Carthage**. The project lives in the Prisma database and its assessments use
+official sources. The **Local catalogue** mode opens the records saved in the
+browser and examples that are marked as such. It can collect a public extract for
+review and works without an AI model.
 
-## Lancer l’application sous PowerShell
+## Run the application with PowerShell
 
-Depuis la racine du dépôt, installer les dépendances et préparer une base SQLite
-temporaire avec les cinq évaluations issues de la capture officielle de Phase 5.
+From the root of the repository, install the dependencies and prepare a temporary
+SQLite database with the five assessments from the official Phase 5 capture.
 
 ```powershell
 npm ci
@@ -21,57 +23,56 @@ $env:FUNDING_ANALYSIS_TIMEOUT_MS = '960000'
 node apps/api/dist/main.js
 ```
 
-Pour conserver les résultats après un redémarrage, relancer NestJS avec le même
-`DATABASE_URL`. Relancer l’import crée une autre base et de nouveaux identifiants.
-Pour une base neuve sans la capture, utiliser `node scripts/prisma.cjs migrate deploy`
-depuis `apps/api` et y créer le projet Prisma avant d’utiliser le sélecteur.
+To keep the results after a restart, start NestJS again with the same
+`DATABASE_URL`. Running the import again creates another database with new ids. For
+a new database without the capture, run `node scripts/prisma.cjs migrate deploy`
+from `apps/api` and create the Prisma project in it before you use the selector.
 
-Dans un deuxième terminal, à la racine du dépôt, démarrer Next.js.
+In a second terminal, at the root of the repository, start Next.js.
 
 ```powershell
 $env:CINE_API_URL = 'http://127.0.0.1:3001'
 npm run dev:web
 ```
 
-Si l’API utilise `CINE_WRITE_TOKEN`, configurer la même variable dans les deux
-terminaux. Elle reste côté serveur. Ouvrir
-[Financements · Les Voix de Carthage](http://127.0.0.1:3000/financements?project=les-voix-de-carthage).
+If the API uses `CINE_WRITE_TOKEN`, set the same variable in both terminals. It
+stays on the server side. Open
+[Funding, Les Voix de Carthage](http://127.0.0.1:3000/financements?project=les-voix-de-carthage).
 
-### Consulter une capture hors ligne
+### Read a capture offline
 
-La consultation des cinq évaluations et de leur historique fonctionne avec
-Next.js, NestJS et la base SQLite. Dans le dossier IDFA IBF Europe, ouvrir la
-condition de stade pour comparer **Développement** et **Post-production**. Dans
-le dossier EACEA, ouvrir la preuve du règlement à la page 12, puis répondre
-**Télévision**, **Oui** pour le documentaire de création et **Oui** pour l’activité
-de production. Après réévaluation, le critère de durée indique **Satisfaite**
-(72 min pour 50 min requises). L’éligibilité reste **À vérifier** parce que la liste
-des conditions obligatoires est incomplète. Le menu d’historique donne accès à
-l’évaluation initiale, et la dernière évaluation reste visible après actualisation.
+Reading the five assessments and their history works with Next.js, NestJS and the
+SQLite database. In the IDFA IBF Europe file, open the stage condition to compare
+**Development** and **Post-production**. In the EACEA file, open the evidence from
+page 12 of the guidelines, then answer **Television**, **Yes** for the creative
+documentary and **Yes** for the production activity. After the reassessment, the
+running time criterion shows **Met** (72 minutes for the 50 required). Eligibility
+stays **To check** because the list of mandatory conditions is incomplete. The
+history menu opens the first assessment, and the latest one stays visible after a
+reload.
 
-L’API limite la réutilisation à 24 heures après la collecte des documents. Si la
-capture a dépassé ce délai, lancer une nouvelle recherche ou réimporter la capture
-avec `npm run demo:funding -w @cine/api --silent -- --answered` et utiliser le
-`databaseUrl` retourné. Cette option importe une simulation des trois réponses
-à la date de capture et permet de comparer les deux évaluations archivées dans
-l’historique. Les réponses simulées ne constituent pas des renseignements vérifiés
-sur le candidat.
+The API only allows reuse for 24 hours after the documents were collected. If the
+capture is older, start a new search or import the capture again with
+`npm run demo:funding -w @cine/api --silent -- --answered` and use the
+`databaseUrl` it returns. This option imports a simulation of the three answers at
+the date of the capture, so that the two archived assessments can be compared in the
+history. The simulated answers are not verified information about the applicant.
 
-### Lancer la recherche réelle avec Qwen et SearXNG
+### Run the real search with Qwen and SearXNG
 
-Ollama et SearXNG s’installent nativement sous Windows, sans Docker ni WSL. Les
-deux scripts placent le code, les modèles et les caches sur D: par défaut et
-n’écoutent que sur la boucle locale (Ollama avec `OLLAMA_NO_CLOUD=1`).
+Ollama and SearXNG are installed natively on Windows, without Docker or WSL. Both
+scripts put the code, the models and the caches on D: by default and only listen on
+the loopback interface (Ollama with `OLLAMA_NO_CLOUD=1`).
 
 ```powershell
-.scriptsstart-ollama.ps1 -Pull qwen3.5:9b
-.scriptsstart-searxng.ps1
+.\scripts\start-ollama.ps1 -Pull qwen3.5:9b
+.\scripts\start-searxng.ps1
 (Invoke-RestMethod http://127.0.0.1:11434/api/tags).models.name
 (Invoke-RestMethod 'http://127.0.0.1:8080/search?q=fonds+cinema+documentaire+Tunisie&format=json').results.Count
 ```
 
-Dans un troisième terminal, lancer Intelligence Engine avec une fenêtre de
-8 192 jetons et un délai global compatible avec une analyse complète.
+In a third terminal, start the Intelligence service with a window of 8,192 tokens
+and a global time limit that leaves room for a full analysis.
 
 ```powershell
 $env:HOST = '127.0.0.1'
@@ -84,33 +85,32 @@ $env:FUNDING_OLLAMA_CONTEXT_TOKENS = '8192'
 npm run start -w @cine/intelligence
 ```
 
-Vérifier `Invoke-RestMethod http://127.0.0.1:3100/health`, puis cliquer sur
-**Rechercher des financements**. La recherche s’exécute en arrière-plan. Le suivi
-reprend après rechargement du même onglet. Les résultats partiels restent
-consultables et un échec laisse les évaluations précédentes disponibles.
+Check `Invoke-RestMethod http://127.0.0.1:3100/health`, then click **Search for
+funding**. The search runs in the background. Tracking resumes after the same tab is
+reloaded. Partial results can still be read, and a failure leaves the earlier
+assessments available.
 
-## Contrat côté navigateur
+## Contract on the browser side
 
-Next.js transmet les requêtes au projet MVP `les-voix-de-carthage` via le serveur
-local. La passerelle accepte uniquement les opérations ci-dessous, le domaine de
-boucle locale et les requêtes de même origine dans le navigateur.
+Next.js passes requests to the MVP project `les-voix-de-carthage` through the local
+server. The gateway only accepts the operations below, the loopback domain and
+same-origin requests from the browser.
 
-| Interface Next.js | Route NestJS sous `/api/projects/les-voix-de-carthage` |
+| Next.js interface | NestJS route under `/api/projects/les-voix-de-carthage` |
 | --- | --- |
-| `GET /api/funding/project` | `GET` sur le projet |
+| `GET /api/funding/project` | `GET` on the project |
 | `POST /api/funding/runs` | `POST /funding-runs` |
 | `GET /api/funding/runs/:id` | `GET /funding-runs/:runId` |
 | `GET /api/funding/opportunities` | `GET /funding-opportunities` |
 | `GET /api/funding/opportunities/:id` | `GET /funding-opportunities/:id` |
-| `GET /api/funding/opportunities?history=1&callId=:callId` | Même requête d’historique sur la route de liste |
+| `GET /api/funding/opportunities?history=1&callId=:callId` | The same history request on the list route |
 
-Le schéma complet, les états de file, les erreurs et les règles de fraîcheur
-figurent dans le [contrat de l’API](../api/FUNDING_HANDOFF.md).
-Ce MVP utilise un seul projet Prisma exposé à un utilisateur local. Il ne
-dispose pas d’identité multi-utilisateur ni d’autorisations par propriétaire.
-La recherche dépend des sites officiels et peut prendre plusieurs minutes.
+The full schema, the queue states, the errors and the freshness rules are in the
+[API contract](../api/FUNDING_HANDOFF.md). This MVP uses a single Prisma project,
+open to one local user. It has no multi-user identity and no permissions per owner.
+The search depends on the official websites and can take several minutes.
 
-## Vérifier les parcours
+## Check the flows
 
 ```powershell
 npx playwright install chromium
@@ -121,21 +121,21 @@ npm run test --workspaces --if-present
 npm test
 ```
 
-Le test de réévaluation modifie la base de démonstration. Utiliser un import
-initial encore dans la fenêtre de 24 heures. Arrêter Intelligence Engine, Ollama
-et SearXNG pour vérifier la réévaluation hors ligne et la conservation des cinq
-évaluations si une nouvelle recherche échoue.
+The reassessment test changes the demo database. Use a first import that is still
+inside the 24-hour window. Stop the Intelligence service, Ollama and SearXNG to
+check the offline reassessment, and that the five assessments are kept when a new
+search fails.
 
 ```powershell
 $env:CINE_FUNDING_E2E = '1'
 $env:CINE_FUNDING_SCREENSHOTS = Join-Path $env:TEMP 'cinecopilot-funding-screenshots'
-npx playwright test tests/funding.spec.ts --grep-invert 'lance une recherche réelle'
+npx playwright test tests/funding.spec.ts --grep-invert 'starts a real search'
 ```
 
-Pour tester une recherche réelle avec les services démarrés, lancer ensuite le
-cas de test dédié. Il ajoute ses évaluations à la même base.
+To test a real search with the services running, run the dedicated test next. It adds
+its assessments to the same database.
 
 ```powershell
 $env:CINE_FUNDING_LIVE = '1'
-npx playwright test tests/funding.spec.ts -g 'lance une recherche réelle'
+npx playwright test tests/funding.spec.ts -g 'starts a real search'
 ```

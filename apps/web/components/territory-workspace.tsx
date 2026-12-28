@@ -27,7 +27,7 @@ const TerritoryMap = dynamic(() => import("./territory-map"), {
   loading: () => (
     <div className="territory-map-frame">
       <p role="status" className="territory-map-message">
-        Chargement de la carte…
+        Loading the map…
       </p>
     </div>
   ),
@@ -58,7 +58,7 @@ function LayerImport({
     const release = field(form, "release");
     const url = field(form, "url");
     if (!name || !source || !rights) {
-      setError("Renseignez le nom, la source et les droits d’usage.");
+      setError("Enter the name, the source and the usage rights.");
       return;
     }
     if (url) {
@@ -71,9 +71,7 @@ function LayerImport({
         )
           throw new Error();
       } catch {
-        setError(
-          "Saisissez une URL de source HTTP ou HTTPS sans identifiants.",
-        );
+        setError("Enter an HTTP or HTTPS source URL without credentials.");
         return;
       }
     }
@@ -82,7 +80,7 @@ function LayerImport({
       !file.size ||
       file.size > maxTerritoryFileBytes
     ) {
-      setError("Sélectionnez un fichier GeoJSON de 8 Mio maximum.");
+      setError("Select a GeoJSON file of 8 MiB at most.");
       return;
     }
     setBusy(true);
@@ -93,14 +91,14 @@ function LayerImport({
         rights,
         url: url || undefined,
         release: release || undefined,
-        note: "Provenance déclarée lors de l’import.",
+        note: "Origin declared at import.",
       });
       onImport(layer);
     } catch (reason) {
       setError(
         reason instanceof Error
           ? reason.message
-          : "Impossible de lire cette couche.",
+          : "This layer could not be read.",
       );
     } finally {
       setBusy(false);
@@ -110,12 +108,12 @@ function LayerImport({
   return (
     <form className="territory-form" onSubmit={submit}>
       <p>
-        FeatureCollection WGS84 (longitude, latitude). Points, lignes et
-        polygones, simples ou multiples. Fichier traité dans le navigateur et
-        conservé le temps de cette page.
+        WGS84 FeatureCollection (longitude, latitude). Points, lines and
+        polygons, single or multiple. The file is processed in the browser and
+        kept as long as this page is open.
       </p>
       <label>
-        Fichier GeoJSON
+        GeoJSON file
         <input
           name="file"
           type="file"
@@ -124,23 +122,23 @@ function LayerImport({
         />
       </label>
       <label>
-        Nom de la couche
+        Layer name
         <input name="name" maxLength={120} required />
       </label>
       <label>
-        Source ou organisme
+        Source or organisation
         <input name="source" maxLength={200} required />
       </label>
       <label>
-        Licence ou droits d’usage
+        Licence or usage rights
         <input name="rights" maxLength={200} required />
       </label>
       <label>
-        URL de la source (facultatif)
+        Source URL (optional)
         <input name="url" type="url" maxLength={2000} />
       </label>
       <label>
-        Date ou version (facultatif)
+        Date or version (optional)
         <input name="release" maxLength={100} />
       </label>
       {error && (
@@ -149,7 +147,7 @@ function LayerImport({
         </p>
       )}
       <button className="button primary" disabled={busy}>
-        {busy ? "Lecture…" : "Ajouter la couche"}
+        {busy ? "Reading…" : "Add the layer"}
       </button>
     </form>
   );
@@ -258,9 +256,9 @@ export function TerritoryWorkspace() {
 
   function addLayer(layer: TerritoryLayer) {
     if (imports.some((item) => item.id === layer.id))
-      throw new Error("Ce fichier est déjà présent dans les couches.");
+      throw new Error("This file is already among the layers.");
     if (imports.length >= maxImports)
-      throw new Error("Retirez une couche avant d’en importer une autre.");
+      throw new Error("Remove a layer before you import another one.");
     setImports((current) => [...current, layer]);
     setSelection({ layerId: layer.id, index: 0 });
     setView({ geometry: layer.features[0].geometry });
@@ -278,14 +276,14 @@ export function TerritoryWorkspace() {
     <div className="page-content territory-page">
       <div className="page-heading">
         <div>
-          <h2>Territoire et logistique</h2>
+          <h2>Territory and logistics</h2>
           <p>
-            {project.title} · Couches de référence et services autour des lieux
-            de tournage.
+            {project.title} · Reference layers and services around the filming
+            locations.
           </p>
         </div>
         <Link className="button" href="/carte">
-          Retour aux lieux
+          Back to locations
         </Link>
       </div>
       <div className="territory-layout">
@@ -293,15 +291,15 @@ export function TerritoryWorkspace() {
           className="territory-card territory-layer-panel"
           aria-labelledby="territory-layers"
         >
-          <h3 id="territory-layers">Couches</h3>
+          <h3 id="territory-layers">Layers</h3>
           {!governorates &&
             (governorateError ? (
               <p className="territory-error" role="status">
-                La couche de référence est indisponible ou son empreinte ne
-                correspond pas.
+                The reference layer is not available or its fingerprint does not
+                match.
               </p>
             ) : (
-              <p role="status">Chargement des gouvernorats…</p>
+              <p role="status">Loading the governorates…</p>
             ))}
           {layers.map((layer) => (
             <article className="territory-layer" key={layer.id}>
@@ -321,26 +319,26 @@ export function TerritoryWorkspace() {
               </label>
               <p>
                 {layer.features.length}{" "}
-                {layer.features.length === 1 ? "entité" : "entités"} ·{" "}
+                {layer.features.length === 1 ? "feature" : "features"} ·{" "}
                 {layer.evidence.source}
               </p>
               <div className="territory-layer-actions">
                 <button
                   className="button"
                   type="button"
-                  aria-label={`Inspecter ${layer.evidence.name}`}
+                  aria-label={`Inspect ${layer.evidence.name}`}
                   onClick={() => setSelection({ layerId: layer.id, index: 0 })}
                 >
-                  Inspecter
+                  Inspect
                 </button>
                 {layer.id !== "governorates" && (
                   <button
                     className="button"
                     type="button"
-                    aria-label={`Retirer ${layer.evidence.name}`}
+                    aria-label={`Remove ${layer.evidence.name}`}
                     onClick={() => removeLayer(layer.id)}
                   >
-                    Retirer
+                    Remove
                   </button>
                 )}
               </div>
@@ -353,17 +351,14 @@ export function TerritoryWorkspace() {
             disabled={!showImport && imports.length >= maxImports}
             onClick={() => setShowImport((value) => !value)}
           >
-            {showImport ? "Fermer l’import" : "Importer une couche GeoJSON"}
+            {showImport ? "Close the import" : "Import a GeoJSON layer"}
           </button>
           {showImport && <LayerImport onImport={addLayer} />}
           {imports.length >= maxImports && (
-            <p>Retirez une couche pour en ajouter une autre.</p>
+            <p>Remove a layer to add another one.</p>
           )}
         </section>
-        <section
-          className="territory-map-section"
-          aria-label="Carte du territoire"
-        >
+        <section className="territory-map-section" aria-label="Territory map">
           <TerritoryMap
             data={visibleData}
             scouts={scoutData}
@@ -375,17 +370,18 @@ export function TerritoryWorkspace() {
           <div className="territory-legend">
             <span>
               <i className="territory-symbol scout-symbol" />
-              Repérages du projet
+              Project scouting list
             </span>
             {imports.some((layer) => !hiddenIds.includes(layer.id)) && (
               <span>
                 <i className="territory-symbol import-symbol" />
-                Données importées
+                Imported data
               </span>
             )}
             {logisticsData.features.length > 0 && (
               <span>
-                <i className="territory-symbol link-symbol" />À vol d’oiseau
+                <i className="territory-symbol link-symbol" />
+                Straight line
               </span>
             )}
             {governorates && !hiddenIds.includes(governorates.id) && (
@@ -408,7 +404,7 @@ export function TerritoryWorkspace() {
             <>
               <h4>{selectedLayer.evidence.name}</h4>
               <label>
-                Entité
+                Feature
                 <select
                   value={selection.index}
                   onChange={(event) =>
@@ -435,16 +431,16 @@ export function TerritoryWorkspace() {
                   setView({ geometry: selectedFeature.geometry });
                 }}
               >
-                Centrer sur l’entité
+                Centre on the feature
               </button>
               <dl>
-                <dt>Géométrie</dt>
+                <dt>Geometry</dt>
                 <dd>{selectedFeature.geometry.type}</dd>
                 {Object.entries(
                   selectedLayer.id === "governorates"
                     ? {
-                        "Code ISO": selectedFeature.properties.shapeISO,
-                        "Identifiant geoBoundaries":
+                        "ISO code": selectedFeature.properties.shapeISO,
+                        "geoBoundaries identifier":
                           selectedFeature.properties.shapeID,
                       }
                     : selectedFeature.properties,
@@ -453,20 +449,20 @@ export function TerritoryWorkspace() {
                   .map(([name, value]) => (
                     <div key={name}>
                       <dt>{name}</dt>
-                      <dd>{value == null ? "Non renseigné" : String(value)}</dd>
+                      <dd>{value == null ? "Not entered" : String(value)}</dd>
                     </div>
                   ))}
               </dl>
               <details className="territory-evidence" open>
-                <summary>Provenance</summary>
+                <summary>Origin</summary>
                 <dl>
                   <dt>Source</dt>
                   <dd>{selectedLayer.evidence.source}</dd>
                   <dt>Date / version</dt>
-                  <dd>{selectedLayer.evidence.release ?? "Non renseignée"}</dd>
-                  <dt>Droits d’usage</dt>
+                  <dd>{selectedLayer.evidence.release ?? "Not entered"}</dd>
+                  <dt>Usage rights</dt>
                   <dd>{selectedLayer.evidence.rights}</dd>
-                  <dt>Empreinte SHA-256</dt>
+                  <dt>SHA-256 fingerprint</dt>
                   <dd className="territory-hash">{selectedLayer.sha256}</dd>
                 </dl>
                 {selectedLayer.evidence.note && (
@@ -479,13 +475,13 @@ export function TerritoryWorkspace() {
                     target="_blank"
                     rel="noreferrer"
                   >
-                    Consulter la source
+                    Open the source
                   </a>
                 )}
               </details>
             </>
           ) : (
-            <p>Sélectionnez une entité sur la carte ou dans une couche.</p>
+            <p>Select a feature on the map or in a layer.</p>
           )}
         </section>
       </div>
@@ -493,14 +489,14 @@ export function TerritoryWorkspace() {
         className="territory-card territory-logistics"
         aria-labelledby="territory-logistics"
       >
-        <h3 id="territory-logistics">Logistique du projet</h3>
+        <h3 id="territory-logistics">Project logistics</h3>
         <p>
-          Pour chaque repérage, le point de service le plus proche à vol
-          d’oiseau, en distance géodésique. Les temps de trajet et l’accès
-          routier restent à vérifier.
+          For each scouted location, the nearest service point in a straight
+          line, as a geodesic distance. Travel times and road access still have
+          to be checked.
         </p>
         <label>
-          Couche de services
+          Service layer
           <select
             value={serviceId}
             onChange={(event) => setServiceId(event.target.value)}
@@ -508,8 +504,8 @@ export function TerritoryWorkspace() {
           >
             <option value="">
               {serviceLayers.length
-                ? "Choisir une couche"
-                : "Importer une couche avec des points"}
+                ? "Choose a layer"
+                : "Import a layer with points"}
             </option>
             {serviceLayers.map((layer) => (
               <option key={layer.id} value={layer.id}>
@@ -520,9 +516,9 @@ export function TerritoryWorkspace() {
         </label>
         {hydrated && !scouts.length && (
           <p>
-            Ajoutez des lieux au repérage depuis la{" "}
+            Add locations to the scouting list from the{" "}
             <Link className="territory-source-link" href="/carte">
-              carte du projet
+              project map
             </Link>
             .
           </p>
@@ -532,8 +528,8 @@ export function TerritoryWorkspace() {
             <table>
               <thead>
                 <tr>
-                  <th scope="col">Lieu repéré</th>
-                  <th scope="col">Service le plus proche</th>
+                  <th scope="col">Scouted location</th>
+                  <th scope="col">Nearest service</th>
                   <th scope="col">Distance</th>
                 </tr>
               </thead>

@@ -1,1 +1,8 @@
-export default function Loading(){return <div className="page-content" role="status"><div className="loading-skeleton"/><p>Préparation de votre espace…</p></div>;}
+export default function Loading() {
+  return (
+    <div className="page-content" role="status">
+      <div className="loading-skeleton" />
+      <p>Preparing your workspace…</p>
+    </div>
+  );
+}

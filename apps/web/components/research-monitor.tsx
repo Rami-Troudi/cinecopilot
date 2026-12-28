@@ -30,16 +30,16 @@ import {
 import styles from "./research-monitor.module.css";
 
 const statusLabels: Record<CheckStatus, string> = {
-  baseline: "Première collecte",
-  unchanged: "Aucun changement",
-  changed: "Changement détecté",
-  partial: "Collecte partielle",
-  failed: "Collecte impossible",
+  baseline: "First collection",
+  unchanged: "No change",
+  changed: "Change detected",
+  partial: "Partial collection",
+  failed: "Collection failed",
 };
 const triggerLabels: Record<CheckTrigger, string> = {
-  manual: "Manuelle",
-  retry: "Nouvelle tentative",
-  automatic: "Automatique",
+  manual: "By hand",
+  retry: "New attempt",
+  automatic: "Automatic",
 };
 const dateFormat = new Intl.DateTimeFormat("fr-TN", {
   dateStyle: "short",
@@ -87,12 +87,12 @@ function SourceCard({
           </a>
         </div>
         <span className={styles.status} data-state={latest?.status}>
-          {latest ? statusLabels[latest.status] : "Jamais vérifiée"}
+          {latest ? statusLabels[latest.status] : "Never checked"}
         </span>
       </div>
       {latest && (
         <p className={styles.quiet}>
-          Vérifiée le <LocalTime value={latest.completedAt} />
+          Checked on <LocalTime value={latest.completedAt} />
         </p>
       )}
       {latest?.warnings.map((warning, index) => (
@@ -105,9 +105,7 @@ function SourceCard({
           {run.changes.map((change) => (
             <li key={change.url}>
               <span>
-                {change.kind === "added"
-                  ? "Nouveau document"
-                  : "Document modifié"}
+                {change.kind === "added" ? "New document" : "Document changed"}
               </span>
               <a
                 className={styles.link}
@@ -124,7 +122,7 @@ function SourceCard({
       ))}
       {source.documents.length > 0 && (
         <details className={styles.details}>
-          <summary>Documents relevés ({source.documents.length})</summary>
+          <summary>Documents found ({source.documents.length})</summary>
           <ul className={styles.documentList}>
             {source.documents.map((item) => (
               <li key={item.url}>
@@ -138,7 +136,7 @@ function SourceCard({
                 </a>
                 {item.excerpt && <p>{item.excerpt}</p>}
                 <small title={item.checksum}>
-                  Relevé le <LocalTime value={item.retrievedAt} /> · SHA-256{" "}
+                  Found on <LocalTime value={item.retrievedAt} /> · SHA-256{" "}
                   {item.checksum.slice(0, 12)}
                 </small>
               </li>
@@ -148,7 +146,7 @@ function SourceCard({
       )}
       {source.runs.length > 0 && (
         <details className={styles.details}>
-          <summary>Historique des vérifications ({source.runs.length})</summary>
+          <summary>Check history ({source.runs.length})</summary>
           <ol className={styles.history}>
             {source.runs.map((run, index) => (
               <li key={index}>
@@ -166,8 +164,8 @@ function SourceCard({
                 {run.changes.map((change) => (
                   <p key={change.url}>
                     {change.kind === "added"
-                      ? "Nouveau document"
-                      : "Document modifié"}{" "}
+                      ? "New document"
+                      : "Document changed"}{" "}
                     ·{" "}
                     <a
                       className={styles.link}
@@ -193,10 +191,10 @@ function SourceCard({
         >
           <RefreshCw aria-hidden size={15} />{" "}
           {checkedUrl === source.url
-            ? "Vérification…"
+            ? "Checking…"
             : problem
-              ? "Réessayer"
-              : "Vérifier"}
+              ? "Try again"
+              : "Check"}
         </button>
         <button
           className={styles.remove}
@@ -204,7 +202,7 @@ function SourceCard({
           disabled={checkedUrl === source.url}
           onClick={onRemove}
         >
-          Arrêter le suivi
+          Stop following
         </button>
       </div>
     </article>
@@ -257,15 +255,13 @@ export function ResearchMonitor() {
             });
             const data = await response.json();
             if (!response.ok)
-              throw new Error(data.error || "Vérification indisponible.");
+              throw new Error(data.error || "Check not available.");
             result = data;
           } catch (error) {
             result = {
               pages: [],
               warnings: [
-                error instanceof Error
-                  ? error.message
-                  : "Vérification indisponible.",
+                error instanceof Error ? error.message : "Check not available.",
               ],
             };
           }
@@ -321,7 +317,7 @@ export function ResearchMonitor() {
       setFormError(
         error instanceof Error
           ? error.message
-          : "Impossible d’ajouter la source.",
+          : "The source could not be added.",
       );
     }
   }
@@ -340,19 +336,16 @@ export function ResearchMonitor() {
     <div className="page-content">
       <header className="page-heading">
         <div>
-          <h2>Veille des sources</h2>
-          <p>
-            Suivez les pages officielles et repérez les nouveaux documents ou
-            les règlements modifiés.
-          </p>
+          <h2>Source monitoring</h2>
+          <p>Follow official pages and spot new documents or changed rules.</p>
         </div>
       </header>
       <div className={styles.setup}>
         <section className={styles.card} aria-labelledby="monitor-add">
-          <h3 id="monitor-add">Ajouter une source</h3>
+          <h3 id="monitor-add">Add a source</h3>
           <form className={styles.form} onSubmit={submit}>
             <label>
-              Nom de la source <small>(facultatif)</small>
+              Source name <small>(optional)</small>
               <input
                 value={name}
                 maxLength={100}
@@ -360,7 +353,7 @@ export function ResearchMonitor() {
               />
             </label>
             <label>
-              URL publique
+              Public URL
               <input
                 type="url"
                 value={url}
@@ -375,18 +368,18 @@ export function ResearchMonitor() {
               type="submit"
               disabled={monitor.sources.length >= SOURCE_LIMIT}
             >
-              Suivre la source
+              Follow the source
             </button>
             {formError && <p role="alert">{formError}</p>}
             {monitor.sources.length >= SOURCE_LIMIT && (
-              <p>Limite de {SOURCE_LIMIT} sources atteinte.</p>
+              <p>Limit of {SOURCE_LIMIT} sources reached.</p>
             )}
           </form>
         </section>
         <section className={styles.card} aria-labelledby="monitor-cadence">
-          <h3 id="monitor-cadence">Vérifications automatiques</h3>
+          <h3 id="monitor-cadence">Automatic checks</h3>
           <label className={styles.cadence}>
-            Fréquence
+            Frequency
             <select
               value={monitor.minutes}
               onChange={(event) =>
@@ -396,32 +389,29 @@ export function ResearchMonitor() {
                 }))
               }
             >
-              <option value={0}>Désactivées</option>
-              <option value={15}>Toutes les 15 minutes</option>
-              <option value={60}>Toutes les heures</option>
-              <option value={1440}>Chaque jour</option>
+              <option value={0}>Off</option>
+              <option value={15}>Every 15 minutes</option>
+              <option value={60}>Every hour</option>
+              <option value={1440}>Every day</option>
             </select>
           </label>
           <p className={styles.quiet}>
-            La vérification automatique se déclenche quand cette page est
-            ouverte et visible. Les alertes et l’historique sont conservés dans
-            ce navigateur.
+            Automatic checks run while this page is open and visible. Alerts and
+            history are kept in this browser.
           </p>
         </section>
       </div>
       {storageError && (
         <p role="alert" className="notice">
-          Le navigateur n’a pas pu enregistrer la veille. Les modifications
-          peuvent être perdues au rechargement.
+          The browser could not save the monitoring data. Changes may be lost
+          when you reload.
         </p>
       )}
       {newChanges > 0 && (
         <div className={styles.alertBar}>
           <p role="status">
             <Bell aria-hidden size={18} /> {newChanges}{" "}
-            {newChanges === 1
-              ? "changement à consulter"
-              : "changements à consulter"}
+            {newChanges === 1 ? "change to review" : "changes to review"}
           </p>
           <button
             className="button"
@@ -436,7 +426,7 @@ export function ResearchMonitor() {
               }))
             }
           >
-            Marquer les alertes comme lues
+            Mark the alerts as read
           </button>
         </div>
       )}
@@ -444,11 +434,11 @@ export function ResearchMonitor() {
         <header className={styles.sourceHeading}>
           <div>
             <h3 id="monitor-sources">
-              Sources suivies ({monitor.sources.length})
+              Followed sources ({monitor.sources.length})
             </h3>
             <p className={styles.quiet}>
-              Chaque vérification compare jusqu’à trois documents du site par
-              leur empreinte SHA-256.
+              Each check compares up to three documents of the site by their
+              SHA-256 fingerprint.
             </p>
           </div>
           <button
@@ -457,13 +447,13 @@ export function ResearchMonitor() {
             disabled={busy || !monitor.sources.length}
             onClick={() => void verify(monitor.sources, "manual")}
           >
-            <RefreshCw aria-hidden size={15} /> Vérifier toutes les sources
+            <RefreshCw aria-hidden size={15} /> Check every source
           </button>
         </header>
         {!monitor.sources.length && (
           <p className={styles.empty}>
-            Ajoutez l’URL d’un appel à projets, d’un festival ou d’un règlement
-            pour commencer.
+            Add the URL of a call for projects, a festival or a set of rules to
+            begin.
           </p>
         )}
         {monitor.sources.map((source) => (

@@ -7,21 +7,21 @@ import { fundingQuestions, reviewBlockers } from './review-questions.mjs';
 
 const callStatuses = new Set(['OPEN', 'UPCOMING', 'CLOSED', 'UNKNOWN']);
 const ruleExplanations = {
-  CONDITION_MET: 'La valeur du projet satisfait la condition officielle applicable.',
-  CONDITION_NOT_MET: 'La valeur du projet échoue à une condition officielle applicable.',
-  CURRENT_RULE_EVIDENCE_MISSING: 'La condition manque de preuve vérifiée pour cette édition.',
-  OUTSIDE_RULE_SCOPE: 'Les informations du projet placent ce dossier hors du périmètre de la condition.',
-  RULE_SCOPE_UNRESOLVED: 'Il manque une information pour établir le périmètre de la condition.',
-  MISSING_PROJECT_INFORMATION: 'La donnée du projet nécessaire à la comparaison est absente.',
-  BUDGET_CURRENCY_MISMATCH: 'Le budget doit être renseigné dans la devise de la condition.',
-  PROJECT_CLASSIFICATION_AMBIGUOUS: 'Cette catégorie ne permet pas de déterminer le genre de l’œuvre.',
-  CONFLICTING_EVIDENCE: 'Les preuves officielles divergent sur cette condition.',
-  RULE_REVIEW_REQUIRED: 'Ce passage doit être rattaché à une édition et traduit en règle vérifiée.',
+  CONDITION_MET: 'The project value meets the applicable official condition.',
+  CONDITION_NOT_MET: 'The project value fails an applicable official condition.',
+  CURRENT_RULE_EVIDENCE_MISSING: 'The condition has no verified evidence for this edition.',
+  OUTSIDE_RULE_SCOPE: 'The project information places this file outside the scope of the condition.',
+  RULE_SCOPE_UNRESOLVED: 'Information is missing to establish the scope of the condition.',
+  MISSING_PROJECT_INFORMATION: 'The project data needed for the comparison is missing.',
+  BUDGET_CURRENCY_MISMATCH: 'The budget must be entered in the currency of the condition.',
+  PROJECT_CLASSIFICATION_AMBIGUOUS: 'This category does not make it possible to determine the genre of the work.',
+  CONFLICTING_EVIDENCE: 'The official evidence disagrees on this condition.',
+  RULE_REVIEW_REQUIRED: 'This passage must be linked to an edition and turned into a verified rule.',
 };
 const decisionExplanations = {
-  ELIGIBLE: 'Toutes les conditions obligatoires applicables de l’inventaire vérifié sont satisfaites.',
-  INELIGIBLE: 'Au moins une condition obligatoire vérifiée et applicable échoue.',
-  NEEDS_REVIEW: 'Des informations ou des preuves officielles restent à vérifier.',
+  ELIGIBLE: 'Every applicable mandatory condition of the verified inventory is met.',
+  INELIGIBLE: 'At least one verified and applicable mandatory condition fails.',
+  NEEDS_REVIEW: 'Some information or official evidence still has to be checked.',
 };
 
 function compare(project, check) {
@@ -137,7 +137,7 @@ function evaluateProgram(project, program, run, policy, registry, now) {
   };
 }
 
-// L’analyse vient du collecteur de confiance ou d’un audit contrôlé, jamais de l’appelant HTTP.
+// The analysis comes from the trusted collector or a controlled audit, never from the HTTP caller.
 export function createFundingEvaluator({ policies = reviewedPolicies, registry = fundingSources, clock = () => new Date() } = {}) {
   const reviewed = new Map(Object.entries(policies).map(([key, policy]) => [key, policySchema.parse(policy)]));
   return function evaluateFunding(projectInput, run, programKey) {

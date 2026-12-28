@@ -1,148 +1,148 @@
 import { expect, test } from "@playwright/test";
 
-test("garde les affectations d’équipe avec leur projet", async ({
+test("keeps team assignments with their project", async ({
   page,
 }) => {
   await page.goto("/production");
-  await page.getByRole("button", { name: "Ajouter une affectation" }).click();
+  await page.getByRole("button", { name: "Add an assignment" }).click();
   const form = page.getByRole("dialog");
-  await form.getByLabel("Membre de l’équipe").fill("Nour Saïdi");
-  await form.getByLabel("Fonction").fill("Régie");
-  await form.getByLabel("Mission").fill("Coordonner le plateau");
-  await form.getByRole("button", { name: "Enregistrer" }).click();
+  await form.getByLabel("Team member").fill("Nour Saïdi");
+  await form.getByLabel("Role").fill("Stage management");
+  await form.getByLabel("Task").fill("Coordinate the set");
+  await form.getByRole("button", { name: "Save" }).click();
   await page.reload();
   await expect(page.getByText("Nour Saïdi")).toBeVisible();
-  await expect(page.getByText("Coordonner le plateau")).toBeVisible();
+  await expect(page.getByText("Coordinate the set")).toBeVisible();
 
   await page.goto("/projets");
   await page
-    .getByLabel("Projet actif", { exact: true })
+    .getByLabel("Active project", { exact: true })
     .selectOption("rivages");
   await page.goto("/production");
-  await expect(page.getByText("Aucune affectation")).toBeVisible();
+  await expect(page.getByText("No assignment")).toBeVisible();
   await expect(page.getByText("Nour Saïdi")).toHaveCount(0);
 
   await page.goto("/projets");
-  await page.getByLabel("Projet actif", { exact: true }).selectOption("sud");
+  await page.getByLabel("Active project", { exact: true }).selectOption("sud");
   await page.goto("/production");
   await expect(page.getByText("Nour Saïdi")).toBeVisible();
 });
 
-test("planifie un repérage du catalogue et met à jour la visite dans le calendrier", async ({
+test("plans a scouting visit from the catalogue and updates it in the calendar", async ({
   page,
 }) => {
   await page.goto("/production");
-  await page.getByRole("button", { name: "Calendrier" }).click();
-  await page.getByRole("button", { name: "Planifier une visite" }).click();
+  await page.getByRole("button", { name: "Calendar" }).click();
+  await page.getByRole("button", { name: "Plan a visit" }).click();
   const form = page.getByRole("dialog");
-  await form.getByLabel("Objet de la visite").fill("Contrôle du son direct");
-  await form.getByLabel("Lieu de repérage").selectOption("korba");
+  await form.getByLabel("Purpose of the visit").fill("Direct sound check");
+  await form.getByLabel("Scouting location").selectOption("korba");
   await form.getByLabel("Date", { exact: true }).fill("2027-03-12");
-  await form.getByLabel("Heure", { exact: true }).fill("09:30");
-  await form.getByRole("button", { name: "Enregistrer" }).click();
-  await expect(page.getByRole("heading", { name: "mars 2027" })).toBeVisible();
+  await form.getByLabel("Time", { exact: true }).fill("09:30");
+  await form.getByRole("button", { name: "Save" }).click();
+  await expect(page.getByRole("heading", { name: "March 2027" })).toBeVisible();
   const visit = page
     .getByRole("listitem")
-    .filter({ hasText: "Contrôle du son direct" });
+    .filter({ hasText: "Direct sound check" });
   await expect(visit).toContainText("Korba");
   await expect(visit).toContainText("09:30");
-  await visit.getByLabel("État de la visite").selectOption("Effectuée");
-  await expect(visit.getByLabel("État de la visite")).toHaveValue("Effectuée");
+  await visit.getByLabel("Visit status").selectOption("Done");
+  await expect(visit.getByLabel("Visit status")).toHaveValue("Done");
 });
 
-test("suit un ticket urgent jusqu’à sa résolution", async ({
+test("follows an urgent ticket until it is resolved", async ({
   page,
 }) => {
   await page.goto("/production");
   await page.getByRole("button", { name: "Tickets" }).click();
-  await page.getByRole("button", { name: "Nouveau ticket" }).click();
+  await page.getByRole("button", { name: "New ticket" }).click();
   const form = page.getByRole("dialog");
-  await form.getByLabel("Sujet").fill("Réserver un second enregistreur");
+  await form.getByLabel("Subject").fill("Book a second recorder");
   await form
     .getByLabel("Description")
-    .fill("La prise de son nécessite huit pistes.");
-  await form.getByLabel("Priorité").selectOption("Urgente");
-  await form.getByRole("button", { name: "Enregistrer" }).click();
+    .fill("Sound recording needs eight tracks.");
+  await form.getByLabel("Priority").selectOption("Urgent");
+  await form.getByRole("button", { name: "Save" }).click();
   const ticket = page
     .getByRole("listitem")
-    .filter({ hasText: "Réserver un second enregistreur" });
-  await expect(ticket).toContainText("Urgente");
-  await ticket.getByLabel("État du ticket").selectOption("En cours");
-  await ticket.getByLabel("État du ticket").selectOption("Résolu");
+    .filter({ hasText: "Book a second recorder" });
+  await expect(ticket).toContainText("Urgent");
+  await ticket.getByLabel("Ticket status").selectOption("In progress");
+  await ticket.getByLabel("Ticket status").selectOption("Resolved");
   await page.reload();
   await page.getByRole("button", { name: "Tickets" }).click();
-  await expect(ticket.getByLabel("État du ticket")).toHaveValue("Résolu");
+  await expect(ticket.getByLabel("Ticket status")).toHaveValue("Resolved");
 });
 
-test("relit un rapport de terrain et prépare le rapport choisi pour le PDF", async ({
+test("reviews a field report and prepares the chosen report for PDF", async ({
   page,
 }) => {
   await page.goto("/production");
-  await page.getByRole("button", { name: "Rapports" }).click();
-  await page.getByRole("button", { name: "Nouveau rapport" }).click();
+  await page.getByRole("button", { name: "Reports" }).click();
+  await page.getByRole("button", { name: "New report" }).click();
   const form = page.getByRole("dialog");
-  await form.getByLabel("Titre du rapport").fill("Repérage du décor côtier");
+  await form.getByLabel("Report title").fill("Scouting of the coastal set");
   await form
     .getByLabel("Observations")
-    .fill("Le vent rend le son direct difficile.");
+    .fill("The wind makes direct sound difficult.");
   await form
-    .getByLabel("Suite à donner")
-    .fill("Prévoir des protections anti-vent.");
-  await form.getByRole("button", { name: "Enregistrer" }).click();
+    .getByLabel("Follow-up")
+    .fill("Bring wind protection.");
+  await form.getByRole("button", { name: "Save" }).click();
   const report = page
     .getByRole("listitem")
-    .filter({ hasText: "Repérage du décor côtier" });
-  await report.getByRole("button", { name: "Ouvrir le rapport" }).click();
-  await page.getByRole("button", { name: "Soumettre à la relecture" }).click();
-  await page.getByRole("button", { name: "Commencer la relecture" }).click();
+    .filter({ hasText: "Scouting of the coastal set" });
+  await report.getByRole("button", { name: "Open the report" }).click();
+  await page.getByRole("button", { name: "Submit for review" }).click();
+  await page.getByRole("button", { name: "Start the review" }).click();
   await page
-    .getByLabel("Note de relecture")
-    .fill("Accord pour tourner le matin.");
-  await page.getByRole("button", { name: "Valider le rapport" }).click();
-  await expect(report).toContainText("Validé");
+    .getByLabel("Review note")
+    .fill("Agreement to shoot in the morning.");
+  await page.getByRole("button", { name: "Approve the report" }).click();
+  await expect(report).toContainText("Approved");
   await expect(
-    page.getByRole("button", { name: "Imprimer / enregistrer en PDF" }),
+    page.getByRole("button", { name: "Print / save as PDF" }),
   ).toBeVisible();
   await page.emulateMedia({ media: "print" });
   const print = page.locator(".production-print-sheet");
   await expect(print).toBeVisible();
-  await expect(print).toContainText("Repérage du décor côtier");
-  await expect(print).toContainText("Les voix du Sud");
-  await expect(print).toContainText("Accord pour tourner le matin.");
+  await expect(print).toContainText("Scouting of the coastal set");
+  await expect(print).toContainText("Voices of the South");
+  await expect(print).toContainText("Agreement to shoot in the morning.");
   expect((await page.pdf()).subarray(0, 4).toString()).toBe("%PDF");
 });
 
-test("conserve une demande de correction et efface la note pour la relecture suivante", async ({
+test("keeps a correction request and clears the note for the next review", async ({
   page,
 }) => {
   await page.goto("/production");
-  await page.getByRole("button", { name: "Rapports" }).click();
-  await page.getByRole("button", { name: "Nouveau rapport" }).click();
+  await page.getByRole("button", { name: "Reports" }).click();
+  await page.getByRole("button", { name: "New report" }).click();
   const form = page.getByRole("dialog");
-  await form.getByLabel("Titre du rapport").fill("Vérification des accès");
-  await form.getByLabel("Observations").fill("La rampe reste à mesurer.");
-  await form.getByRole("button", { name: "Enregistrer" }).click();
-  await page.getByRole("button", { name: "Ouvrir le rapport" }).click();
-  await page.getByRole("button", { name: "Soumettre à la relecture" }).click();
-  await page.getByRole("button", { name: "Commencer la relecture" }).click();
+  await form.getByLabel("Report title").fill("Access check");
+  await form.getByLabel("Observations").fill("The ramp still has to be measured.");
+  await form.getByRole("button", { name: "Save" }).click();
+  await page.getByRole("button", { name: "Open the report" }).click();
+  await page.getByRole("button", { name: "Submit for review" }).click();
+  await page.getByRole("button", { name: "Start the review" }).click();
   await expect(
-    page.getByRole("button", { name: "Demander des corrections" }),
+    page.getByRole("button", { name: "Ask for corrections" }),
   ).toBeDisabled();
   await page
-    .getByLabel("Note de relecture")
-    .fill("Indiquer la pente de la rampe.");
-  await page.getByRole("button", { name: "Demander des corrections" }).click();
-  await page.getByRole("button", { name: "Modifier le rapport" }).click();
+    .getByLabel("Review note")
+    .fill("State the slope of the ramp.");
+  await page.getByRole("button", { name: "Ask for corrections" }).click();
+  await page.getByRole("button", { name: "Edit the report" }).click();
   await form
     .getByLabel("Observations")
-    .fill("La rampe présente une pente de 5 %.");
-  await form.getByRole("button", { name: "Enregistrer" }).click();
-  await page.getByRole("button", { name: "Soumettre à la relecture" }).click();
-  await page.getByRole("button", { name: "Commencer la relecture" }).click();
-  await expect(page.getByLabel("Note de relecture")).toHaveValue("");
+    .fill("The ramp has a slope of 5%.");
+  await form.getByRole("button", { name: "Save" }).click();
+  await page.getByRole("button", { name: "Submit for review" }).click();
+  await page.getByRole("button", { name: "Start the review" }).click();
+  await expect(page.getByLabel("Review note")).toHaveValue("");
   const report = page
     .getByRole("listitem")
-    .filter({ hasText: "Vérification des accès" });
-  await expect(report).toContainText("Indiquer la pente de la rampe.");
-  await expect(report).toContainText("La rampe présente une pente de 5 %.");
+    .filter({ hasText: "Access check" });
+  await expect(report).toContainText("State the slope of the ramp.");
+  await expect(report).toContainText("The ramp has a slope of 5%.");
 });

@@ -26,12 +26,12 @@ export type TerritoryLayer = {
 export type Scout = { id: string; name: string; coordinates: LngLat };
 
 export const governorateEvidence: TerritoryEvidence = {
-  name: "Gouvernorats de Tunisie",
-  source: "geoBoundaries · OpenStreetMap et Wambacher",
+  name: "Governorates of Tunisia",
+  source: "geoBoundaries · OpenStreetMap and Wambacher",
   url: "https://github.com/wmgeolab/geoBoundaries/tree/9469f09/releaseData/gbOpen/TUN/ADM1",
-  release: "2017 · ADM1 simplifié · TUN-ADM1-13205935",
-  rights: "ODbL 1.0 · © contributeurs OpenStreetMap",
-  note: "Limites de référence simplifiées. Pour les démarches de tournage, confirmez la juridiction auprès de l’autorité compétente.",
+  release: "2017 · simplified ADM1 · TUN-ADM1-13205935",
+  rights: "ODbL 1.0 · © OpenStreetMap contributors",
+  note: "Simplified reference borders. For filming permits, confirm the jurisdiction with the competent authority.",
 };
 
 export const governorateChecksums = new Set([
@@ -60,23 +60,23 @@ function parseFeatures(value: unknown): TerritoryFeature[] {
     value.type !== "FeatureCollection" ||
     !Array.isArray(value.features)
   ) {
-    throw new Error("Le fichier doit contenir une FeatureCollection GeoJSON.");
+    throw new Error("The file must contain a GeoJSON FeatureCollection.");
   }
   if (value.crs !== undefined) {
     const crs = value.crs;
     const name = record(crs) && record(crs.properties) && crs.properties.name;
     if (name !== "urn:ogc:def:crs:OGC:1.3:CRS84" && name !== "OGC:CRS84") {
-      throw new Error("Le fichier doit utiliser WGS84 (longitude, latitude).");
+      throw new Error("The file must use WGS84 (longitude, latitude).");
     }
   }
   if (!value.features.length || value.features.length > maxFeatures) {
-    throw new Error("Le fichier doit contenir de 1 à 5 000 entités.");
+    throw new Error("The file must contain 1 to 5,000 features.");
   }
 
   let positionCount = 0;
   function validatePosition(raw: unknown): raw is Position {
     if (++positionCount > maxPositions)
-      throw new Error("La couche dépasse 300 000 positions.");
+      throw new Error("The layer has more than 300,000 positions.");
     return isPosition(raw);
   }
   const multi = (
@@ -99,7 +99,7 @@ function parseFeatures(value: unknown): TerritoryFeature[] {
 
   return value.features.map((raw: unknown, index: number) => {
     if (!record(raw) || raw.type !== "Feature" || !record(raw.geometry)) {
-      throw new Error(`Entité ${index + 1} sans géométrie exploitable.`);
+      throw new Error(`Feature ${index + 1} has no usable geometry.`);
     }
     const { type, coordinates } = raw.geometry;
     let valid: boolean;
@@ -124,17 +124,13 @@ function parseFeatures(value: unknown): TerritoryFeature[] {
         break;
       default:
         throw new Error(
-          `Type de géométrie non pris en charge pour l’entité ${index + 1}.`,
+          `Geometry type not supported for feature ${index + 1}.`,
         );
     }
     if (!valid)
-      throw new Error(
-        `Coordonnées WGS84 invalides pour l’entité ${index + 1}.`,
-      );
+      throw new Error(`Invalid WGS84 coordinates for feature ${index + 1}.`);
     if (raw.properties !== null && !record(raw.properties)) {
-      throw new Error(
-        `Attributs GeoJSON invalides pour l’entité ${index + 1}.`,
-      );
+      throw new Error(`Invalid GeoJSON properties for feature ${index + 1}.`);
     }
     const properties: Attributes = Object.fromEntries(
       Object.entries(raw.properties ?? {}).filter(
@@ -163,18 +159,16 @@ export async function readTerritoryLayer(
   id?: string,
 ): Promise<TerritoryLayer> {
   if (data.byteLength > maxTerritoryFileBytes)
-    throw new Error("Le fichier doit peser au maximum 8 Mio.");
+    throw new Error("The file must be 8 MiB at most.");
   let value: unknown;
   try {
     value = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(data));
   } catch {
-    throw new Error("Sélectionnez un fichier GeoJSON encodé en UTF-8.");
+    throw new Error("Select a GeoJSON file encoded in UTF-8.");
   }
   const features = parseFeatures(value);
   if (!globalThis.crypto?.subtle)
-    throw new Error(
-      "Ouvrez Cinecopilot sur localhost ou en HTTPS pour vérifier le fichier.",
-    );
+    throw new Error("Open Agora on localhost or over HTTPS to check the file.");
   const digest = await crypto.subtle.digest("SHA-256", data);
   const sha256 = Array.from(new Uint8Array(digest), (value) =>
     value.toString(16).padStart(2, "0"),
@@ -186,7 +180,7 @@ export function featureName(feature: TerritoryFeature, index: number) {
   for (const key of [
     "name_fr",
     "name",
-    "nom",
+    "name",
     "shapeName",
     "adm2_name",
     "label",
@@ -197,7 +191,7 @@ export function featureName(feature: TerritoryFeature, index: number) {
     if (typeof label === "string" && label.trim()) return label.trim();
     if (typeof label === "number") return String(label);
   }
-  return `Entité ${index + 1}`;
+  return `Feature ${index + 1}`;
 }
 
 function servicePositions(geometry: Geometry): Position[] {
@@ -215,7 +209,7 @@ export function nearestService(scout: Scout, layer: TerritoryLayer) {
   for (const [index, feature] of layer.features.entries()) {
     for (const [lon, lat] of servicePositions(feature.geometry)) {
       const coordinates: LngLat = [lon, lat];
-      // L’arrondi flottant de la formule de haversine peut dépasser 1 aux antipodes.
+      // Floating point rounding in the haversine formula can go above 1 at the antipodes.
       const meters = distanceMeters(scout.coordinates, coordinates);
       const distance = Number.isFinite(meters) ? meters : Math.PI * 6_371_008.8;
       if (!closest || distance < closest.meters)

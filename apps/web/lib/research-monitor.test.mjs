@@ -9,12 +9,12 @@ const later = "2026-11-15T09:00:00.000Z";
 const page = (url, checksum, retrievedAt = now) => ({
   url,
   checksum: checksum.repeat(64),
-  title: url.endsWith("pdf") ? "Règlement" : "Appel à films",
-  excerpt: "Règlement public",
+  title: url.endsWith("pdf") ? "Rules" : "Call for films",
+  excerpt: "Public rules",
   retrievedAt,
 });
 
-test("la première capture sert de référence et des documents réordonnés ou réhorodatés restent égaux", () => {
+test("the first capture is the reference, and reordered or re-dated documents stay equal", () => {
   const source = addSource([], url)[0];
   const first = recordRun(
     source,
@@ -34,7 +34,7 @@ test("la première capture sert de référence et des documents réordonnés ou 
   assert.deepEqual(next.runs[0].changes, []);
 });
 
-test("une nouvelle tentative compare avec la dernière preuve réussie après une vérification partielle", () => {
+test("a new attempt compares with the last successful evidence after a partial check", () => {
   const source = addSource([], url)[0];
   const first = recordRun(
     source,
@@ -46,7 +46,7 @@ test("une nouvelle tentative compare avec la dernière preuve réussie après un
     first,
     {
       pages: [page(url, "a")],
-      warnings: ["Le règlement a expiré en cours de collecte."],
+      warnings: ["The rules timed out during collection."],
     },
     later,
     "manual",
@@ -80,10 +80,10 @@ test("une nouvelle tentative compare avec la dernière preuve réussie après un
   );
 });
 
-test("dédoublonne les variantes de fragment et de suivi et planifie depuis la dernière tentative", () => {
+test("removes duplicate fragment and tracking variants and plans from the last attempt", () => {
   const sources = addSource([], url + "?utm_source=bulletin#details");
   assert.equal(sources[0].url, url);
-  assert.throws(() => addSource(sources, url), /suivie/);
+  assert.throws(() => addSource(sources, url), /followed/);
   assert.throws(() => addSource(sources, "javascript:alert(1)"), /HTTP/);
   const failed = recordRun(
     sources[0],

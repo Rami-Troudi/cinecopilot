@@ -3,22 +3,36 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ExternalLink, Search } from "lucide-react";
 import {
-  FundingApiError, fundingApi, fundingDate, fundingError, fundingJobError,
-  officialLink, officialProjectId, type FundingEvaluation, type FundingJob, type ProfileAnswers, type ProjectSummary,
+  FundingApiError,
+  fundingApi,
+  fundingDate,
+  fundingError,
+  fundingJobError,
+  officialLink,
+  officialProjectId,
+  type FundingEvaluation,
+  type FundingJob,
+  type ProfileAnswers,
+  type ProjectSummary,
 } from "../lib/funding-api";
-import { FundingStatuses, OfficialFundingDetail } from "./official-funding-detail";
+import {
+  FundingStatuses,
+  OfficialFundingDetail,
+} from "./official-funding-detail";
 import styles from "./official-funding.module.css";
 
 const storageKey = "cine:funding-run:" + officialProjectId;
 const jobLabels = {
-  QUEUED: "Recherche en file d’attente",
-  RUNNING: "Analyse en cours",
-  COMPLETED: "Analyse terminée",
-  PARTIAL_SUCCESS: "Analyse terminée avec des résultats partiels",
-  FAILED: "L’analyse a échoué",
+  QUEUED: "Search in the queue",
+  RUNNING: "Analysis running",
+  COMPLETED: "Analysis finished",
+  PARTIAL_SUCCESS: "Analysis finished with partial results",
+  FAILED: "The analysis failed",
 };
 const officialOnly = (items: FundingEvaluation[]) =>
-  items.filter((item) => !item.demo && item.program.sourceQuality === "OFFICIAL");
+  items.filter(
+    (item) => !item.demo && item.program.sourceQuality === "OFFICIAL",
+  );
 
 export function OfficialFunding() {
   const [project, setProject] = useState<ProjectSummary>();
@@ -38,15 +52,21 @@ export function OfficialFunding() {
   useEffect(() => {
     mounted.current = true;
     setRunId(sessionStorage.getItem(storageKey));
-    return () => { mounted.current = false; };
+    return () => {
+      mounted.current = false;
+    };
   }, []);
 
   useEffect(() => {
     const controller = new AbortController();
-    Promise.all([fundingApi.project(controller.signal), fundingApi.list(controller.signal)])
+    Promise.all([
+      fundingApi.project(controller.signal),
+      fundingApi.list(controller.signal),
+    ])
       .then(([savedProject, results]) => {
         if (controller.signal.aborted) return;
-        if (savedProject.id !== officialProjectId) throw new Error("unexpected funding project");
+        if (savedProject.id !== officialProjectId)
+          throw new Error("unexpected funding project");
         setProject(savedProject);
         setItems(officialOnly(results));
         setLoadError("");
@@ -95,7 +115,10 @@ export function OfficialFunding() {
     };
   }, [follow, runId]);
 
-  async function start(body: { reuseRunId?: string; eligibilityProfile?: ProfileAnswers }) {
+  async function start(body: {
+    reuseRunId?: string;
+    eligibilityProfile?: ProfileAnswers;
+  }) {
     if (sending.current || runId || !project) return false;
     sending.current = true;
     setSubmitting(true);
@@ -103,7 +126,10 @@ export function OfficialFunding() {
     setActionError("");
     setPollError("");
     const serialized = JSON.stringify(body);
-    const key = previousRequest.current?.body === serialized ? previousRequest.current.key : crypto.randomUUID();
+    const key =
+      previousRequest.current?.body === serialized
+        ? previousRequest.current.key
+        : crypto.randomUUID();
     previousRequest.current = { body: serialized, key };
     try {
       const started = await fundingApi.start(body, key);
@@ -116,12 +142,18 @@ export function OfficialFunding() {
       follow(started.id);
       return true;
     } catch (error) {
-      if (error instanceof FundingApiError && error.status === 409 && error.runId) {
+      if (
+        error instanceof FundingApiError &&
+        error.status === 409 &&
+        error.runId
+      ) {
         previousRequest.current = null;
         if (mounted.current) {
           setJob(undefined);
           follow(error.runId);
-          setActionError("Une analyse est déjà en cours pour ce projet. Son suivi a été repris.");
+          setActionError(
+            "An analysis is already running for this project. Its tracking has resumed.",
+          );
         } else sessionStorage.setItem(storageKey, error.runId);
         return false;
       }
@@ -139,62 +171,155 @@ export function OfficialFunding() {
   const status = job && jobLabels[job.status];
   return (
     <>
-      <section className={"panel " + styles.toolbar} aria-label="Recherche officielle">
+      <section
+        className={"panel " + styles.toolbar}
+        aria-label="Official search"
+      >
         <div>
           <h3>{project?.title ?? "Les Voix de Carthage"}</h3>
-          <p className="muted">Projet de démonstration enregistré dans l’API locale · Sources officielles</p>
+          <p className="muted">
+            Demonstration project saved in the local API · Official sources
+          </p>
         </div>
-        <button className="button primary" disabled={active || !project} onClick={() => void start({})}>
-          <Search size={16} /> Rechercher des financements
+        <button
+          className="button primary"
+          disabled={active || !project}
+          onClick={() => void start({})}
+        >
+          <Search size={16} /> Search for funding
         </button>
         {(status || active || pollError) && (
           <p className={styles.jobState} role="status">
-            {reuse ? "Réévaluation · " : ""}{status ?? (active ? "Connexion à l’analyse…" : "")}
+            {reuse ? "Reassessment · " : ""}
+            {status ?? (active ? "Connecting to the analysis…" : "")}
             {job?.status === "FAILED" ? fundingJobError(job.errorCode) : ""}
-            {!active && job?.diagnostics?.programs !== undefined && job.status !== "FAILED"
-              ? " · " + job.diagnostics.programs + " programme(s) analysé(s)" : ""}
-            {job?.attempts && job.attempts > 1 ? " · Tentative " + job.attempts : ""}
-            {pollError && <span> {pollError}{runId && " Le suivi reprendra automatiquement."}</span>}
+            {!active &&
+            job?.diagnostics?.programs !== undefined &&
+            job.status !== "FAILED"
+              ? " · " + job.diagnostics.programs + (job.diagnostics.programs === 1 ? " programme analysed" : " programmes analysed")
+              : ""}
+            {job?.attempts && job.attempts > 1
+              ? " · Attempt " + job.attempts
+              : ""}
+            {pollError && (
+              <span>
+                {" "}
+                {pollError}
+                {runId && " Tracking will resume automatically."}
+              </span>
+            )}
           </p>
         )}
       </section>
-      {loadError && <p className="notice" role="alert">{loadError} <button className="button" onClick={() => setRevision((value) => value + 1)}>Réessayer</button></p>}
-      {actionError && !selected && <p className="notice" role="alert">{actionError}</p>}
+      {loadError && (
+        <p className="notice" role="alert">
+          {loadError}{" "}
+          <button
+            className="button"
+            onClick={() => setRevision((value) => value + 1)}
+          >
+            Try again
+          </button>
+        </p>
+      )}
+      {actionError && !selected && (
+        <p className="notice" role="alert">
+          {actionError}
+        </p>
+      )}
       {items && (
         <>
           <p className="results-count" aria-live="polite">
-            {items.length} évaluation{items.length > 1 ? "s" : ""} officielle{items.length > 1 ? "s" : ""} enregistrée{items.length > 1 ? "s" : ""}
+            {items.length} official assessment{items.length === 1 ? "" : "s"}{" "}
+            saved
           </p>
           <div className="funding-list standalone-funding">
             {items.map((item) => {
               const site = officialLink(item.program.officialUrl);
               return (
-                <article key={item.id} className={"funding-row cobalt-edge " + styles.result}>
+                <article
+                  key={item.id}
+                  className={"funding-row cobalt-edge " + styles.result}
+                >
                   <div className={styles.summary}>
-                    <div className="muted">{item.program.organization ?? "Organisme non renseigné"}</div>
+                    <div className="muted">
+                      {item.program.organization ?? "Organisation not entered"}
+                    </div>
                     <h3>{item.program.name}</h3>
                     <FundingStatuses item={item} />
-                    <p className="muted">Cycle {item.cycle ?? "non établi"} · Évalué le {fundingDate(item.evaluatedAt)}</p>
-                    {item.archive?.scenario === "HYPOTHETICAL_ANSWERS" && <p className="muted">Réponses simulées pour la démonstration</p>}
+                    <p className="muted">
+                      Cycle {item.cycle ?? "not established"} · Assessed on{" "}
+                      {fundingDate(item.evaluatedAt)}
+                    </p>
+                    {item.archive?.scenario === "HYPOTHETICAL_ANSWERS" && (
+                      <p className="muted">
+                        Simulated answers for the demonstration
+                      </p>
+                    )}
                   </div>
                   <div className={styles.resultActions}>
-                    {item.score !== null && <span className="compatibility"><strong>{item.score} %</strong><small>Compatibilité</small></span>}
-                    <button className="button" onClick={() => { setActionError(""); setOpenCall(item.callId); }}
-                      aria-label={"Détails de " + item.program.name}>Détails et preuves</button>
-                    {site && <a className="source-button" href={site} target="_blank" rel="noreferrer">Source officielle <ExternalLink size={14} /></a>}
+                    {item.score !== null && (
+                      <span className="compatibility">
+                        <strong>{item.score} %</strong>
+                        <small>Compatibility</small>
+                      </span>
+                    )}
+                    <button
+                      className="button"
+                      onClick={() => {
+                        setActionError("");
+                        setOpenCall(item.callId);
+                      }}
+                      aria-label={"Details of " + item.program.name}
+                    >
+                      Details and evidence
+                    </button>
+                    {site && (
+                      <a
+                        className="source-button"
+                        href={site}
+                        target="_blank"
+                        rel="noreferrer"
+                      >
+                        Official source <ExternalLink size={14} />
+                      </a>
+                    )}
                   </div>
                 </article>
               );
             })}
           </div>
-          {!items.length && <p className="notice">Aucune évaluation officielle enregistrée pour ce projet.</p>}
+          {!items.length && (
+            <p className="notice">
+              No official assessment is saved for this project.
+            </p>
+          )}
         </>
       )}
-      {!items && !loadError && <p role="status" className="notice">Chargement des évaluations enregistrées…</p>}
-      {selected && <OfficialFundingDetail key={selected.callId} latest={selected} busy={active}
-        progress={status} error={actionError || pollError ||
-          (job?.status === "FAILED" ? status + fundingJobError(job.errorCode) : "")} onClose={() => setOpenCall(undefined)}
-        onSubmit={(eligibilityProfile) => start({ reuseRunId: selected.runId, eligibilityProfile })} />}
+      {!items && !loadError && (
+        <p role="status" className="notice">
+          Loading the saved assessments…
+        </p>
+      )}
+      {selected && (
+        <OfficialFundingDetail
+          key={selected.callId}
+          latest={selected}
+          busy={active}
+          progress={status}
+          error={
+            actionError ||
+            pollError ||
+            (job?.status === "FAILED"
+              ? status + fundingJobError(job.errorCode)
+              : "")
+          }
+          onClose={() => setOpenCall(undefined)}
+          onSubmit={(eligibilityProfile) =>
+            start({ reuseRunId: selected.runId, eligibilityProfile })
+          }
+        />
+      )}
     </>
   );
 }

@@ -22,12 +22,12 @@ const loopback = /^(localhost|127\.0\.0\.1|\[::1\])(?::\d+)?$/i;
 export async function POST(request: Request, context: Context) {
   if (!isResearchRequest(request))
     return Response.json(
-      { message: "Utilisez le portail local Agora." },
+      { message: "Use the local Agora portal." },
       { status: 403 },
     );
   const { action } = await context.params;
   if (!actions.has(action))
-    return Response.json({ message: "Action introuvable." }, { status: 404 });
+    return Response.json({ message: "Action not found." }, { status: 404 });
   try {
     const api = new URL(process.env.CINE_API_URL ?? "http://127.0.0.1:3001");
     if (
@@ -40,7 +40,7 @@ export async function POST(request: Request, context: Context) {
       api.hash
     ) {
       return Response.json(
-        { message: "L’API locale Agora est indisponible." },
+        { message: "The local Agora API is not available." },
         { status: 503 },
       );
     }
@@ -70,6 +70,6 @@ export async function POST(request: Request, context: Context) {
       headers: response,
     });
   } catch (error) {
-    return researchError(error, "L’API locale Agora est indisponible.", 503);
+    return researchError(error, "The local Agora API is not available.", 503);
   }
 }

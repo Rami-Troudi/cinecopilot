@@ -27,7 +27,7 @@ const monthNames = [
 ];
 const cutoff = /\b(?:deadline|date limite|date butoir|closes?|cloture|cutoff|au plus tard)\b/;
 const opening = /\b(?:opens?|opening|ouvre|ouverte?s?|ouverture)\b/;
-// Une fourchette énoncée (« entre 5 000 et 15 000 », « between 5,000 and 15,000 ») borne les deux extrémités.
+// A stated range ("entre 5 000 et 15 000", "between 5,000 and 15,000") sets both ends.
 const amountRange = /\b(?:entre|between)\s+\D{0,6}\d[\d\s.,  ]*\D{0,6}\s(?:et|and)\s+\D{0,6}\d/;
 
 export function matchesProgramHeading(name, headings) {
@@ -41,7 +41,7 @@ export function matchesProgramHeading(name, headings) {
 }
 
 function supportsCalendarDate(quote, value) {
-  // Garder un décalage exact seulement s’il est imprimé ; une heure locale n’est pas UTC.
+  // Keep an exact offset only if it is printed; a local time is not UTC.
   if (value.includes('T')) return quote.includes(value.toLowerCase());
   if (value.length === 10 && quote.includes(value)) return true;
   const [year, month, day] = value.split('-');
@@ -106,7 +106,7 @@ export function claimIssue(field, { value, excerpt }, eligibilityContext = '') {
   if (field === 'allowedStages' && value.some((stage) => !phaseEvidence[stage].test(quote))) {
     return 'The citation does not explicitly name every listed stage.';
   }
-  // Un stade cité dans une exclusion n’est pas un stade admis.
+  // A stage named in an exclusion is not an accepted stage.
   if (field === 'allowedStages' &&
       /\b(?:not eligible|ineligible|excluded|ne sont pas (?:eligibles|admis)|non (?:eligibles?|admissibles?)|exclue?s?)\b/.test(quote)) {
     return 'The citation excludes the listed stages instead of allowing them.';

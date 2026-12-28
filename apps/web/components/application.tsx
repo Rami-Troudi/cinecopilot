@@ -18,7 +18,7 @@ export function Application({
     .join("\n");
   const draft = [
     project.title,
-    callName && `Candidature · ${callName}`,
+    callName && `Application · ${callName}`,
     [
       project.format,
       project.country,
@@ -27,18 +27,18 @@ export function Application({
     ]
       .filter(Boolean)
       .join(" · "),
-    project.languages && `Langues\n${project.languages}`,
+    project.languages && `Languages\n${project.languages}`,
     project.synopsis && `Synopsis\n${project.synopsis}`,
-    project.team && `Équipe\n${project.team}`,
-    project.goals && `Objectifs de diffusion\n${project.goals}`,
+    project.team && `Team\n${project.team}`,
+    project.goals && `Distribution goals\n${project.goals}`,
     project.budget > 0 &&
-      `Budget cible · ${money(project.budget)}\nFinancement acquis · ${money(project.financed)}`,
-    `Pièces à vérifier\n${checklist}`,
+      `Target budget · ${money(project.budget)}\nFunding secured · ${money(project.financed)}`,
+    `Documents to check\n${checklist}`,
   ]
     .filter(Boolean)
     .join("\n\n");
   return (
-    <Modal title="Préparer ma candidature" onClose={onClose}>
+    <Modal title="Prepare my application" onClose={onClose}>
       <p className="muted">
         {project.title}
         {callName && ` · ${callName}`}
@@ -49,11 +49,11 @@ export function Application({
             <FileText />
             <span>{name}</span>
             <select
-              aria-label={"État : " + name}
+              aria-label={"Status: " + name}
               value={documents[name]}
               onChange={(event) => setDocument(name, event.target.value)}
             >
-              {["Présent", "Manquant", "À vérifier"].map((status) => (
+              {["Ready", "Missing", "To check"].map((status) => (
                 <option key={status}>{status}</option>
               ))}
             </select>
@@ -63,11 +63,11 @@ export function Application({
       <p className="notice">
         <Check size={16} />
         {
-          documentNames.filter((name) => documents[name] === "Présent").length
-        } / {documentNames.length} pièces présentes
+          documentNames.filter((name) => documents[name] === "Ready").length
+        } / {documentNames.length} documents ready
       </p>
       <details>
-        <summary>Aperçu du brouillon</summary>
+        <summary>Draft preview</summary>
         <pre className="draft-preview">{draft}</pre>
       </details>
       <div className="form-footer">
@@ -80,13 +80,13 @@ export function Application({
             )
           }
         >
-          <Download size={17} /> Exporter la checklist
+          <Download size={17} /> Export the checklist
         </button>
         <button
           className="button primary"
           onClick={() => downloadText("brouillon-candidature.txt", draft)}
         >
-          <Download size={17} /> Exporter le brouillon
+          <Download size={17} /> Export the draft
         </button>
       </div>
     </Modal>

@@ -10,23 +10,23 @@ import { dateLabel } from "../data/demo";
 import { localDate } from "../lib/workspace";
 const navigation = [
   {
-    title: "Le film",
+    title: "The film",
     links: [
-      { href: "/espace", label: "Vue d’ensemble" },
-      { href: "/projets", label: "Mon projet" },
-      { href: "/copilote", label: "Plan d’action" },
+      { href: "/espace", label: "Overview" },
+      { href: "/projets", label: "My project" },
+      { href: "/copilote", label: "Action plan" },
       { href: "/production", label: "Production" },
-      { href: "/equipe", label: "Équipe" },
+      { href: "/equipe", label: "Team" },
     ],
   },
   {
-    title: "Ressources",
+    title: "Resources",
     links: [
-      { href: "/financements", label: "Financements" },
-      { href: "/festivals", label: "Festivals & diffusion" },
-      { href: "/carte", label: "Carte de tournage" },
-      { href: "/reseau", label: "Réseau professionnel" },
-      { href: "/veille", label: "Veille" },
+      { href: "/financements", label: "Funding" },
+      { href: "/festivals", label: "Festivals & distribution" },
+      { href: "/carte", label: "Location map" },
+      { href: "/reseau", label: "Professional network" },
+      { href: "/veille", label: "Monitoring" },
     ],
   },
 ];
@@ -52,7 +52,7 @@ export function WorkspaceShell({ children }: { children: ReactNode }) {
       (item) =>
         item.deadline >= today &&
         item.deadline <= cutoff &&
-        (!work.tracking[item.id] || work.tracking[item.id] === "À préparer"),
+        (!work.tracking[item.id] || work.tracking[item.id] === "To prepare"),
     )
     .sort((a, b) => a.deadline.localeCompare(b.deadline));
   const sidebarRef = useRef<HTMLElement>(null);
@@ -100,28 +100,28 @@ export function WorkspaceShell({ children }: { children: ReactNode }) {
   return (
     <div className="workspace">
       <a className="skip-link" href="#main">
-        Aller au contenu
+        Skip to content
       </a>
       {menu && (
         <button
           className="nav-scrim"
-          aria-label="Fermer le menu"
+          aria-label="Close the menu"
           onClick={() => setMenu(false)}
         />
       )}
       <aside ref={sidebarRef} className={"sidebar " + (menu ? "is-open" : "")}>
-        <Link href="/" className="brand" aria-label="Agora, accueil">
+        <Link href="/" className="brand" aria-label="Agora, home">
           <img src="/assets/logo.svg" alt="" width="28" height="28" />
           <strong>Agora</strong>
         </Link>
         <button
           className="mobile-close icon-button"
-          aria-label="Fermer le menu"
+          aria-label="Close the menu"
           onClick={() => setMenu(false)}
         >
           <X />
         </button>
-        <nav aria-label="Navigation principale">
+        <nav aria-label="Main navigation">
           {navigation.map((group) => (
             <div className="nav-group" key={group.title}>
               <p>{group.title}</p>
@@ -140,7 +140,7 @@ export function WorkspaceShell({ children }: { children: ReactNode }) {
           ))}
         </nav>
         <button className="credits-button" onClick={() => setCredits(true)}>
-          À propos & crédits
+          About & credits
         </button>
       </aside>
       <div className="workspace-body">
@@ -148,14 +148,14 @@ export function WorkspaceShell({ children }: { children: ReactNode }) {
           <button
             ref={menuRef}
             className="mobile-menu icon-button"
-            aria-label="Ouvrir le menu"
+            aria-label="Open the menu"
             onClick={() => setMenu(true)}
           >
             <Menu />
           </button>
           <button
             className="profile-button"
-            aria-label="Choisir le projet actif"
+            aria-label="Choose the active project"
             aria-expanded={profile}
             onClick={() => {
               setProfile(!profile);
@@ -174,19 +174,19 @@ export function WorkspaceShell({ children }: { children: ReactNode }) {
                 router.push("/recherche?q=" + encodeURIComponent(query));
               }}
             >
-              <button type="submit" aria-label="Rechercher">
+              <button type="submit" aria-label="Search">
                 <Search size={16} />
               </button>
               <input
-                aria-label="Recherche globale"
-                placeholder="Rechercher"
+                aria-label="Global search"
+                placeholder="Search"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
               />
             </form>
             <button
               className="notification-button icon-button"
-              aria-label="Échéances à venir"
+              aria-label="Upcoming deadlines"
               aria-expanded={notifications}
               onClick={() => {
                 setNotifications(!notifications);
@@ -199,7 +199,7 @@ export function WorkspaceShell({ children }: { children: ReactNode }) {
           </div>
           {notifications && (
             <div className="popover notification-popover">
-              <h3>Échéances à 30 jours</h3>
+              <h3>Deadlines within 30 days</h3>
               {alerts.length ? (
                 alerts.map((item) => (
                   <Link
@@ -211,15 +211,15 @@ export function WorkspaceShell({ children }: { children: ReactNode }) {
                   </Link>
                 ))
               ) : (
-                <p>Aucune échéance à venir dans le catalogue.</p>
+                <p>No upcoming deadline in the catalogue.</p>
               )}
             </div>
           )}
           {profile && (
             <div className="popover profile-popover">
-              <h3>Espace local</h3>
+              <h3>Local workspace</h3>
               <label>
-                Projet actif
+                Active project
                 <select
                   value={project.id}
                   onChange={(e) => selectProject(e.target.value)}
@@ -232,7 +232,7 @@ export function WorkspaceShell({ children }: { children: ReactNode }) {
                 </select>
               </label>
               <Link href="/projets" onClick={() => setProfile(false)}>
-                Modifier mon projet
+                Edit my project
               </Link>
             </div>
           )}
@@ -240,44 +240,43 @@ export function WorkspaceShell({ children }: { children: ReactNode }) {
         <main id="main">
           {storageError && (
             <p className="notice" role="alert">
-              Le navigateur bloque l’enregistrement. Les nouvelles modifications
-              risquent d’être perdues au rechargement.
+              The browser is blocking saves. New changes may be lost when you
+              reload.
             </p>
           )}
           {children}
         </main>
       </div>
       {credits && (
-        <Modal title="À propos d’Agora" onClose={() => setCredits(false)}>
+        <Modal title="About Agora" onClose={() => setCredits(false)}>
           <p>
-            Agora permet de préparer des projets audiovisuels, de suivre leurs
-            dossiers et de constituer un catalogue à partir de sources saisies
-            manuellement.
+            Agora helps you prepare film projects, follow their application
+            files and build a catalogue from sources entered by hand.
           </p>
           <p>
-            Les données sont enregistrées dans ce navigateur. Effacer les
-            données du site efface votre espace. Le fond de carte local est
-            inclus. L’option OpenStreetMap charge les tuiles de la zone affichée
-            sur Internet.
+            The data is saved in this browser. Clearing the site data clears
+            your workspace. The local background map is included. The
+            OpenStreetMap option loads the tiles of the area shown from the
+            Internet.
           </p>
           <WorkspaceBackup onRestore={() => setCredits(false)} />
-          <h3>Photographies et identité</h3>
+          <h3>Photographs and identity</h3>
           <a
             className="text-link"
             href="/assets/ASSETS.md"
             target="_blank"
             rel="noreferrer"
           >
-            Consulter les auteurs et licences
+            See the authors and licences
           </a>
           <p>
-            Logo original fourni par le porteur du projet. Photographies
-            tunisiennes : Wikimedia Commons. Les auteurs et licences figurent
-            dans le fichier ASSETS.md du projet.
+            Original logo supplied by the project team. Photographs of Tunisia:
+            Wikimedia Commons. Authors and licences are listed in the project's
+            ASSETS.md file.
           </p>
           <p>
-            Les images illustrent l’ambiance ; elles ne constituent pas une
-            preuve de disponibilité des lieux.
+            The pictures only show the mood of a place. They do not prove that
+            it is available.
           </p>
         </Modal>
       )}

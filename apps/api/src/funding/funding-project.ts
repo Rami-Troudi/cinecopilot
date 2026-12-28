@@ -47,7 +47,7 @@ export function mapFundingProject(
   const { creativeDocumentary, fundingForProduction, hasCoproduction, ...applicantAndDistribution } = profile;
   const supplied = Object.fromEntries(Object.entries(applicantAndDistribution).filter(([, value]) => value != null));
   return {
-    // Des valeurs fixes gardent le contrat de recherche valide ; le planificateur ignore les catégories inconnues.
+    // Fixed values keep the search contract valid; the planner ignores unknown categories.
     publicSearch: { country: country ?? 'UNKNOWN', format: formats.has(format) ? format : 'UNKNOWN', stage: validStage },
     evaluation: {
       projectCountry: country, format: formats.has(format) ? format : undefined, stage: validStage, budget, runtimeMinutes: runtime,

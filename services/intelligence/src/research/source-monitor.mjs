@@ -17,7 +17,7 @@ export function createSourceMonitor(options = {}) {
     try {
       source = canonicalUrl(input);
     } catch {
-      throw new SourceInputError("Utilisez une URL HTTP(S) publique.");
+      throw new SourceInputError("Use a public HTTP(S) URL.");
     }
     const accepts = (url) => url.origin === source.origin;
     return collectPublicPages(source.href, {

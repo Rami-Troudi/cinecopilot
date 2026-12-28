@@ -1,5 +1,5 @@
-// Relais HTTPS réservé au tailnet : publie l’application locale sur l’adresse Tailscale
-// du poste sans l’exposer ailleurs. Usage :
+// HTTPS relay for the tailnet only: publishes the local application on the Tailscale address
+// of this computer without exposing it anywhere else. Usage:
 //   tailscale cert --cert-file agora.crt --key-file agora.key <machine>.<tailnet>.ts.net
 //   node scripts/tailnet-proxy.mjs --cert agora.crt --key agora.key --host <machine>.<tailnet>.ts.net --bind 100.x.y.z
 import https from 'node:https';
@@ -22,7 +22,7 @@ if (!values.cert || !values.key || !values.host || !values.bind) {
   process.exit(1);
 }
 if (!/^100\.\d+\.\d+\.\d+$/.test(values.bind)) {
-  console.error('--bind doit être une adresse Tailscale (100.x.y.z).');
+  console.error('--bind must be a Tailscale address (100.x.y.z).');
   process.exit(1);
 }
 
@@ -32,10 +32,10 @@ const localOrigin = 'http://' + localHost;
 
 https.createServer({ cert: readFileSync(values.cert), key: readFileSync(values.key) }, (req, res) => {
   const headers = { ...req.headers };
-  // L’application n’accepte que l’origine locale. Une requête d’une autre origine reste refusée.
+  // The application accepts only the local origin. A request from another origin is still refused.
   if (headers.origin) {
     if (headers.origin !== publicOrigin) {
-      res.writeHead(403, { 'content-type': 'text/plain; charset=utf-8' }).end('Origine refusée.');
+      res.writeHead(403, { 'content-type': 'text/plain; charset=utf-8' }).end('Origin refused.');
       return;
     }
     headers.origin = localOrigin;
@@ -53,9 +53,9 @@ https.createServer({ cert: readFileSync(values.cert), key: readFileSync(values.k
   });
   upstream.on('error', () => {
     if (!res.headersSent) res.writeHead(502, { 'content-type': 'text/plain; charset=utf-8' });
-    res.end('Agora est indisponible sur ce poste.');
+    res.end('Agora is not available on this computer.');
   });
   req.pipe(upstream);
 }).listen(Number(values.port), values.bind, () => {
-  console.log('Agora disponible sur ' + publicOrigin);
+  console.log('Agora available at ' + publicOrigin);
 });

@@ -1,27 +1,27 @@
 const country = (prompt, profileField) => ({ type: 'COUNTRY_CODE', prompt, profileField });
 const toggle = (prompt, profileField) => ({ type: 'BOOLEAN', prompt, profileField });
 const questionBank = {
-  applicantCountry: country('Dans quel pays le candidat est-il établi ?', 'applicantCountry'),
-  directorNationality: country('Quelle est la nationalité de la personne qui réalise le film ?', 'directorNationality'),
-  directorResidence: country('Dans quel pays la personne qui réalise le film réside-t-elle ?', 'directorResidence'),
-  producerNationality: country('Quelle est la nationalité de la personne qui produit le film ?', 'producerNationality'),
-  producerResidence: country('Dans quel pays la personne qui produit le film réside-t-elle ?', 'producerResidence'),
+  applicantCountry: country('In which country is the applicant established?', 'applicantCountry'),
+  directorNationality: country('What is the nationality of the film\'s director?', 'directorNationality'),
+  directorResidence: country('In which country does the film\'s director live?', 'directorResidence'),
+  producerNationality: country('What is the nationality of the film\'s producer?', 'producerNationality'),
+  producerResidence: country('In which country does the film\'s producer live?', 'producerResidence'),
   applicantLegalStatus: {
-    type: 'SELECT', prompt: 'Quel est le statut juridique du candidat ?', profileField: 'applicantLegalStatus',
+    type: 'SELECT', prompt: 'What is the legal status of the applicant?', profileField: 'applicantLegalStatus',
     options: ['INDIVIDUAL', 'PRODUCTION_COMPANY', 'NONPROFIT', 'OTHER'],
   },
   primaryExploitation: {
-    type: 'SELECT', prompt: 'Quelle est la destination principale de diffusion du film ?',
+    type: 'SELECT', prompt: 'What is the main intended outlet of the film?',
     profileField: 'primaryExploitation', options: ['TV', 'ONLINE', 'THEATRICAL', 'OTHER'],
   },
-  'mandatoryRestrictions.creative-documentary': toggle('Le projet est-il un documentaire de création ?', 'creativeDocumentary'),
-  'productionRequirements.funding-for-production': toggle('La demande porte-t-elle sur une activité de production ?', 'fundingForProduction'),
-  'productionRequirements.has-coproduction': toggle('Une coproduction est-elle prévue ?', 'hasCoproduction'),
-  projectCountry: { type: 'COUNTRY_CODE', prompt: 'Quel est le pays de production du projet ?' },
-  format: { type: 'PROJECT_FIELD', prompt: 'Quel est le genre principal du projet ?' },
-  stage: { type: 'PROJECT_FIELD', prompt: 'À quel stade le projet se trouve-t-il ?' },
-  runtimeMinutes: { type: 'PROJECT_FIELD', prompt: 'Quelle est la durée totale du projet en minutes ?' },
-  budget: { type: 'PROJECT_FIELD', prompt: 'Quels sont le budget total et sa devise ?' },
+  'mandatoryRestrictions.creative-documentary': toggle('Is the project a creative documentary?', 'creativeDocumentary'),
+  'productionRequirements.funding-for-production': toggle('Is the application for a production activity?', 'fundingForProduction'),
+  'productionRequirements.has-coproduction': toggle('Is a co-production planned?', 'hasCoproduction'),
+  projectCountry: { type: 'COUNTRY_CODE', prompt: 'What is the country of production of the project?' },
+  format: { type: 'PROJECT_FIELD', prompt: 'What is the main genre of the project?' },
+  stage: { type: 'PROJECT_FIELD', prompt: 'What stage has the project reached?' },
+  runtimeMinutes: { type: 'PROJECT_FIELD', prompt: 'What is the total running time of the project in minutes?' },
+  budget: { type: 'PROJECT_FIELD', prompt: 'What are the total budget and its currency?' },
 };
 
 export function fundingQuestions(unresolved) {
@@ -35,7 +35,7 @@ export function fundingQuestions(unresolved) {
     }
   }
   return [...missing].map(([field, ids]) => ({
-    field, ...(questionBank[field] ?? { type: 'PROJECT_FIELD', prompt: 'Compléter la donnée du projet requise par le règlement.' }),
+    field, ...(questionBank[field] ?? { type: 'PROJECT_FIELD', prompt: 'Complete the project data required by the rules.' }),
     ruleIds: [...ids],
   }));
 }

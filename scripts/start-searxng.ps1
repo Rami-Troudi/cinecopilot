@@ -1,5 +1,5 @@
-# Installe puis démarre SearXNG nativement sous Windows, sans Docker ni WSL.
-# Le code, l’environnement Python et le cache sont placés dans $Root.
+# Installs then starts SearXNG natively on Windows, without Docker or WSL.
+# The code, the Python environment and the cache go in $Root.
 param(
   [string]$Root = 'D:\searxng',
   [ValidateRange(1024, 65535)][int]$Port = 8080
@@ -14,7 +14,7 @@ $env:UV_CACHE_DIR = Join-Path $Root '..\uv-cache'
 if (!(Get-Command uv -ErrorAction SilentlyContinue)) { throw 'Installez uv : winget install astral-sh.uv' }
 if (!(Test-Path (Join-Path $Root 'searx'))) {
   git clone --depth 1 https://github.com/searxng/searxng.git $Root
-  # Quelques modèles de configuration Linux ont des noms invalides sous Windows ; ils sont inutiles ici.
+  # A few Linux configuration templates have names that Windows refuses; they are not needed here.
   git -C $Root -c core.longpaths=true checkout -f HEAD -- searx requirements.txt requirements-server.txt
 }
 $python = Join-Path $Root '.venv\Scripts\python.exe'
@@ -22,7 +22,7 @@ if (!(Test-Path $python)) {
   uv venv --python 3.12 (Join-Path $Root '.venv')
   uv pip install --python $python -r (Join-Path $Root 'requirements.txt') -r (Join-Path $Root 'requirements-server.txt')
 }
-# SearXNG importe le module Unix pwd ; ce substitut fournit le nom d’utilisateur Windows.
+# SearXNG imports the Unix module pwd; this stand-in supplies the Windows user name.
 New-Item -ItemType Directory -Force $shim | Out-Null
 Set-Content -Encoding utf8 (Join-Path $shim 'pwd.py') @'
 import getpass
@@ -49,4 +49,4 @@ for ($attempt = 0; $attempt -lt 30; $attempt++) {
     return
   } catch { Start-Sleep -Seconds 1 }
 }
-throw "SearXNG n’a pas démarré. Consultez $(Join-Path $Root 'serve.err.log')."
+throw "SearXNG did not start. See $(Join-Path $Root 'serve.err.log')."

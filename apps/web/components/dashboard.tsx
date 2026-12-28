@@ -13,7 +13,7 @@ const LocationMap = dynamic(
   () => import("./location-map").then((m) => m.LocationMap),
   {
     ssr: false,
-    loading: () => <div className="map-skeleton">Chargement de la carte…</div>,
+    loading: () => <div className="map-skeleton">Loading the map…</div>,
   },
 );
 export function ProjectHero() {
@@ -21,9 +21,9 @@ export function ProjectHero() {
   const facts = [
     project.format,
     project.country,
-    project.duration ? project.duration + " min" : "Durée à renseigner",
+    project.duration ? project.duration + " min" : "Running time to enter",
     project.stage,
-    project.budget ? "Budget " + money(project.budget) : "Budget à renseigner",
+    project.budget ? "Budget " + money(project.budget) : "Budget to enter",
   ].filter(Boolean);
   return (
     <section className="project-hero">
@@ -34,7 +34,7 @@ export function ProjectHero() {
         ))}
       </ul>
       <Link href="/projets" className="text-link">
-        Modifier la fiche
+        Edit the profile
       </Link>
     </section>
   );
@@ -55,7 +55,7 @@ export function Dashboard() {
     (item) => item.deadline >= today && item.deadline <= cutoff,
   );
   const outstanding = Object.values(documents).filter(
-    (status) => status !== "Présent",
+    (status) => status !== "Ready",
   ).length;
   const [application, setApplication] = useState(false),
     [selected, setSelected] = useState("tunis");
@@ -68,7 +68,7 @@ export function Dashboard() {
             <div className="kpi-grid">
               <Link href="/financements" className="kpi">
                 <strong>{funds.length}</strong>
-                <span>financements enregistrés</span>
+                <span>funding calls saved</span>
               </Link>
               <Link href="/financements?eligible=1" className="kpi">
                 <strong>
@@ -77,25 +77,23 @@ export function Dashboard() {
                       .length
                   }
                 </strong>
-                <span>critères compatibles</span>
+                <span>criteria met</span>
               </Link>
               <Link href="/financements?sort=deadline" className="kpi">
                 <strong>{due.length}</strong>
-                <span>échéances sous 30 jours</span>
+                <span>deadlines within 30 days</span>
               </Link>
               <Link href="/festivals" className="kpi">
                 <strong>{work.festivalIds.length}</strong>
-                <span>festivals sélectionnés</span>
+                <span>festivals selected</span>
               </Link>
             </div>
             <div className="section-heading">
               <h2>
-                {funds.length
-                  ? "Opportunités de financement"
-                  : "Exemples de financement"}
+                {funds.length ? "Funding opportunities" : "Funding examples"}
               </h2>
               <Link href="/financements" className="text-link">
-                Tout voir
+                View all
               </Link>
             </div>
             <div className="funding-list">
@@ -107,40 +105,40 @@ export function Dashboard() {
             </div>
             {!funds.length && (
               <small className="data-disclaimer">
-                Les exemples illustrent le catalogue. Ajoutez vos appels depuis
-                Financements.
+                The examples show how the catalogue works. Add your own calls
+                from Funding.
               </small>
             )}
           </section>
           <div className="dashboard-bottom">
             <section className="panel next-action">
-              <h2>Prochaine étape</h2>
+              <h2>Next step</h2>
               <div className="action-body">
                 <div>
                   <h3>
                     {outstanding
-                      ? "Compléter le dossier de candidature"
-                      : "Relire le dossier de candidature"}
+                      ? "Complete the application file"
+                      : "Review the application file"}
                   </h3>
                   <p>
                     {outstanding
-                      ? `${outstanding} pièce(s) restent à compléter ou à vérifier.`
-                      : "Toutes les pièces sont marquées présentes. Consultez le règlement de l’appel avant le dépôt."}
+                      ? `${outstanding} ${outstanding === 1 ? "document" : "documents"} left to complete or check.`
+                      : "Every document is marked as ready. Read the rules of the call before you submit."}
                   </p>
                 </div>
                 <button
                   className="button primary application-cta"
                   onClick={() => setApplication(true)}
                 >
-                  Préparer ma candidature
+                  Prepare my application
                 </button>
               </div>
             </section>
             <section className="panel locations-preview">
               <div className="panel-heading">
-                <h2>Lieux de tournage</h2>
+                <h2>Filming locations</h2>
                 <Link href="/carte" className="text-link">
-                  Ouvrir la carte
+                  Open the map
                 </Link>
               </div>
               <div className="preview-map-grid">
@@ -151,7 +149,7 @@ export function Dashboard() {
                       key={location.id}
                       className={selected === location.id ? "selected" : ""}
                       onClick={() => setSelected(location.id)}
-                      aria-label={"Sélectionner la photo de " + location.name}
+                      aria-label={"Select the photo of " + location.name}
                       title={location.name}
                     >
                       <img src={location.image} alt={location.name} />

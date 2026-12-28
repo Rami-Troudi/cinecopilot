@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { runResearchCommand } from "../src/research/research-command.mjs";
 
-test("une demande collecte des sources de festivals et de diffusion même sans index général", async () => {
+test("a request collects festival and distribution sources even without a general index", async () => {
   const lookedUp = [];
   const result = await runResearchCommand(
     { command: "Trouve des festivals et des marchés pour mon documentaire" },
@@ -36,7 +36,7 @@ test("une demande collecte des sources de festivals et de diffusion même sans i
   assert(result.warnings.length);
 });
 
-test("une demande de lieux combine résultats géographiques et sources sans doublon d’URL", async () => {
+test("a location request combines place results and sources without duplicate URLs", async () => {
   const result = await runResearchCommand(
     {
       command: "Trouve des villages troglodytes en Tunisie",
@@ -46,7 +46,7 @@ test("une demande de lieux combine résultats géographiques et sources sans dou
       search: async () => [
         {
           title: "Matmata",
-          url: "https://fr.wikipedia.org/wiki/Matmata?utm_source=test",
+          url: "https://en.wikipedia.org/wiki/Matmata?utm_source=test",
           content: "index",
         },
       ],
@@ -55,7 +55,7 @@ test("une demande de lieux combine résultats géographiques et sources sans dou
         return [
           {
             title: "Matmata",
-            url: "https://fr.wikipedia.org/wiki/Matmata",
+            url: "https://en.wikipedia.org/wiki/Matmata",
             excerpt: "Village en Tunisie.",
             coordinates: { latitude: 33.54, longitude: 9.96 },
           },
@@ -80,4 +80,22 @@ test("une demande de lieux combine résultats géographiques et sources sans dou
   );
   assert(result.results.some((item) => item.coordinates?.latitude === 33.54));
   assert(result.results.some((item) => item.kind === "document"));
+});
+
+test("the type of search is recognised in English and in French", async () => {
+  const offline = {
+    search: async () => [],
+    places: async () => [],
+    collect: async () => {
+      throw new Error("offline");
+    },
+  };
+  for (const [command, mode] of [
+    ["Look for festivals and markets for a short documentary", "festivals"],
+    ["Find funds for a Tunisian documentary in development", "funding"],
+    ["Find filming locations with troglodyte villages", "locations"],
+    ["Cherche des fonds pour un documentaire", "funding"],
+    ["Trouve un lieu de tournage dans le désert", "locations"],
+  ])
+    assert.equal((await runResearchCommand({ command }, offline)).mode, mode);
 });

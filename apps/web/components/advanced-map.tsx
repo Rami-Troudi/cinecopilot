@@ -10,7 +10,7 @@ const FilmMap = dynamic(
   () => import("./film-map").then((module) => module.FilmMap),
   {
     ssr: false,
-    loading: () => <p role="status">Chargement de la carte…</p>,
+    loading: () => <p role="status">Loading the map…</p>,
   },
 );
 
@@ -32,14 +32,14 @@ export function AdvancedMap() {
     <div className="page-content advanced-map-page">
       <div className="page-heading">
         <div>
-          <h2>Outils cartographiques</h2>
+          <h2>Map tools</h2>
           <p>
-            {project.title} · Les fonds Rues, Satellite et le relief 3D
-            utilisent Internet.
+            {project.title} · The Streets and Satellite backgrounds and the 3D
+            terrain use the Internet.
           </p>
         </div>
         <Link className="button" href="/carte">
-          Retour aux lieux
+          Back to locations
         </Link>
       </div>
       {hydrated && (

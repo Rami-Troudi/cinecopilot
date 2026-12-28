@@ -1,7 +1,7 @@
 import { readProduction } from "./production";
 import { MONITOR_STORAGE_KEY, scheduleMinutes } from "./research-monitor.mjs";
 
-// Données conservées hors de l’état de l’espace qui doivent figurer dans la sauvegarde.
+// Data kept outside the workspace state that must be part of the backup.
 const prefixes = [
   "cinecopilot.production.v1.",
   "cinecopilot.saved-map-views.v1:",
@@ -37,7 +37,7 @@ export function collectRecords() {
       const value = JSON.parse(localStorage.getItem(key) ?? "null");
       if (valid(key, value)) records[key] = value;
     } catch {
-      /* Ignorer les enregistrements illisibles. */
+      /* Skip unreadable records. */
     }
   }
   return records;

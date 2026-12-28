@@ -61,9 +61,9 @@ function fixture() {
   return { analysis, evaluation };
 }
 
-test('la conversion du projet normalise les pays et conserve devise, zéro et données absentes', () => {
+test('project conversion normalises countries and keeps the currency, zero and missing data', () => {
   const row = { country: ' تـونس ', format: 'documentary', stage: 'development', budgetEur: 0, runtimeMinutes: 72, synopsis: 'private' };
-  for (const country of ['tn', 'Tunisie', 'Tunisia', 'تونس']) {
+  for (const country of ['tn', 'Tunisia', 'Tunisia', 'تونس']) {
     const mapped = mapFundingProject({ ...row, country });
     assert.deepEqual(mapped.publicSearch, { country: 'TN', format: 'DOCUMENTARY', stage: 'DEVELOPMENT' });
     assert.deepEqual(JSON.parse(JSON.stringify(mapped.evaluation)), { projectCountry: 'TN', format: 'DOCUMENTARY',
@@ -74,7 +74,7 @@ test('la conversion du projet normalise les pays et conserve devise, zéro et do
   assert.deepEqual(JSON.parse(JSON.stringify(unknown.evaluation)), {});
 });
 
-test('le backend rejette un score, un statut d’appel ou une citation historique décisive incohérents', () => {
+test('the backend rejects an inconsistent score, call status or decisive historical quote', () => {
   let { analysis, evaluation } = fixture();
   assert.equal(validateAgreement(analysis, evaluation), true);
   evaluation.evaluations[0].score = 0;
@@ -87,7 +87,7 @@ test('le backend rejette un score, un statut d’appel ou une citation historiqu
   assert.equal(validateAgreement(analysis, evaluation), false);
 });
 
-test('HTTP des financements, service Intelligence simulé et migrations SQLite', { timeout: 90_000 }, async (t) => {
+test('funding over HTTP, simulated Intelligence service and SQLite migrations', { timeout: 90_000 }, async (t) => {
   const directory = mkdtempSync(join(tmpdir(), 'cine-funding-test-'));
   const env = { DATABASE_URL: 'file:' + join(directory, 'upgrade.db').replaceAll('\\', '/') };
   const previous = Object.fromEntries(['DATABASE_URL', 'INTELLIGENCE_URL', 'FUNDING_ANALYSIS_TIMEOUT_MS', 'HOST', 'CINE_WRITE_TOKEN']
@@ -140,7 +140,7 @@ test('HTTP des financements, service Intelligence simulé et migrations SQLite',
   await new Promise((resolve) => engine.listen(0, '127.0.0.1', resolve));
   process.env.INTELLIGENCE_URL = 'http://127.0.0.1:' + engine.address().port;
 
-  // Mettre à niveau une base créée par db:push contenant une vraie ligne Match historique.
+  // Upgrade a database made by db:push that holds a real historical Match row.
   prisma(env, ['db', 'execute', '--schema', 'prisma/schema.prisma', '--file', legacy]);
   prisma(env, ['db', 'execute', '--schema', 'prisma/schema.prisma', '--stdin'], `
     INSERT INTO FilmProject (id,title,format,stage,country,languages,runtimeMinutes,budgetEur,synopsis,themes,premiereStatus,updatedAt)

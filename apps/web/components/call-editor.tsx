@@ -64,12 +64,13 @@ export function CallEditor(props: Props) {
         body: JSON.stringify({ url: sourceUrl.trim() }),
       });
       const data = await response.json();
-      if (!response.ok) throw new Error(data.error || "Collecte indisponible.");
+      if (!response.ok)
+        throw new Error(data.error || "Collection not available.");
       if (!request.signal.aborted) setCollection(data);
     } catch (error) {
       if (!request.signal.aborted) {
         setCollectionError(
-          error instanceof Error ? error.message : "Collecte indisponible.",
+          error instanceof Error ? error.message : "Collection not available.",
         );
       }
     } finally {
@@ -104,13 +105,13 @@ export function CallEditor(props: Props) {
       checkedOn > localDate()
     ) {
       setError(
-        "Renseignez le nom, l’extrait, une URL HTTP(S) et une date de vérification valide.",
+        "Enter the name, the excerpt, an HTTP(S) URL and a valid check date.",
       );
       return;
     }
     if (minDuration && maxDuration && minDuration > maxDuration) {
       setError(
-        "La durée maximale doit être supérieure ou égale à la durée minimale.",
+        "The maximum running time must be at least the minimum running time.",
       );
       return;
     }
@@ -154,8 +155,8 @@ export function CallEditor(props: Props) {
         type: field("category"),
         description: field("notes"),
         premiere: worldPremiere
-          ? "Première mondiale exigée"
-          : "Consulter le règlement pour les conditions de première",
+          ? "World premiere required"
+          : "See the rules for the premiere conditions",
       });
     } else {
       saveRecord("funding", {
@@ -175,18 +176,14 @@ export function CallEditor(props: Props) {
   return (
     <Modal
       title={
-        item
-          ? "Modifier l’appel"
-          : festival
-            ? "Ajouter un festival"
-            : "Ajouter un financement"
+        item ? "Edit the call" : festival ? "Add a festival" : "Add funding"
       }
       onClose={onClose}
     >
       <form className="catalog-editor" onSubmit={submit}>
         <div className="form-grid">
           <label className="span-two">
-            Nom de l’appel
+            Name of the call
             <input
               name="name"
               required
@@ -198,7 +195,7 @@ export function CallEditor(props: Props) {
           {props.kind === "funding" && (
             <>
               <label>
-                Organisme
+                Organisation
                 <input
                   name="organization"
                   required
@@ -207,7 +204,7 @@ export function CallEditor(props: Props) {
                 />
               </label>
               <label>
-                Montant maximal (€)
+                Maximum amount (€)
                 <input
                   name="amount"
                   type="number"
@@ -220,7 +217,7 @@ export function CallEditor(props: Props) {
           )}
           {props.kind === "festivals" && (
             <label>
-              Catégorie
+              Category
               <input
                 name="category"
                 maxLength={80}
@@ -229,11 +226,11 @@ export function CallEditor(props: Props) {
             </label>
           )}
           <label>
-            Pays de l’organisme
+            Country of the organisation
             <input name="country" maxLength={80} defaultValue={item?.country} />
           </label>
           <label>
-            Échéance
+            Deadline
             <input
               name="deadline"
               type="date"
@@ -242,25 +239,25 @@ export function CallEditor(props: Props) {
             />
           </label>
           <label>
-            Stade requis
+            Required stage
             <select name="stage" defaultValue={item?.rules?.stage ?? ""}>
-              <option value="">Tout stade</option>
+              <option value="">Any stage</option>
               {stages.map((value) => (
                 <option key={value}>{value}</option>
               ))}
             </select>
           </label>
           <label>
-            Format requis
+            Required format
             <select name="format" defaultValue={item?.rules?.format ?? ""}>
-              <option value="">Tout format</option>
+              <option value="">Any format</option>
               {formats.map((value) => (
                 <option key={value}>{value}</option>
               ))}
             </select>
           </label>
           <label>
-            Pays admissible
+            Eligible country
             <input
               name="eligibleCountry"
               maxLength={80}
@@ -270,7 +267,7 @@ export function CallEditor(props: Props) {
           {festival && (
             <>
               <label>
-                Durée minimale (min)
+                Minimum running time (min)
                 <input
                   type="number"
                   name="minDuration"
@@ -280,7 +277,7 @@ export function CallEditor(props: Props) {
                 />
               </label>
               <label>
-                Durée maximale (min)
+                Maximum running time (min)
                 <input
                   type="number"
                   name="maxDuration"
@@ -295,13 +292,13 @@ export function CallEditor(props: Props) {
                   name="worldPremiere"
                   defaultChecked={item?.rules?.worldPremiere}
                 />{" "}
-                Première mondiale exigée
+                World premiere required
               </label>
             </>
           )}
           <SourceDiscovery kind={kind} onPick={changeSource} />
           <label className="span-two">
-            URL de la source
+            Source URL
             <input
               name="source"
               type="url"
@@ -318,9 +315,9 @@ export function CallEditor(props: Props) {
               disabled={collecting || !/^https?:\/\//i.test(sourceUrl.trim())}
               onClick={collect}
             >
-              Collecter la source
+              Collect the source
             </button>
-            {collecting && <p role="status">Lecture des pages publiques…</p>}
+            {collecting && <p role="status">Reading public pages…</p>}
             {collectionError && <p role="alert">{collectionError}</p>}
             {collection && (
               <div className="collection-preview">
@@ -333,15 +330,12 @@ export function CallEditor(props: Props) {
                       type="button"
                       onClick={() => applyExcerpt(page)}
                     >
-                      Utiliser cet extrait
+                      Use this excerpt
                     </button>
                   </article>
                 ))}
                 {!collection.pages.length && (
-                  <p>
-                    Aucun extrait disponible. Vous pouvez saisir l’extrait à la
-                    main.
-                  </p>
+                  <p>No excerpt available. You can enter it by hand.</p>
                 )}
                 {collection.warnings.map((warning, index) => (
                   <small key={index}>{warning}</small>
@@ -350,7 +344,7 @@ export function CallEditor(props: Props) {
             )}
           </div>
           <label>
-            Date de vérification
+            Date checked
             <input
               name="checkedOn"
               type="date"
@@ -360,7 +354,7 @@ export function CallEditor(props: Props) {
             />
           </label>
           <label className="span-two">
-            Extrait du règlement
+            Excerpt from the rules
             <textarea
               name="excerpt"
               required
@@ -371,7 +365,7 @@ export function CallEditor(props: Props) {
             />
           </label>
           <label className="span-two">
-            {festival ? "Notes" : "Pièces et conditions complémentaires"}
+            {festival ? "Notes" : "Other documents and conditions"}
             <textarea
               name="notes"
               rows={3}
@@ -387,7 +381,7 @@ export function CallEditor(props: Props) {
         {error && <p role="alert">{error}</p>}
         <div className="form-footer">
           <button className="button primary" type="submit">
-            Enregistrer l’appel
+            Save the call
           </button>
           {item && (
             <button
@@ -395,13 +389,13 @@ export function CallEditor(props: Props) {
               type="button"
               onClick={() => setConfirmRemove(true)}
             >
-              Supprimer
+              Delete
             </button>
           )}
         </div>
         {confirmRemove && item && (
           <div className="notice">
-            <p>Supprimer cet appel et son suivi dans vos projets ?</p>
+            <p>Delete this call and its tracking in your projects?</p>
             <button
               className="button"
               type="button"
@@ -410,7 +404,7 @@ export function CallEditor(props: Props) {
                 onClose();
               }}
             >
-              Confirmer la suppression
+              Confirm deletion
             </button>
           </div>
         )}
@@ -423,21 +417,21 @@ export function SourceDetails({ source }: { source: Source }) {
   return (
     <>
       <dl className="provenance">
-        <dt>Vérification manuelle</dt>
+        <dt>Checked by hand</dt>
         <dd>{dateLabel(source.checkedOn)}</dd>
-        <dt>Extrait du règlement</dt>
+        <dt>Excerpt from the rules</dt>
         <dd>{source.excerpt}</dd>
         {source.retrievedAt && (
           <>
-            <dt>Collecté le</dt>
+            <dt>Collected on</dt>
             <dd>{dateLabel(source.retrievedAt.slice(0, 10))}</dd>
-            <dt>Empreinte SHA-256</dt>
+            <dt>SHA-256 fingerprint</dt>
             <dd>{source.checksum}</dd>
           </>
         )}
       </dl>
       <a className="button" href={source.url} target="_blank" rel="noreferrer">
-        Ouvrir le règlement <ExternalLink size={16} />
+        Open the rules <ExternalLink size={16} />
       </a>
     </>
   );
@@ -447,9 +441,9 @@ export function CallTracking({ id }: { id: string }) {
   const { work, setTracking } = useWorkspace();
   return (
     <label className="catalog-status">
-      Suivi de la candidature
+      Application tracking
       <select
-        value={work.tracking[id] ?? "À préparer"}
+        value={work.tracking[id] ?? "To prepare"}
         onChange={(event) =>
           setTracking(id, event.target.value as TrackingStatus)
         }

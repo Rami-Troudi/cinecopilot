@@ -18,7 +18,7 @@ export function evidenceChunks(sections, maxChunks) {
       const available = MAX_BYTES - current.size - breakBytes;
       let part = remaining;
       if (Buffer.byteLength(part) > available) {
-        // Ouvrir un nouveau segment pour les longues sections afin de ne pas couper une règle.
+        // Open a new segment for long sections so that no rule is cut.
         if (current.text) {
           flush();
           if (chunks.length >= maxChunks) return { chunks, truncated: true };

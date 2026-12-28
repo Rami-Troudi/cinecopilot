@@ -12,7 +12,7 @@ const maxTextBytes = 10_000;
 
 function sourceQuote(text, excerpt) {
   if (text.includes(excerpt)) return excerpt;
-  // Accepter l’apostrophe typographique, puis renvoyer la graphie exacte de la source.
+  // Accept the typographic apostrophe, then return the exact spelling of the source.
   const index = text.replaceAll('’', "'").indexOf(excerpt.replaceAll('’', "'"));
   return index < 0 ? null : text.slice(index, index + excerpt.length);
 }

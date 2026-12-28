@@ -1,5 +1,5 @@
-# Installe puis démarre Ollama nativement sous Windows, en local uniquement.
-# Le binaire et les modèles sont placés sur le disque choisi (D: par défaut).
+# Installs then starts Ollama natively on Windows, for local use only.
+# The program and the models go on the chosen drive (D: by default).
 param(
   [string]$Root = 'D:\ollama',
   [string]$Models = 'D:\ollama-models',

@@ -32,7 +32,7 @@ export class TeamController {
       !loopback.test(request.headers.host ?? "") ||
       request.headers.origin
     ) {
-      throw new ForbiddenException("Utilisez le portail local Agora.");
+      throw new ForbiddenException("Use the local Agora portal.");
     }
     response.setHeader("Cache-Control", "no-store");
     if (
@@ -41,7 +41,7 @@ export class TeamController {
       Array.isArray(raw) ||
       request.headers["content-type"]?.split(";")[0] !== "application/json"
     ) {
-      throw new BadRequestException("Requête invalide.");
+      throw new BadRequestException("Invalid request.");
     }
     const body = raw as Record<string, unknown>;
     const session = request.headers.cookie
@@ -84,6 +84,6 @@ export class TeamController {
       await this.team.removeMember(session, id("projectId"), id("userId"));
       return { ok: true };
     }
-    throw new BadRequestException("Action d’équipe inconnue.");
+    throw new BadRequestException("Unknown team action.");
   }
 }

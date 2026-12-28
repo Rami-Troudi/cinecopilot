@@ -45,11 +45,14 @@ export function LocationEditor({
     onSave(record.id);
   }
   return (
-    <Modal title={item ? "Modifier le lieu" : "Nouveau lieu"} onClose={onClose}>
+    <Modal
+      title={item ? "Edit the location" : "New location"}
+      onClose={onClose}
+    >
       <form className="catalog-editor" onSubmit={submit}>
         <div className="form-grid">
           <label>
-            Nom du lieu
+            Location name
             <input
               name="name"
               required
@@ -58,7 +61,7 @@ export function LocationEditor({
             />
           </label>
           <label>
-            Environnement
+            Setting
             <input
               name="category"
               required
@@ -91,7 +94,7 @@ export function LocationEditor({
             />
           </label>
           <label className="span-two">
-            Notes de repérage
+            Scouting notes
             <textarea
               name="notes"
               rows={4}
@@ -102,12 +105,12 @@ export function LocationEditor({
         </div>
         {error && (
           <p role="alert">
-            Renseignez le nom, l’environnement et les coordonnées du lieu.
+            Enter the name, the setting and the coordinates of the location.
           </p>
         )}
         <div className="form-footer">
           <button className="button primary" type="submit">
-            Enregistrer le lieu
+            Save the location
           </button>
           {item && (
             <button
@@ -115,14 +118,15 @@ export function LocationEditor({
               type="button"
               onClick={() => setConfirmRemove(true)}
             >
-              Supprimer
+              Delete
             </button>
           )}
         </div>
         {confirmRemove && item && (
           <div className="notice">
             <p>
-              Supprimer le lieu et le retirer des repérages de vos projets ?
+              Delete the location and remove it from the scouting lists of your
+              projects?
             </p>
             <button
               className="button"
@@ -132,7 +136,7 @@ export function LocationEditor({
                 onClose();
               }}
             >
-              Confirmer la suppression
+              Confirm deletion
             </button>
           </div>
         )}

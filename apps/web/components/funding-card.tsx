@@ -33,7 +33,7 @@ export function FundingCard({ item }: { item: FundingCall }) {
         <button
           className="organization"
           onClick={() => setDetails(true)}
-          aria-label={"Détails de " + item.short}
+          aria-label={"Details of " + item.short}
         >
           <span className="organization-mark" aria-hidden="true">
             {item.short.slice(0, 2).toUpperCase()}
@@ -41,7 +41,7 @@ export function FundingCard({ item }: { item: FundingCall }) {
           <span>
             <strong>{item.organization}</strong>
             <small>
-              {item.short === "CNCI" ? "CNCI · Tunisie" : item.country}
+              {item.short === "CNCI" ? "CNCI · Tunisia" : item.country}
             </small>
           </span>
         </button>
@@ -53,8 +53,8 @@ export function FundingCard({ item }: { item: FundingCall }) {
           <span>
             <Coins size={14} />
             {item.amount > 0
-              ? "Jusqu’à " + money(item.amount)
-              : "Montant à consulter"}
+              ? "Up to " + money(item.amount)
+              : "Amount to look up"}
           </span>
           <span>
             <UserRound size={14} />
@@ -62,35 +62,35 @@ export function FundingCard({ item }: { item: FundingCall }) {
           </span>
           <span>
             <CalendarDays size={14} />
-            Échéance : {dateLabel(item.deadline)}
+            Deadline: {dateLabel(item.deadline)}
           </span>
         </button>
         <div className="compatibility">
           <strong className="rule-result" data-result={match.label}>
             {match.label}
           </strong>
-          <small>{item.source ? "Critères saisis" : "Exemple"}</small>
+          <small>{item.source ? "Criteria entered" : "Example"}</small>
         </div>
         <button
           className={"icon-button favorite " + (saved ? "is-saved" : "")}
           aria-pressed={saved}
           aria-label={
-            (saved ? "Retirer " : "Ajouter ") +
+            (saved ? "Remove " : "Add ") +
             item.short +
-            (saved ? " des favoris" : " aux favoris")
+            (saved ? " from favourites" : " to favourites")
           }
           onClick={() => toggle("favorites", item.id)}
         >
           <Bookmark size={20} fill={saved ? "currentColor" : "none"} />
         </button>
         <button className="source-button" onClick={() => setSource(true)}>
-          Voir la source <ExternalLink size={14} />
+          View the source <ExternalLink size={14} />
         </button>
       </article>
       {details && (
         <Modal title={item.name} onClose={() => setDetails(false)}>
           {!item.source && (
-            <p className="demo-label">Exemple · règles illustratives</p>
+            <p className="demo-label">Example · illustrative rules</p>
           )}
           <h3>{item.organization}</h3>
           <p className="notice">
@@ -102,13 +102,13 @@ export function FundingCard({ item }: { item: FundingCall }) {
             ),
           )}
           <CallTracking id={item.id} />
-          <h3>Critères et pièces à vérifier</h3>
+          <h3>Criteria and documents to check</h3>
           <ul>
             {item.criteria.map((c) => (
               <li key={c}>{c}</li>
             ))}
           </ul>
-          <p>Échéance : {dateLabel(item.deadline)}.</p>
+          <p>Deadline: {dateLabel(item.deadline)}.</p>
           <button
             className="button"
             onClick={() => {
@@ -117,7 +117,7 @@ export function FundingCard({ item }: { item: FundingCall }) {
             }}
           >
             <Info size={16} />
-            Sources et preuves
+            Sources and evidence
           </button>
           <button
             className="button"
@@ -126,7 +126,7 @@ export function FundingCard({ item }: { item: FundingCall }) {
               setApplication(true);
             }}
           >
-            Préparer un dossier
+            Prepare a file
           </button>
           {item.source && (
             <button
@@ -136,7 +136,7 @@ export function FundingCard({ item }: { item: FundingCall }) {
                 setEditing(true);
               }}
             >
-              Modifier l’appel
+              Edit the call
             </button>
           )}
         </Modal>
@@ -155,29 +155,28 @@ export function FundingCard({ item }: { item: FundingCall }) {
         />
       )}
       {source && (
-        <Modal title="Source et provenance" onClose={() => setSource(false)}>
+        <Modal title="Source and origin" onClose={() => setSource(false)}>
           {item.source ? (
             <SourceDetails source={item.source} />
           ) : (
             <>
               <p className="demo-label">
-                Exemple fictif — aucune preuve vérifiée
+                Fictional example: no verified evidence
               </p>
               <h3>{item.organization}</h3>
               <p>
-                Ce programme, son montant et sa date servent à illustrer
-                l’interface. Ils ne doivent pas être utilisés pour décider d’une
-                candidature réelle.
+                This programme, its amount and its date only illustrate the
+                interface. Do not use them to decide on a real application.
               </p>
               <dl className="provenance">
-                <dt>Source du programme</dt>
-                <dd>Non renseignée — démonstration</dd>
-                <dt>Dernière vérification</dt>
-                <dd>Aucune</dd>
-                <dt>Extrait de preuve</dt>
-                <dd>Non disponible</dd>
-                <dt>Confiance</dt>
-                <dd>Non évaluée</dd>
+                <dt>Programme source</dt>
+                <dd>Not entered (demonstration)</dd>
+                <dt>Last check</dt>
+                <dd>None</dd>
+                <dt>Evidence excerpt</dt>
+                <dd>Not available</dd>
+                <dt>Confidence</dt>
+                <dd>Not assessed</dd>
               </dl>
               {["cnci", "if"].includes(item.id) && (
                 <a
@@ -190,12 +189,12 @@ export function FundingCard({ item }: { item: FundingCall }) {
                   target="_blank"
                   rel="noreferrer"
                 >
-                  Site de l’organisme <ArrowUpRight size={16} />
+                  Organisation website <ArrowUpRight size={16} />
                 </a>
               )}
               <small className="muted">
-                Le site de l’organisme ne valide pas les informations fictives
-                affichées ici.
+                The organisation's website does not confirm the fictional
+                information shown here.
               </small>
             </>
           )}

@@ -10,7 +10,7 @@ export const runtime = "nodejs";
 export async function POST(request: Request) {
   if (!isResearchRequest(request))
     return Response.json(
-      { error: "La recherche doit être lancée depuis Agora." },
+      { error: "The search must be started from Agora." },
       { status: 403 },
     );
   try {
@@ -23,7 +23,7 @@ export async function POST(request: Request) {
   } catch (error) {
     return researchError(
       error,
-      "SearXNG est indisponible. Vous pouvez saisir directement l’adresse d’une source.",
+      "SearXNG is not available. You can enter the address of a source directly.",
       503,
     );
   }

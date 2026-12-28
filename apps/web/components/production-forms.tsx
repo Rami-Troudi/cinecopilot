@@ -49,7 +49,7 @@ function Editor({
             setError(
               issue instanceof Error
                 ? issue.message
-                : "L’enregistrement a échoué.",
+                : "The record could not be saved.",
             );
           }
         }}
@@ -62,9 +62,9 @@ function Editor({
         )}
         <div className="production-form-actions">
           <button className="button" onClick={onClose} type="button">
-            Annuler
+            Cancel
           </button>
-          <button className="button primary">Enregistrer</button>
+          <button className="button primary">Save</button>
         </div>
       </form>
     </Modal>
@@ -77,7 +77,7 @@ function field(form: FormData, key: string) {
 
 function requiredField(form: FormData, key: string, label: string) {
   const value = field(form, key);
-  if (!value) throw new Error(`Renseignez le champ « ${label} ».`);
+  if (!value) throw new Error(`Fill in the field "${label}".`);
   return value;
 }
 
@@ -90,9 +90,9 @@ function CrewSelect({
 }) {
   return (
     <label>
-      Responsable
+      Person in charge
       <select name="crewId" defaultValue={value ?? ""}>
-        <option value="">Non attribué</option>
+        <option value="">Not assigned</option>
         {crew.map((member) => (
           <option key={member.id} value={member.id}>
             {member.name} — {member.role}
@@ -113,40 +113,39 @@ export function CrewEditor({
   const contact = contacts.find(({ id }) => id === contactId);
   return (
     <Editor
-      title={record ? "Modifier l’affectation" : "Ajouter une affectation"}
+      title={record ? "Edit the assignment" : "Add an assignment"}
       onClose={onClose}
       onSave={(form) =>
         onSave({
           id: record?.id ?? crypto.randomUUID(),
           contactId: contact?.id ?? "",
-          name:
-            contact?.name ?? requiredField(form, "name", "Membre de l’équipe"),
-          role: requiredField(form, "role", "Fonction"),
-          mission: requiredField(form, "mission", "Mission"),
+          name: contact?.name ?? requiredField(form, "name", "Team member"),
+          role: requiredField(form, "role", "Role"),
+          mission: requiredField(form, "mission", "Task"),
           status: record?.status ?? crewStatuses[0],
         })
       }
     >
       <label>
-        Contact du réseau
+        Contact from the network
         <select
           value={contactId}
           onChange={(event) => setContactId(event.target.value)}
         >
-          <option value="">Saisir un nom</option>
+          <option value="">Enter a name</option>
           {contacts.map((person) => (
             <option key={person.id} value={person.id}>
               {person.name}
             </option>
           ))}
           {contactId && !contact && (
-            <option value={contactId}>Contact retiré du réseau</option>
+            <option value={contactId}>Contact removed from the network</option>
           )}
         </select>
       </label>
       {!contact && (
         <label>
-          Membre de l’équipe
+          Team member
           <input
             name="name"
             defaultValue={record?.name}
@@ -156,7 +155,7 @@ export function CrewEditor({
         </label>
       )}
       <label>
-        Fonction
+        Role
         <input
           name="role"
           defaultValue={record?.role}
@@ -165,7 +164,7 @@ export function CrewEditor({
         />
       </label>
       <label>
-        Mission
+        Task
         <textarea
           name="mission"
           defaultValue={record?.mission}
@@ -194,17 +193,17 @@ export function VisitEditor({
   const catalogPlace = places.find(({ id }) => id === locationId);
   return (
     <Editor
-      title={record ? "Modifier la visite" : "Planifier une visite"}
+      title={record ? "Edit the visit" : "Plan a visit"}
       onClose={onClose}
       onSave={(form) =>
         onSave({
           id: record?.id ?? crypto.randomUUID(),
-          title: requiredField(form, "title", "Objet de la visite"),
+          title: requiredField(form, "title", "Purpose of the visit"),
           locationId: locationId === "manual" ? "" : locationId,
           location:
             catalogPlace?.name ??
             (locationId === "manual"
-              ? requiredField(form, "location", "Nom du lieu")
+              ? requiredField(form, "location", "Location name")
               : (record?.location ?? "")),
           date: field(form, "date"),
           time: field(form, "time"),
@@ -216,7 +215,7 @@ export function VisitEditor({
       }
     >
       <label>
-        Objet de la visite
+        Purpose of the visit
         <input
           name="title"
           defaultValue={record?.title}
@@ -225,13 +224,13 @@ export function VisitEditor({
         />
       </label>
       <label>
-        Lieu de repérage
+        Scouting location
         <select
           required
           value={locationId}
           onChange={(event) => setLocationId(event.target.value)}
         >
-          <option value="">Choisir un lieu</option>
+          <option value="">Choose a location</option>
           {places.map((place) => (
             <option key={place.id} value={place.id}>
               {place.name}
@@ -239,15 +238,15 @@ export function VisitEditor({
           ))}
           {locationId && locationId !== "manual" && !catalogPlace && (
             <option value={locationId}>
-              {record?.location} (hors catalogue)
+              {record?.location} (not in the catalogue)
             </option>
           )}
-          <option value="manual">Saisir un autre lieu</option>
+          <option value="manual">Enter another location</option>
         </select>
       </label>
       {locationId === "manual" && (
         <label>
-          Nom du lieu
+          Location name
           <input
             name="location"
             defaultValue={record?.location}
@@ -269,7 +268,7 @@ export function VisitEditor({
           />
         </label>
         <label>
-          Heure
+          Time
           <input
             name="time"
             type="time"
@@ -278,7 +277,7 @@ export function VisitEditor({
           />
         </label>
         <label>
-          Durée en minutes
+          Length in minutes
           <input
             name="duration"
             type="number"
@@ -291,7 +290,7 @@ export function VisitEditor({
         <CrewSelect crew={crew} value={record?.crewId} />
       </div>
       <label>
-        Objectifs et accès
+        Goals and access
         <textarea
           name="notes"
           defaultValue={record?.notes}
@@ -311,12 +310,12 @@ export function TicketEditor({
 }: EditorProps<ProductionTicket> & { crew: CrewAssignment[] }) {
   return (
     <Editor
-      title={record ? "Modifier le ticket" : "Nouveau ticket"}
+      title={record ? "Edit the ticket" : "New ticket"}
       onClose={onClose}
       onSave={(form) =>
         onSave({
           id: record?.id ?? crypto.randomUUID(),
-          subject: requiredField(form, "subject", "Sujet"),
+          subject: requiredField(form, "subject", "Subject"),
           description: requiredField(form, "description", "Description"),
           category: field(form, "category") as ProductionTicket["category"],
           priority: field(form, "priority") as ProductionTicket["priority"],
@@ -326,7 +325,7 @@ export function TicketEditor({
       }
     >
       <label>
-        Sujet
+        Subject
         <input
           name="subject"
           defaultValue={record?.subject}
@@ -336,7 +335,7 @@ export function TicketEditor({
       </label>
       <div className="production-form-grid">
         <label>
-          Catégorie
+          Category
           <select
             name="category"
             defaultValue={record?.category ?? ticketCategories[0]}
@@ -347,8 +346,8 @@ export function TicketEditor({
           </select>
         </label>
         <label>
-          Priorité
-          <select name="priority" defaultValue={record?.priority ?? "Normale"}>
+          Priority
+          <select name="priority" defaultValue={record?.priority ?? "Normal"}>
             {priorities.map((priority) => (
               <option key={priority}>{priority}</option>
             ))}
@@ -378,12 +377,12 @@ export function ReportEditor({
 }: EditorProps<FieldReport> & { visits: ScoutingVisit[] }) {
   return (
     <Editor
-      title={record ? "Modifier le rapport" : "Nouveau rapport"}
+      title={record ? "Edit the report" : "New report"}
       onClose={onClose}
       onSave={(form) =>
         onSave({
           id: record?.id ?? crypto.randomUUID(),
-          title: requiredField(form, "title", "Titre du rapport"),
+          title: requiredField(form, "title", "Report title"),
           visitId: field(form, "visitId"),
           observations: requiredField(form, "observations", "Observations"),
           followUp: field(form, "followUp"),
@@ -393,7 +392,7 @@ export function ReportEditor({
       }
     >
       <label>
-        Titre du rapport
+        Report title
         <input
           name="title"
           defaultValue={record?.title}
@@ -402,9 +401,9 @@ export function ReportEditor({
         />
       </label>
       <label>
-        Visite associée
+        Linked visit
         <select name="visitId" defaultValue={record?.visitId ?? ""}>
-          <option value="">Aucune visite associée</option>
+          <option value="">No linked visit</option>
           {visits.map((visit) => (
             <option key={visit.id} value={visit.id}>
               {visit.title} — {visit.location}
@@ -423,7 +422,7 @@ export function ReportEditor({
         />
       </label>
       <label>
-        Suite à donner
+        Follow-up
         <textarea
           name="followUp"
           defaultValue={record?.followUp}

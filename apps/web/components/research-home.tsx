@@ -11,22 +11,21 @@ import type {
 const categories = [
   {
     id: "locations",
-    title: "Lieux",
+    title: "Locations",
     icon: MapPin,
-    example: "Trouve des villages troglodytes pour un tournage en Tunisie.",
+    example: "Find troglodyte villages for a shoot in Tunisia.",
   },
   {
     id: "funding",
-    title: "Financements",
+    title: "Funding",
     icon: Coins,
-    example:
-      "Cherche des fonds pour un documentaire tunisien en développement.",
+    example: "Look for funds for a Tunisian documentary in development.",
   },
   {
     id: "festivals",
-    title: "Festivals et diffusion",
+    title: "Festivals and distribution",
     icon: Film,
-    example: "Cherche des festivals et des marchés pour un court documentaire.",
+    example: "Look for festivals and markets for a short documentary.",
   },
 ] as const;
 
@@ -60,12 +59,12 @@ export function ResearchHome() {
       });
       const result = await response.json();
       if (!response.ok)
-        throw new Error(result.error || "Recherche indisponible.");
+        throw new Error(result.error || "Search is not available.");
       if (!operation.signal.aborted) setData(result);
     } catch (err) {
       if (!operation.signal.aborted)
         setError(
-          err instanceof Error ? err.message : "Recherche indisponible.",
+          err instanceof Error ? err.message : "Search is not available.",
         );
     } finally {
       if (!operation.signal.aborted) setLoading(false);
@@ -78,24 +77,24 @@ export function ResearchHome() {
   return (
     <div className="research-home">
       <header className="research-header">
-        <Link href="/" className="research-brand" aria-label="Agora · Accueil">
+        <Link href="/" className="research-brand" aria-label="Agora · Home">
           <img src="/assets/logo.svg" alt="" width="43" height="43" /> Agora
         </Link>
         <Link href="/espace" className="research-workspace">
-          Espace de travail <ArrowUpRight size={15} />
+          Workspace <ArrowUpRight size={15} />
         </Link>
       </header>
       <section className="research-main">
-        <h1>Que cherchez-vous pour votre film&nbsp;?</h1>
+        <h1>What does your film need?</h1>
         <p>
-          Décrivez votre besoin. Agora consulte les sources publiques et vous
-          ramène les liens et les extraits utiles.
+          Describe what you need. Agora reads public sources and brings back the
+          useful links and excerpts.
         </p>
         <form onSubmit={submit} className="research-form">
           <div
             className="research-categories"
             role="group"
-            aria-label="Type de recherche"
+            aria-label="Type of search"
           >
             {categories.map(({ id, title, icon: Icon }) => (
               <button
@@ -110,7 +109,7 @@ export function ResearchHome() {
               </button>
             ))}
           </div>
-          <label htmlFor="research-command">Votre demande</label>
+          <label htmlFor="research-command">Your request</label>
           <textarea
             id="research-command"
             disabled={!ready}
@@ -123,9 +122,7 @@ export function ResearchHome() {
             onChange={(event) => setCommand(event.target.value)}
           />
           <div className="research-form-actions">
-            <small>
-              Les mots-clés servent à interroger des sources publiques.
-            </small>
+            <small>The keywords are used to query public sources.</small>
             {loading ? (
               <button
                 type="button"
@@ -135,7 +132,7 @@ export function ResearchHome() {
                   setLoading(false);
                 }}
               >
-                Annuler
+                Cancel
               </button>
             ) : (
               <button
@@ -143,14 +140,14 @@ export function ResearchHome() {
                 className="research-submit"
                 disabled={!ready || command.trim().length < 3}
               >
-                <Search size={18} aria-hidden="true" /> Lancer la recherche
+                <Search size={18} aria-hidden="true" /> Start the search
               </button>
             )}
           </div>
         </form>
         {loading && (
           <p className="research-status" role="status">
-            Recherche et lecture des sources en cours…
+            Searching and reading the sources…
           </p>
         )}
         {error && (
@@ -165,12 +162,12 @@ export function ResearchHome() {
           >
             <h2 id="research-results-title">
               {data.results.length
-                ? `${data.results.length} résultat${data.results.length > 1 ? "s" : ""}`
-                : "Aucun résultat pour cette demande"}
+                ? `${data.results.length} result${data.results.length === 1 ? "" : "s"}`
+                : "No result for this request"}
             </h2>
             {!!data.warnings.length && (
               <details className="research-coverage">
-                <summary>Couverture de cette recherche</summary>
+                <summary>Coverage of this search</summary>
                 <ul>
                   {data.warnings.map((warning) => (
                     <li key={warning}>{warning}</li>
@@ -184,13 +181,13 @@ export function ResearchHome() {
                   <span>{item.source}</span>
                   <span>
                     {item.kind === "document"
-                      ? "Page consultée"
+                      ? "Page read"
                       : item.kind === "place"
-                        ? "Lieu indexé"
-                        : "Résultat indexé"}
+                        ? "Indexed place"
+                        : "Indexed result"}
                     {item.checkedAt &&
                       " · " +
-                        new Intl.DateTimeFormat("fr-FR", {
+                        new Intl.DateTimeFormat("en-GB", {
                           dateStyle: "medium",
                           timeZone: "UTC",
                         }).format(new Date(item.checkedAt))}
@@ -207,7 +204,7 @@ export function ResearchHome() {
                     target="_blank"
                     rel="noreferrer"
                   >
-                    Ouvrir la source <ArrowUpRight size={15} />
+                    Open the source <ArrowUpRight size={15} />
                   </a>
                   {item.coordinates && (
                     <a
@@ -215,7 +212,7 @@ export function ResearchHome() {
                       target="_blank"
                       rel="noreferrer"
                     >
-                      Voir sur la carte <ArrowUpRight size={15} />
+                      View on the map <ArrowUpRight size={15} />
                     </a>
                   )}
                 </div>

@@ -1,16 +1,15 @@
-# Guide d’intégration des financements
+# Funding integration guide
 
-Le backend est prêt pour une intégration locale mono-utilisateur. L’interface
-peut afficher les résultats et envoyer des réponses même lorsque les services de
-recherche sont arrêtés, tant que SQLite contient des preuves récentes et
-applicables. Une nouvelle recherche nécessite le service Intelligence local,
-Ollama et, de préférence, SearXNG.
+The backend is ready for a local integration with one user. The interface can show
+results and send answers even when the search services are stopped, as long as SQLite
+holds recent evidence that applies. A new search needs the local Intelligence service,
+Ollama and preferably SearXNG.
 
-## Démonstration reproductible
+## Reproducible demo
 
-Depuis la racine du dépôt, compiler l’API et importer la capture officielle revue
-de la phase 5 dans une **nouvelle base SQLite temporaire**. La commande d’import
-crée toujours sa propre base, quel que soit le `DATABASE_URL` de l’appelant.
+From the root of the repository, build the API and import the reviewed official Phase
+5 capture into a **new temporary SQLite database**. The import command always creates
+its own database, whatever the `DATABASE_URL` of the caller.
 
 ```powershell
 npm run prisma:generate -w @cine/api
@@ -21,18 +20,17 @@ $env:HOST = '127.0.0.1'
 npm run dev:api
 ```
 
-La capture fournie contient les URL officielles, les empreintes des documents,
-les extraits et les observations réels de la phase 5. Sa date de capture et
-l’empreinte de l’audit des sources figurent dans `diagnostics.archive`. À
-l’import, la base est réévaluée à la date de capture et comparée aux cinq
-verdicts enregistrés. Elle porte sur Les Voix de Carthage, documentaire tunisien
-de 72 minutes en développement. Quatre programmes demandent une revue. L’appel
-IDFA IBF Europe de janvier 2027 écarte le stade de développement, car il exige la
-post-production, du montage au premier montage. `demo: false` qualifie la source
-officielle ; le film lui-même est le projet de démonstration d’Agora.
+The capture holds the official URLs, the document fingerprints, the extracts and the
+real observations of Phase 5. Its capture date and the fingerprint of the source audit
+are in `diagnostics.archive`. On import, the database is reassessed at the capture date
+and compared with the five recorded verdicts. It is about Les Voix de Carthage, a
+72-minute Tunisian documentary in development. Four programmes need a review. The IDFA
+IBF Europe call of January 2027 rules out the development stage, because it requires
+post-production, from the editing stage through to rough cut. `demo: false` describes
+the official source; the film itself is the demo project of Agora.
 
-Dans un deuxième terminal, utiliser Swagger sur `http://127.0.0.1:3001/api/docs`
-ou exécuter les commandes suivantes sur l’API de démonstration.
+In a second terminal, use Swagger at `http://127.0.0.1:3001/api/docs` or run the
+commands below against the demo API.
 
 ```powershell
 $base = 'http://127.0.0.1:3001/api/projects/les-voix-de-carthage'
@@ -47,7 +45,7 @@ $detail = Invoke-RestMethod "$base/funding-opportunities/$($idfa.id)" -Headers $
 $detail.failedRules | ForEach-Object { $_.evidence }
 $eacea.questions
 
-# Nouvelle clé pour cette soumission de réponses hypothétiques.
+# New key for this submission of hypothetical answers.
 $sourceRunId = $eacea.runId
 $headers['Idempotency-Key'] = [guid]::NewGuid().ToString()
 $body = @{
@@ -64,36 +62,33 @@ $current = Invoke-RestMethod "$base/funding-opportunities" -Headers $headers
   Select-Object id,status,actual,expected
 ```
 
-Les trois réponses résolvent le périmètre EACEA : le contrôle de durée de
-72 minutes passe de `UNKNOWN` à `PASS` face à la règle des 50 minutes, page 12
-du PDF. La décision globale reste `NEEDS_REVIEW`, car l’inventaire obligatoire est
-incomplet. L’identifiant de l’évaluation précédente renvoie toujours le résultat
-d’origine.
+The three answers resolve the EACEA scope: the 72-minute running time check goes from
+`UNKNOWN` to `PASS` against the 50-minute rule on page 12 of the PDF. The overall
+decision stays `NEEDS_REVIEW`, because the list of mandatory conditions is incomplete.
+The id of the earlier assessment still returns the original result.
 
-Si la capture a plus de 24 heures, la réévaluation ordinaire renvoie
-`409 funding_evidence_stale` ; les résultats d’origine restent consultables. Pour
-une démonstration hors ligne reproductible à toute date, relancer l’import avec
-`-- --answered`. Il importe dans une base neuve l’évaluation d’origine et une
-évaluation hypothétique clairement signalée, à la date de capture. Le manifeste
-donne les identifiants des deux évaluations. La liste affiche ensuite l’analyse
-hypothétique, dont les diagnostics portent `HYPOTHETICAL_ANSWERS`. Les dates
-historiques sont ainsi préservées, sans présenter une décision passée comme
-actuelle.
+If the capture is more than 24 hours old, an ordinary reassessment returns
+`409 funding_evidence_stale`; the original results can still be read. For an offline
+demo that can be reproduced at any date, run the import again with `-- --answered`. It
+imports into a new database the original assessment and a hypothetical one, clearly
+marked, at the capture date. The manifest gives the ids of both. The list then shows
+the hypothetical run, whose diagnostics carry `HYPOTHETICAL_ANSWERS`. Historical dates
+are kept, and a past decision is not presented as current.
 
-## Contrat HTTP
+## HTTP contract
 
-Tous les chemins ci-dessous utilisent le préfixe `/api/projects/{projectId}`. Un
-`GET` sur le préfixe lui-même renvoie le projet.
+All the paths below use the prefix `/api/projects/{projectId}`. A `GET` on the prefix
+itself returns the project.
 
-| Méthode et chemin | Réponse |
+| Method and path | Response |
 | --- | --- |
-| `POST /funding-runs` | `202 FundingJob`. Lance une nouvelle recherche avec un corps vide ou un simple profil d’éligibilité. Avec `reuseRunId`, met en file une réévaluation déterministe depuis SQLite. |
-| `GET /funding-runs/{runId}` | `200 FundingJob`, limité au projet. |
-| `GET /funding-opportunities` | `200 FundingEvaluation[]`. Dernière évaluation par appel canonique, jusqu’à 100. `?history=1&callId={callId}` renvoie jusqu’à 100 évaluations immuables de cet appel, des plus récentes aux plus anciennes. |
-| `GET /funding-opportunities/{id}` | `200 FundingEvaluation & { documents: DocumentReport[] }`. `id` est un identifiant d’évaluation immuable. |
+| `POST /funding-runs` | `202 FundingJob`. Starts a new search with an empty body or a simple eligibility profile. With `reuseRunId`, queues a deterministic reassessment from SQLite. |
+| `GET /funding-runs/{runId}` | `200 FundingJob`, limited to the project. |
+| `GET /funding-opportunities` | `200 FundingEvaluation[]`. Latest assessment for each canonical call, up to 100. `?history=1&callId={callId}` returns up to 100 permanent assessments of that call, newest first. |
+| `GET /funding-opportunities/{id}` | `200 FundingEvaluation & { documents: DocumentReport[] }`. `id` is the permanent id of an assessment. |
 
 ```ts
-type Country = string // code ISO alpha-2 reconnu, sans distinction de casse
+type Country = string // recognised ISO alpha-2 code, case-insensitive
 type EligibilityProfile = {
   applicantCountry?: Country | null
   directorNationality?: Country | null
@@ -173,58 +168,49 @@ type DocumentReport = {
 }
 ```
 
-Les dates sont au format ISO 8601. L’identifiant public de recherche et
-`reuseRunId` sont des UUIDv4. `engineRunId` est une provenance interne qui peut se
-répéter entre réévaluations. `program.id` est la clé stable du registre, par
-exemple `idfa:ibf-europe`. `callId` identifie un cycle canonique dans cette base.
-L’`id` d’une évaluation sert à l’URL de détail. Les identifiants d’une base de
-démonstration changent à chaque import.
+Dates use the ISO 8601 format. The public search id and `reuseRunId` are UUIDv4.
+`engineRunId` is internal provenance and can repeat across reassessments. `program.id`
+is the stable key of the registry, for example `idfa:ibf-europe`. `callId` identifies a
+canonical cycle in this database. The `id` of an assessment is used for the detail URL.
+The ids of a demo database change at each import.
 
-Pendant une recherche, interroger l’état toutes les deux à cinq secondes.
-`PARTIAL_SUCCESS` est un état final qui peut contenir des résultats vérifiés
-exploitables. Une actualisation `FAILED` laisse les évaluations précédentes
-consultables. Une réévaluation couvre les programmes de l’analyse d’origine,
-utilise le film enregistré et le profil fourni, revérifie les fenêtres des
-documents et n’appelle ni la recherche web ni le modèle. Ne fournir que les
-réponses confirmées pour cette soumission. Une réévaluation ne prolonge pas la
-validité des documents d’origine.
+During a search, ask for the state every two to five seconds. `PARTIAL_SUCCESS` is a
+final state that can hold usable verified results. A `FAILED` refresh leaves the earlier
+assessments readable. A reassessment covers the programmes of the original run, uses the
+saved film and the profile sent, checks the document windows again, and calls neither the
+web search nor the model. Only send the answers confirmed for this submission. A
+reassessment does not extend the validity of the original documents.
 
-Afficher séparément le statut de l’appel et l’éligibilité. Un score nul reste un
-score absent. Montrer l’extrait exact, l’URL officielle, la page ou la section,
-l’édition et la date de vérification. Distinguer les observations `UNVERIFIED` des
-preuves qui soutiennent une règle vérifiée. Utiliser `profileField` pour envoyer
-les réponses du profil et la fiche du projet pour les questions `PROJECT_FIELD`.
-Une évaluation ancienne sans tableau `questions` peut être traitée comme vide. Les
-blocages de preuve, comme une édition inconnue ou un inventaire incomplet,
-demandent une revue des sources.
+Show the call status and the eligibility separately. A null score is a missing score.
+Show the exact extract, the official URL, the page or section, the edition and the
+verification date. Keep `UNVERIFIED` observations apart from the evidence that supports a
+verified rule. Use `profileField` to send the profile answers, and the project record for
+the `PROJECT_FIELD` questions. An old assessment without a `questions` array can be treated
+as having none. Evidence blockers, such as an unknown edition or an incomplete list of
+conditions, call for a review of the sources.
 
-## Erreurs et déploiement
+## Errors and deployment
 
-- `400` pour un identifiant, une clé d’idempotence ou un corps mal formés. Un
-  profil ou un identifiant de réutilisation invalide renvoie
-  `invalid_funding_eligibility_profile`.
-- `403` pour un hôte, une origine ou des en-têtes relayés non autorisés, ou un
-  `x-cine-write-token` configuré invalide.
-- `404` pour un projet, une recherche, une évaluation ou une analyse source
-  inconnus dans le projet demandé.
-- `409 funding_evidence_unavailable` si l’analyse source n’a pas d’instantané
-  exploitable ; `409 funding_evidence_stale` si les preuves collectées dépassent
-  la fenêtre de réutilisation. Lancer alors explicitement une nouvelle recherche
-  avec les services locaux disponibles.
-- `409 { "error": "funding_run_already_active", "runId": "…" }` pour une autre clé
-  pendant une recherche active : suivre cette recherche. La clé d’origine rejoue
-  son résultat, et une requête sans clé réutilise la recherche active. Utiliser
-  une nouvelle clé pour un nouveau jeu de réponses après la fin.
-- `503` si la file SQLite bornée est pleine ou occupée : réessayer la même clé
-  avec un délai. Les échecs sont renvoyés par GET avec `status: FAILED` et un
-  `errorCode`. Le worker retente déjà les états internes « moteur occupé » ou
-  « analyse expirée » dans la limite de ses tentatives.
+- `400` for a malformed id, idempotency key or body. An invalid profile or reuse id
+  returns `invalid_funding_eligibility_profile`.
+- `403` for a host, origin or relayed headers that are not allowed, or for a wrong
+  `x-cine-write-token` when one is set.
+- `404` for a project, search, assessment or source run that is unknown in the requested
+  project.
+- `409 funding_evidence_unavailable` if the source run has no usable snapshot;
+  `409 funding_evidence_stale` if the collected evidence is older than the reuse window.
+  In that case start a new search explicitly, with the local services running.
+- `409 { "error": "funding_run_already_active", "runId": "…" }` for another key during an
+  active search: follow that search. The original key replays its result, and a request
+  without a key reuses the active search. Use a new key for a new set of answers after the
+  end.
+- `503` if the bounded SQLite queue is full or busy: try the same key again after a delay.
+  Failures are returned by GET with `status: FAILED` and an `errorCode`. The worker already
+  retries the internal states "engine busy" and "run expired" within its limit of attempts.
 
-Ces routes n’acceptent que la boucle locale. Un navigateur sur une autre origine,
-y compris un autre port local, ne peut pas les appeler directement : passer par
-du code serveur de confiance sur la même machine ou par des requêtes de même
-origine. Garder le jeton facultatif côté serveur. Il n’existe ni identité
-multi-utilisateur ni contrôle de propriété des projets. Un seul processus d’API
-évite les conflits SQLite. Une nouvelle recherche peut durer plusieurs minutes et
-exige les services locaux ; les lectures et la réévaluation de preuves récentes
-restent disponibles quand ces services sont arrêtés.
+These routes only accept the loopback interface. A browser on another origin, including
+another local port, cannot call them directly: go through trusted server code on the same
+machine or same-origin requests. Keep the optional token on the server side. There is no
+multi-user identity and no check of who owns a project. A single API process avoids SQLite
+conflicts. A new search can take several minutes and needs the local services; reads and the
+reassessment of recent evidence stay available when these services are stopped.

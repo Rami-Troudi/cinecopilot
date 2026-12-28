@@ -46,12 +46,12 @@ async function readJson(req) {
 function deterministicExplanation(match) {
   const reasons = Array.isArray(match?.reasons) ? match.reasons.slice(0, 3) : [];
   const warnings = Array.isArray(match?.warnings) ? match.warnings.slice(0, 2) : [];
-  const name = clean(match?.opportunity?.name || 'Cette opportunité', 160);
+  const name = clean(match?.opportunity?.name || 'This opportunity', 160);
   const score = match?.score != null && Number.isFinite(Number(match.score)) ? Number(match.score) : null;
   const parts = [
-    score === null ? name : `${name} obtient un score de compatibilité de ${score}%.`,
-    reasons.length ? `Points favorables : ${reasons.join(' ; ')}.` : '',
-    warnings.length ? `Points à vérifier : ${warnings.join(' ; ')}.` : '',
+    score === null ? name : `${name} has a compatibility score of ${score}%.`,
+    reasons.length ? `Points in favour: ${reasons.join(' ; ')}.` : '',
+    warnings.length ? `Points to check: ${warnings.join(' ; ')}.` : '',
   ].filter(Boolean);
   return parts.join(' ');
 }
@@ -61,10 +61,10 @@ function deterministicChat(body) {
   const matches = Array.isArray(body?.matches) ? body.matches : [];
   const project = body?.project ?? {};
   const typeForQuestion =
-    /fond|financ|grant|budget/.test(question) ? 'FUNDING'
-      : /festival|diffusion|premi[eè]re/.test(question) ? 'FESTIVAL'
-      : /lieu|tournage|rep[eé]rage|location/.test(question) ? 'LOCATION'
-      : /producteur|partenaire|r[eé]seau|distribut/.test(question) ? 'INDUSTRY_CONTACT'
+    /fund|fond|financ|grant|budget/.test(question) ? 'FUNDING'
+      : /festival|diffusion|screening|premi[eè]re/.test(question) ? 'FESTIVAL'
+      : /lieu|tournage|rep[eé]rage|location|scout/.test(question) ? 'LOCATION'
+      : /producteur|producer|partenaire|partner|r[eé]seau|network|distribut/.test(question) ? 'INDUSTRY_CONTACT'
       : null;
   const relevant = typeForQuestion
     ? matches.filter((match) => match?.opportunity?.type === typeForQuestion)
@@ -73,7 +73,7 @@ function deterministicChat(body) {
   if (top) {
     return deterministicExplanation(top);
   }
-  return `Je n’ai pas assez de données vérifiées pour répondre précisément sur « ${clean(body?.question, 180)} ». Le projet actif est ${clean(project?.title || 'sans titre')} ; ajoutez ou recherchez des opportunités avant de demander une recommandation.`;
+  return `I do not have enough verified data to answer precisely about "${clean(body?.question, 180)}". The active project is ${clean(project?.title || 'untitled')}; add or search for opportunities before you ask for a recommendation.`;
 }
 
 export function createServer({
@@ -178,7 +178,7 @@ export function createServer({
         const body = await readJson(req);
         const fallback = deterministicExplanation(body);
         try {
-          const prompt = `Explique brièvement ce match audiovisuel en français, uniquement avec les faits fournis. Ne complète aucune information manquante. Données: ${JSON.stringify(body).slice(0, 10000)}`;
+          const prompt = `Explain this audiovisual match briefly in English, using only the facts supplied. Do not fill in any missing information. Data: ${JSON.stringify(body).slice(0, 10000)}`;
           return json(res, 200, { text: clean(await localModel.generate(prompt), 6000), mode: 'local-llm' });
         } catch {
           return json(res, 200, { text: fallback, mode: 'deterministic-fallback' });
@@ -193,11 +193,11 @@ export function createServer({
         const fallback = deterministicChat(body);
         try {
           const prompt = [
-            'Tu es le copilote local d’un projet audiovisuel.',
-            'Réponds en français, brièvement et uniquement à partir des données fournies.',
-            'Ne jamais inventer une éligibilité, un montant, un partenaire, une date ou un règlement.',
+            'You are the local copilot of a film project.',
+            'Answer in English, briefly, and only from the data supplied.',
+            'Never invent an eligibility, an amount, a partner, a date or a rule.',
             `Question: ${clean(body.question, 1200)}`,
-            `Projet et opportunités: ${JSON.stringify({ project: body.project, matches: body.matches }).slice(0, 18000)}`,
+            `Project and opportunities: ${JSON.stringify({ project: body.project, matches: body.matches }).slice(0, 18000)}`,
           ].join('\n');
           return json(res, 200, { text: clean(await localModel.generate(prompt), 6000), mode: 'local-llm' });
         } catch {

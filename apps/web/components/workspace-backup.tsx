@@ -13,17 +13,16 @@ export function WorkspaceBackup({ onRestore }: { onRestore: () => void }) {
   const fileRevision = useRef(0);
   return (
     <section className="workspace-backup">
-      <h3>Sauvegarde locale</h3>
+      <h3>Local backup</h3>
       <p>
-        Le fichier contient vos projets, votre catalogue, vos sélections, la
-        production, les vues cartographiques et la veille.
-        Conservez-le dans un emplacement privé.
+        The file holds your projects, your catalogue, your selections,
+        production, the map views and monitoring. Keep it in a private place.
       </p>
       <button className="button" type="button" onClick={exportWorkspace}>
-        <Download size={16} /> Exporter l’espace
+        <Download size={16} /> Export the workspace
       </button>
       <label className="catalog-status">
-        Importer une sauvegarde
+        Import a backup
         <input
           type="file"
           accept=".json,application/json"
@@ -39,9 +38,7 @@ export function WorkspaceBackup({ onRestore }: { onRestore: () => void }) {
                 setBackup(prepareImport(content));
             } catch {
               if (revision === fileRevision.current)
-                setError(
-                  "Ce fichier n’est pas une sauvegarde Agora compatible.",
-                );
+                setError("This file is not a compatible Agora backup.");
             }
           }}
         />
@@ -50,8 +47,9 @@ export function WorkspaceBackup({ onRestore }: { onRestore: () => void }) {
         <div className="notice">
           <div>
             <p>
-              {backup.projects} projet(s). L’import remplace les données
-              enregistrées dans ce navigateur.
+              {backup.projects}{" "}
+              {backup.projects === 1 ? "project" : "projects"}. The import replaces the data saved
+              in this browser.
             </p>
             <button
               className="button primary"
@@ -61,13 +59,11 @@ export function WorkspaceBackup({ onRestore }: { onRestore: () => void }) {
                   backup.apply();
                   onRestore();
                 } catch {
-                  setError(
-                    "Impossible d’enregistrer la sauvegarde dans ce navigateur.",
-                  );
+                  setError("The backup could not be saved in this browser.");
                 }
               }}
             >
-              Remplacer l’espace local
+              Replace the local workspace
             </button>
           </div>
         </div>

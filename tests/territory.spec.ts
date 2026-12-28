@@ -6,7 +6,7 @@ const pointLayer = {
   features: [
     {
       type: "Feature",
-      properties: { name: "Base Médina", service: "Régie" },
+      properties: { name: "Medina base", service: "Stage management" },
       geometry: { type: "Point", coordinates: [10.1815, 36.8065] },
     },
     {
@@ -19,55 +19,55 @@ const pointLayer = {
 
 async function fillImport(page: Page, content: unknown) {
   await page
-    .getByRole("button", { name: "Importer une couche GeoJSON" })
+    .getByRole("button", { name: "Import a GeoJSON layer" })
     .click();
-  await page.getByLabel("Fichier GeoJSON").setInputFiles({
+  await page.getByLabel("GeoJSON file").setInputFiles({
     name: "bases.geojson",
     mimeType: "application/geo+json",
     buffer: Buffer.from(JSON.stringify(content)),
   });
-  await page.getByLabel("Nom de la couche").fill("Bases de production");
-  await page.getByLabel("Source ou organisme").fill("Équipe de repérage");
-  await page.getByLabel("Licence ou droits d’usage").fill("Usage interne");
-  await page.getByRole("button", { name: "Ajouter la couche" }).click();
+  await page.getByLabel("Layer name").fill("Production bases");
+  await page.getByLabel("Source or organisation").fill("Scouting team");
+  await page.getByLabel("Licence or usage rights").fill("Usage interne");
+  await page.getByRole("button", { name: "Add the layer" }).click();
 }
 
-test("inspecte un point de service importé et compare la logistique des repérages", async ({
+test("inspects an imported service point and compares the scouting logistics", async ({
   page,
 }) => {
   await page.goto("/carte");
-  await page.getByRole("button", { name: "Ajouter au repérage" }).click();
-  await page.getByRole("link", { name: "Territoire et logistique" }).click();
+  await page.getByRole("button", { name: "Add to scouting" }).click();
+  await page.getByRole("link", { name: "Territory and logistics" }).click();
   await expect(
-    page.getByRole("heading", { name: "Territoire et logistique" }),
+    page.getByRole("heading", { name: "Territory and logistics" }),
   ).toBeVisible();
   await expect(
     page
-      .getByRole("region", { name: "Couches" })
-      .getByText("OpenStreetMap et Wambacher", { exact: false }),
+      .getByRole("region", { name: "Layers" })
+      .getByText("OpenStreetMap and Wambacher", { exact: false }),
   ).toBeVisible();
 
   await fillImport(page, pointLayer);
   const inspector = page.getByRole("region", { name: "Inspection" });
-  await inspector.getByLabel("Entité").selectOption({ label: "Base Médina" });
-  await expect(inspector.getByText("Régie")).toBeVisible();
-  await expect(inspector.getByText("Équipe de repérage")).toBeVisible();
+  await inspector.getByLabel("Feature").selectOption({ label: "Medina base" });
+  await expect(inspector.getByText("Stage management")).toBeVisible();
+  await expect(inspector.getByText("Scouting team")).toBeVisible();
   const checksum = createHash("sha256")
     .update(JSON.stringify(pointLayer))
     .digest("hex");
   await expect(inspector.getByText(checksum)).toBeVisible();
 
-  const logistics = page.getByRole("region", { name: "Logistique du projet" });
+  const logistics = page.getByRole("region", { name: "Project logistics" });
   await logistics
-    .getByLabel("Couche de services")
-    .selectOption({ label: "Bases de production" });
+    .getByLabel("Service layer")
+    .selectOption({ label: "Production bases" });
   await expect(
-    logistics.getByRole("row", { name: /Tunis.*Base Médina.*0 m/ }),
+    logistics.getByRole("row", { name: /Tunis.*Medina base.*0 m/ }),
   ).toBeVisible();
-  await expect(logistics.getByText(/à vol d’oiseau/i)).toBeVisible();
+  await expect(logistics.getByText(/straight line/i)).toBeVisible();
 });
 
-test("rejette une coordonnée WGS84 invalide sans ajouter la couche", async ({
+test("rejects an invalid WGS84 coordinate without adding the layer", async ({
   page,
 }) => {
   await page.goto("/carte/territoire");
@@ -75,9 +75,9 @@ test("rejette une coordonnée WGS84 invalide sans ajouter la couche", async ({
   invalidLayer.features[1].geometry.coordinates = [10, 100];
   await fillImport(page, invalidLayer);
   await expect(
-    page.getByRole("region", { name: "Couches" }).getByRole("alert"),
-  ).toContainText(/coordonnées/i);
+    page.getByRole("region", { name: "Layers" }).getByRole("alert"),
+  ).toContainText(/coordinates/i);
   await expect(
-    page.getByRole("button", { name: "Inspecter Bases de production" }),
+    page.getByRole("button", { name: "Inspect Production bases" }),
   ).toHaveCount(0);
 });

@@ -31,11 +31,11 @@ import { mergeImportedContacts } from "../lib/contact-csv";
 
 const storageKey = "cinecopilot.workspace.v2";
 const sampleDocuments = {
-  Synopsis: "Présent",
-  "Présentation de l’équipe": "Présent",
-  "Budget détaillé": "Manquant",
-  "Note d’intention": "Manquant",
-  "Calendrier de production": "À vérifier",
+  Synopsis: "Ready",
+  "Team presentation": "Ready",
+  "Detailed budget": "Missing",
+  "Statement of intent": "Missing",
+  "Production schedule": "To check",
 };
 
 type Selection = "favorites" | "festivalIds" | "locationIds" | "contactIds";
@@ -120,7 +120,7 @@ function restoreWork(projectId: string, value: unknown): ProjectWork {
   const item = value as Partial<ProjectWork>;
   for (const name of Object.keys(fallback.documents)) {
     const status = item.documents?.[name];
-    if (["Présent", "Manquant", "À vérifier"].includes(status ?? ""))
+    if (["Ready", "Missing", "To check"].includes(status ?? ""))
       fallback.documents[name] = status!;
   }
   for (const key of [
@@ -131,7 +131,7 @@ function restoreWork(projectId: string, value: unknown): ProjectWork {
   ] as const)
     fallback[key] = ids(item[key]);
   for (const [id, status] of Object.entries(item.tracking ?? {})) {
-    if (["À préparer", "Déposé", "Accepté", "Refusé"].includes(status))
+    if (["To prepare", "Submitted", "Accepted", "Rejected"].includes(status))
       fallback.tracking[id] = status;
   }
   return fallback;
@@ -194,12 +194,12 @@ function readWorkspace(value: unknown, strict = false): Workspace | null {
     check: (item: T) => boolean,
   ): T[] {
     if (!Array.isArray(items)) {
-      if (strict) throw new Error("Catalogue incomplet");
+      if (strict) throw new Error("Incomplete catalogue");
       return [];
     }
     const rows = items.filter(check);
     if (strict && rows.length !== items.length)
-      throw new Error("Une fiche du catalogue est invalide");
+      throw new Error("A catalogue record is invalid");
     return rows;
   }
   return {
@@ -310,7 +310,7 @@ function useWorkspaceState() {
     try {
       setState(loadWorkspace());
     } catch {
-      /* Récupérer des données d’espace illisibles. */
+      /* Recover from unreadable workspace data. */
     }
     setHydrated(true);
   }, []);
@@ -367,7 +367,7 @@ function useWorkspaceState() {
           ? readWorkspace(parsed.workspace, true)
           : null;
       const records = parsed?.version === 3 ? readRecords(parsed.records) : {};
-      if (!restored || !records) throw new Error("Sauvegarde invalide");
+      if (!restored || !records) throw new Error("Invalid backup");
       return {
         projects: restored.projects.length,
         apply() {

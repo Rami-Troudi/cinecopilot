@@ -18,7 +18,7 @@ export function matchingDocument(pin, programKey, documents, registry, now) {
         edition?.status !== 'CURRENT' || edition.cycle !== pin.cycle || edition.edition !== pin.edition ||
         edition.officialUrl !== doc.finalUrl || edition.retrievedAt !== doc.retrievedAt || !Array.isArray(edition.evidence) ||
         !Number.isFinite(Date.parse(doc.retrievedAt)) || Date.parse(doc.retrievedAt) > now.getTime()) return false;
-    // Revérifier la fenêtre revue avec les passages d’édition vérifiés à la collecte.
+    // Check the reviewed window again with the edition passages verified at collection.
     return documentApplicability({
       ...doc, sections: edition.evidence.map(({ page, excerpt }) => ({ page, text: excerpt })),
     }, source, programId, now, edition.contentSha256).status === 'CURRENT';

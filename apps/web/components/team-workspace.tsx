@@ -23,9 +23,9 @@ type Status = {
   projects: TeamProject[];
 };
 const roleName = {
-  OWNER: "Responsable",
-  EDITOR: "Membre",
-  READER: "Lecture seule",
+  OWNER: "Person in charge",
+  EDITOR: "Member",
+  READER: "Read only",
 };
 
 async function team<T>(
@@ -46,7 +46,7 @@ async function team<T>(
         ? payload.message
         : typeof payload.error === "string"
           ? payload.error
-          : "Action d’équipe indisponible.",
+          : "Team action not available.",
     );
   return payload as T;
 }
@@ -88,7 +88,7 @@ export function TeamWorkspace() {
     try {
       await action();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Action indisponible.");
+      setError(err instanceof Error ? err.message : "Action not available.");
     } finally {
       setBusy(false);
     }
@@ -105,11 +105,8 @@ export function TeamWorkspace() {
     <div className="page-content">
       <div className="page-heading">
         <div>
-          <h2>Équipe et dossiers partagés</h2>
-          <p>
-            Partagez un dossier avec des membres invités sur cette installation
-            Agora.
-          </p>
+          <h2>Team and shared files</h2>
+          <p>Share a file with members invited to this Agora installation.</p>
         </div>
       </div>
       {error && (
@@ -128,17 +125,17 @@ export function TeamWorkspace() {
           disabled={busy}
           onClick={() => void run(() => refresh())}
         >
-          Vérifier la connexion à l’API
+          Check the connection to the API
         </button>
       )}
       {status && !status.user && (
         <section className="panel project-form">
           <h3>
             {initial
-              ? "Créer le premier compte"
+              ? "Create the first account"
               : joining
-                ? "Accepter une invitation"
-                : "Se connecter"}
+                ? "Accept an invitation"
+                : "Sign in"}
           </h3>
           <form
             onSubmit={(event) => {
@@ -155,7 +152,7 @@ export function TeamWorkspace() {
             <div className="form-grid">
               {(initial || joining) && (
                 <label>
-                  Nom
+                  Name
                   <input
                     name="name"
                     autoComplete="name"
@@ -166,7 +163,7 @@ export function TeamWorkspace() {
                 </label>
               )}
               <label>
-                E-mail
+                Email
                 <input
                   name="email"
                   type="email"
@@ -176,7 +173,7 @@ export function TeamWorkspace() {
                 />
               </label>
               <label>
-                Mot de passe
+                Password
                 <input
                   name="password"
                   type="password"
@@ -190,7 +187,7 @@ export function TeamWorkspace() {
               </label>
               {joining && (
                 <label>
-                  Code d’invitation
+                  Invitation code
                   <input
                     name="code"
                     autoComplete="off"
@@ -204,10 +201,10 @@ export function TeamWorkspace() {
             <div className="form-footer">
               <button className="button primary" disabled={busy}>
                 {initial
-                  ? "Créer le compte"
+                  ? "Create the account"
                   : joining
-                    ? "Rejoindre le projet"
-                    : "Se connecter"}
+                    ? "Join the project"
+                    : "Sign in"}
               </button>
               {status.initialized && (
                 <button
@@ -215,9 +212,7 @@ export function TeamWorkspace() {
                   className="button"
                   onClick={() => setMode(joining ? "login" : "accept")}
                 >
-                  {joining
-                    ? "Retour à la connexion"
-                    : "J’ai un code d’invitation"}
+                  {joining ? "Back to sign in" : "I have an invitation code"}
                 </button>
               )}
             </div>
@@ -241,7 +236,7 @@ export function TeamWorkspace() {
                 })
               }
             >
-              Se déconnecter
+              Sign out
             </button>
           </div>
           <div className="catalog-grid">
@@ -254,7 +249,7 @@ export function TeamWorkspace() {
                   disabled={busy}
                   onClick={() => void run(() => open(item.id))}
                 >
-                  Ouvrir <ArrowRight size={16} />
+                  Open <ArrowRight size={16} />
                 </button>
               </article>
             ))}
@@ -280,13 +275,13 @@ export function TeamWorkspace() {
                       });
                       setSelected(next);
                       await refresh();
-                      setNotice("Dossier enregistré.");
+                      setNotice("File saved.");
                     });
                   }}
                 >
                   <div className="form-grid">
                     <label className="span-two">
-                      Titre du dossier
+                      File title
                       <input
                         name="title"
                         required
@@ -296,7 +291,7 @@ export function TeamWorkspace() {
                       />
                     </label>
                     <label className="span-two">
-                      Notes partagées
+                      Shared notes
                       <textarea
                         name="notes"
                         rows={5}
@@ -307,7 +302,7 @@ export function TeamWorkspace() {
                   </div>
                   <div className="form-footer">
                     <button className="button primary" disabled={busy}>
-                      Enregistrer le dossier
+                      Save the file
                     </button>
                     <button
                       type="button"
@@ -315,13 +310,13 @@ export function TeamWorkspace() {
                       disabled={busy}
                       onClick={() => void run(() => open(selected.id))}
                     >
-                      Recharger le dossier
+                      Reload the file
                     </button>
                   </div>
                 </form>
               )}
               <h3>
-                <Users size={17} /> Membres
+                <Users size={17} /> Members
               </h3>
               <ul className="project-actions">
                 {selected.members.map((member) => (
@@ -342,7 +337,7 @@ export function TeamWorkspace() {
                           })
                         }
                       >
-                        Retirer {member.name}
+                        Remove {member.name}
                       </button>
                     )}
                   </li>
@@ -350,7 +345,7 @@ export function TeamWorkspace() {
               </ul>
               {selected.role === "OWNER" && (
                 <>
-                  <h3>Inviter un membre</h3>
+                  <h3>Invite a member</h3>
                   <form
                     onSubmit={(event) => {
                       const form = event.currentTarget;
@@ -368,7 +363,7 @@ export function TeamWorkspace() {
                   >
                     <div className="form-grid">
                       <label>
-                        E-mail à inviter
+                        Email to invite
                         <input
                           type="email"
                           name="email"
@@ -377,16 +372,16 @@ export function TeamWorkspace() {
                         />
                       </label>
                       <label>
-                        Rôle
+                        Role
                         <select name="role">
-                          <option value="EDITOR">Membre</option>
-                          <option value="READER">Lecture seule</option>
+                          <option value="EDITOR">Member</option>
+                          <option value="READER">Read only</option>
                         </select>
                       </label>
                     </div>
                     <div className="form-footer">
                       <button className="button" disabled={busy}>
-                        Créer le code d’invitation
+                        Create the invitation code
                       </button>
                     </div>
                   </form>
@@ -394,8 +389,8 @@ export function TeamWorkspace() {
                     <div className="notice">
                       <div>
                         <p>
-                          Code à transmettre à {invitation.email} · valable sept
-                          jours · usage unique.
+                          Code to send to {invitation.email} · valid for seven
+                          days · single use.
                         </p>
                         <code className="draft-preview">{invitation.code}</code>
                         <button
@@ -405,18 +400,18 @@ export function TeamWorkspace() {
                               await navigator.clipboard.writeText(
                                 invitation.code,
                               );
-                              setNotice("Code copié.");
+                              setNotice("Code copied.");
                             })
                           }
                         >
-                          <Clipboard size={16} /> Copier le code
+                          <Clipboard size={16} /> Copy the code
                         </button>
                       </div>
                     </div>
                   )}
                   {!!selected.invitations.length && (
                     <p className="muted">
-                      Invitations en attente ·{" "}
+                      Pending invitations ·{" "}
                       {selected.invitations
                         .map(
                           (item) =>
@@ -430,10 +425,10 @@ export function TeamWorkspace() {
             </section>
           )}
           <section className="panel project-form">
-            <h3>Créer un dossier partagé</h3>
+            <h3>Create a shared file</h3>
             <p>
-              Vous choisissez les informations du projet local à copier dans le
-              dossier.
+              You choose which information from the local project goes into the
+              file.
             </p>
             <form
               key={project.id}
@@ -451,7 +446,7 @@ export function TeamWorkspace() {
             >
               <div className="form-grid">
                 <label className="span-two">
-                  Titre du nouveau dossier
+                  Title of the new file
                   <input
                     name="title"
                     required
@@ -461,18 +456,18 @@ export function TeamWorkspace() {
                   />
                 </label>
                 <label className="span-two">
-                  Notes à partager
+                  Notes to share
                   <textarea
                     name="notes"
                     rows={3}
                     maxLength={4600}
-                    placeholder="Ex. organisation du repérage"
+                    placeholder="E.g. how the scouting is organised"
                   />
                 </label>
               </div>
               <div className="form-footer">
                 <button className="button primary" disabled={busy}>
-                  <Plus size={16} /> Créer le dossier
+                  <Plus size={16} /> Create the file
                 </button>
               </div>
             </form>

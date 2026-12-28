@@ -8,7 +8,7 @@ import {
 
 const host = "https://festival.cinema.fr";
 
-test("collecte un document public et un règlement du même site avec leurs empreintes d’origine", async () => {
+test("collects a public document and the rules of the same site with their original fingerprints", async () => {
   const requests = [];
   const capture = {
     title: "Édition 2027",
@@ -43,9 +43,9 @@ test("collecte un document public et un règlement du même site avec leurs empr
   assert.equal(result.pages[1].excerpt, capture.sections[0].text);
 });
 
-test("rejette les URL publiques invalides et conserve l’alerte de source bloquée", async () => {
+test("rejects invalid public URLs and keeps the blocked source warning", async () => {
   await assert.rejects(collectPublicPages("file:///reglement"), /URL/);
-  await assert.rejects(collectPublicPages("http://127.0.0.1"), /publique/);
+  await assert.rejects(collectPublicPages("http://127.0.0.1"), /public/);
   const result = await collectPublicPages(host + "/private", {
     collect: async () => {
       throw new IntelligenceError(
@@ -59,7 +59,7 @@ test("rejette les URL publiques invalides et conserve l’alerte de source bloqu
   assert.match(result.warnings[0], /robots.txt/);
 });
 
-test("la découverte cible la requête et dédoublonne les candidats publics", async () => {
+test("discovery targets the request and removes duplicate public candidates", async () => {
   const result = await discoverPublicSources(
     "festivals",
     "documentaire tunisien",
@@ -67,7 +67,7 @@ test("la découverte cible la requête et dédoublonne les candidats publics", a
       search: async (query) => {
         assert.equal(
           query,
-          "festival film appel à films règlement documentaire tunisien",
+          "film festival call for entries rules appel à films règlement documentaire tunisien",
         );
         return [
           {

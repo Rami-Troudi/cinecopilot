@@ -6,37 +6,37 @@ import { SourceInputError } from "./public-sources.mjs";
 
 const collectSource = createCollector({ timeoutMs: 8500 });
 const profiles = {
-  locations: { scope: "lieux de tournage film repérage", label: "lieu" },
+  locations: { scope: "filming locations lieux de tournage", label: "location" },
   funding: {
-    scope: "aide financement film appel à projets règlement",
-    label: "financement",
+    scope: "film funding call for projects rules aide financement règlement",
+    label: "funding",
   },
   festivals: {
-    scope: "film festival marché distribution diffuseur appels inscriptions",
-    label: "festival, marché ou diffusion",
+    scope: "film festival market distribution call for entries marché diffuseur",
+    label: "festival, market or distribution",
   },
 };
 const funding = [
-  ["afac", "arabe tunisie maghreb afrique documentaire production"],
+  ["afac", "arab tunisia maghreb africa documentary arabe tunisie afrique documentaire production"],
   [
     "cnc",
-    "france tunisie coproduction production international fiction documentaire",
+    "france tunisia co-production tunisie coproduction production international fiction documentary documentaire",
   ],
   [
     "idfa",
-    "documentaire tunisie afrique développement production postproduction",
+    "documentary tunisia africa development post-production documentaire tunisie afrique développement production postproduction",
   ],
-  ["eacea", "europe média diffusion télévision documentaire"],
+  ["eacea", "europe media distribution television documentary média diffusion télévision documentaire"],
   [
     "berlinale",
-    "fiction international production afrique allemagne développement",
+    "fiction international production africa germany development afrique allemagne développement",
   ],
-  ["iffr", "fiction international développement production coproduction"],
+  ["iffr", "fiction international development co-production développement production coproduction"],
   [
     "sundance",
-    "documentaire international états-unis production développement",
+    "documentary international united-states development documentaire états-unis production développement",
   ],
-  ["oif", "francophonie tunisie afrique documentaire fiction appel"],
+  ["oif", "francophonie tunisia africa documentary call tunisie afrique documentaire fiction appel"],
 ].map(([id, tags]) => {
   const source = fundingSources.find((entry) => entry.id === id);
   return { url: source.entries[0], source: source.organization, tags };
@@ -44,49 +44,49 @@ const funding = [
 const festivals = [
   {
     source: "Visions du Réel",
-    tags: "documentaire court long suisse festival soumission première",
+    tags: "documentary short feature switzerland submission premiere documentaire court long suisse festival soumission première",
     url: "https://www.visionsdureel.ch/en/call-for-entries/",
   },
   {
     source: "Marché du Film · Cannes Docs",
-    tags: "documentaire marché producteur distribution montage postproduction france",
+    tags: "documentary market producer editing post-production documentaire marché producteur distribution montage postproduction france",
     url: "https://www.marchedufilm.com/fr/programs/cannes-docs/docs-in-progress/",
   },
   {
     source: "IDFA",
-    tags: "documentaire amsterdam pays-bas festival soumis festival",
+    tags: "documentary netherlands documentaire amsterdam pays-bas festival soumis festival",
     url: "https://professionals.idfa.nl/program/festival-entries/",
   },
   {
     source: "ARTE France",
-    tags: "france documentaire télévision diffuseur diffusion chaîne proposer",
+    tags: "documentary television broadcaster channel france documentaire télévision diffuseur diffusion chaîne proposer",
     url: "https://projets.arte.tv/fr?lang=fr",
   },
   {
     source: "Festival de Cannes",
-    tags: "court long fiction cinéma france festival inscription sélection",
+    tags: "short feature entry selection court long fiction cinéma france festival inscription sélection",
     url: "https://www.festival-cannes.com/participer/inscrire-un-film/",
   },
 ];
 const tourism = [
   {
-    source: "UNESCO · Patrimoine",
-    tags: "désert sud tunisien village villages ksour troglodytes chenini douiret matmata gabès tataouine",
+    source: "UNESCO · Heritage",
+    tags: "desert south southern tunisian village mountain cave dwellings désert sud tunisien village villages ksour troglodytes chenini douiret matmata gabès tataouine",
     url: "https://whc.unesco.org/fr/listesindicatives/6444",
   },
   {
     source: "UNESCO · Médina de Tunis",
-    tags: "médina médinas tunis ville architecture patrimoine urbain",
+    tags: "medina medinas town heritage urban médina médinas tunis ville architecture patrimoine urbain",
     url: "https://whc.unesco.org/fr/list/36/",
   },
   {
     source: "Discover Tunisia · Tataouine",
-    tags: "désert sud tunisien village villages ksour troglodytes chenini douiret montagne",
+    tags: "desert south southern tunisian village mountain cave dwellings désert sud tunisien village villages ksour troglodytes chenini douiret montagne",
     url: "https://discovertunisia.com/decouvrir/autour-de-tataouine",
   },
   {
     source: "Discover Tunisia · Matmata",
-    tags: "désert sud tunisien gabès village villages matmata montagne grotte troglodyte troglodytes",
+    tags: "desert south southern tunisian mountain cave dwellings désert sud tunisien gabès village villages matmata montagne grotte troglodyte troglodytes",
     url: "https://www.discovertunisia.com/decouvrir/de-gabes-matmata",
   },
 ];
@@ -95,7 +95,7 @@ function fold(value) {
   return value.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 }
 const stop = new Set(
-  "les des une dans pour mon mes notre film films cherche chercher recherche rechercher trouve trouver donne quels quelles quels avec sur how find show look want need search places locations filming funding festivals".split(
+  "les des une dans pour mon mes notre film films cherche chercher recherche rechercher trouve trouver donne quels quelles quels avec sur how find show look want need search the for and with from that which what where some any places locations filming funding festivals shoot".split(
     " ",
   ),
 );
@@ -106,7 +106,7 @@ function termsFor(command, mode) {
   );
   if (mode === "locations") {
     const placeTerms = meaningful.filter(
-      (part) => !/^(lieux?|tournages?|reperages?)$/.test(fold(part)),
+      (part) => !/^(lieux?|tournages?|reperages?|scouting|locations?|places?)$/.test(fold(part)),
     );
     return placeTerms.join(" ") || meaningful.join(" ") || command;
   }
@@ -114,12 +114,12 @@ function termsFor(command, mode) {
 }
 function infer(command) {
   const value = fold(command);
-  if (/\b(lieux?|locations?|reperages?|tournage|scout)\b/.test(value))
+  if (/\b(lieux?|locations?|places?|reperages?|tournage|shoot|scout(?:ing)?)\b/.test(value))
     return "locations";
-  if (/\b(financements?|funding|bourses?|fonds|grants?|financer)\b/.test(value))
+  if (/\b(financements?|funding|funds?|financing|bourses?|fonds|grants?|financer)\b/.test(value))
     return "funding";
   if (
-    /\b(festivals?|diffusion|distribution|marches?|broadcast|distributeur|diffuseur)\b/.test(
+    /\b(festivals?|diffusion|distribution|marches?|markets?|broadcast(?:ers?)?|distributeur|diffuseur)\b/.test(
       value,
     )
   )
@@ -152,7 +152,7 @@ function bestExcerpt(document, terms, mode) {
     .filter((value) => value.length > 2);
   const cues =
     mode === "locations"
-      ? ["village", "paysage", "desert", "architecture"]
+      ? ["village", "landscape", "paysage", "desert", "architecture"]
       : [
           "deadline",
           "date limite",
@@ -162,6 +162,8 @@ function bestExcerpt(document, terms, mode) {
           "submit",
           "inscript",
           "submission",
+          "entries",
+          "documentary",
           "documentaire",
         ];
   const sections = document.sections.flatMap(
@@ -184,7 +186,7 @@ function bestExcerpt(document, terms, mode) {
 }
 
 async function wikipediaCoordinates(terms, signal) {
-  const url = new URL("https://fr.wikipedia.org/w/api.php");
+  const url = new URL("https://en.wikipedia.org/w/api.php");
   url.search = new URLSearchParams({
     action: "query",
     generator: "search",
@@ -210,9 +212,9 @@ async function wikipediaCoordinates(terms, signal) {
     cache: "no-store",
     signal: AbortSignal.any([signal, AbortSignal.timeout(7000)]),
   });
-  if (!reply.ok) throw new Error("Wikipédia indisponible");
+  if (!reply.ok) throw new Error("Wikipedia is not available");
   const body = await reply.json();
-  if (body.error) throw new Error("Wikipédia indisponible");
+  if (body.error) throw new Error("Wikipedia is not available");
   return (body.query?.pages ?? [])
     .filter(
       ({ coordinates }) =>
@@ -224,7 +226,7 @@ async function wikipediaCoordinates(terms, signal) {
     .map(({ title, extract, coordinates: [point] }) => ({
       title,
       url:
-        "https://fr.wikipedia.org/wiki/" +
+        "https://en.wikipedia.org/wiki/" +
         encodeURIComponent(title.replaceAll(" ", "_")),
       excerpt: clip(extract),
       coordinates: { latitude: point.lat, longitude: point.lon },
@@ -236,9 +238,9 @@ async function wikipediaPlaces(terms, signal) {
     const points = await wikipediaCoordinates(terms, signal);
     if (points.length) return points;
   } catch {
-    // La recherche REST peut encore renvoyer des sources si la requête de coordonnées échoue.
+    // The REST search can still return sources if the coordinates request fails.
   }
-  const url = new URL("https://fr.wikipedia.org/w/rest.php/v1/search/page");
+  const url = new URL("https://en.wikipedia.org/w/rest.php/v1/search/page");
   url.search = new URLSearchParams({ q: terms, limit: "7" }).toString();
   const response = await fetch(url, {
     headers: {
@@ -250,13 +252,13 @@ async function wikipediaPlaces(terms, signal) {
     cache: "no-store",
     signal: AbortSignal.any([signal, AbortSignal.timeout(5500)]),
   });
-  if (!response.ok) throw new Error("Wikipédia indisponible");
+  if (!response.ok) throw new Error("Wikipedia is not available");
   const data = await response.json();
   return (data.pages ?? [])
     .filter((item) => item.key && item.title)
     .map((item) => ({
       title: item.title,
-      url: "https://fr.wikipedia.org/wiki/" + encodeURIComponent(item.key),
+      url: "https://en.wikipedia.org/wiki/" + encodeURIComponent(item.key),
       excerpt: clip(item.description || item.excerpt?.replace(/<[^>]*>/g, "")),
     }));
 }
@@ -273,12 +275,12 @@ export async function runResearchCommand(
   const command =
     typeof input?.command === "string" ? input.command.trim() : "";
   if (command.length < 3 || command.length > 240)
-    throw new SourceInputError("Écrivez une demande de 3 à 240 caractères.");
+    throw new SourceInputError("Write a request of 3 to 240 characters.");
   const mode = input.mode || infer(command);
   const profile = Object.hasOwn(profiles, mode) ? profiles[mode] : null;
   if (!profile)
     throw new SourceInputError(
-      "Choisissez Lieux, Financements ou Festivals et diffusion.",
+      "Choose Locations, Funding or Festivals and distribution.",
     );
   const terms = termsFor(command, mode);
   const termsList = fold(terms)
@@ -359,7 +361,7 @@ export async function runResearchCommand(
         );
       } catch {
         warnings.push(
-          "Index web SearXNG indisponible. La recherche utilise les autres sources disponibles.",
+          "The SearXNG web index is not available. The search uses the other sources.",
         );
         return [];
       }
@@ -370,20 +372,20 @@ export async function runResearchCommand(
         return (await places(terms, operation)).flatMap((item) => {
           const url = safeUrl(item.url);
           return url
-            ? [{ ...item, url: url.href, source: "Wikipédia", kind: "place" }]
+            ? [{ ...item, url: url.href, source: "Wikipedia", kind: "place" }]
             : [];
         });
       } catch {
-        warnings.push("L’index géographique Wikipédia est indisponible.");
+        warnings.push("The Wikipedia place index is not available.");
         return [];
       }
     })(),
   ]);
   const directFound = directRows.filter(Boolean);
   if (direct.length > directFound.length)
-    warnings.push("Certains sites n’ont pas pu être consultés.");
+    warnings.push("Some sites could not be read.");
   if (budget.aborted)
-    warnings.push("La recherche a atteint sa limite de temps.");
+    warnings.push("The search reached its time limit.");
   const ordered = [
     ...pointRows,
     ...indexRows.filter(({ kind }) => kind === "document"),

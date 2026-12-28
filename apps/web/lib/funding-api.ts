@@ -99,37 +99,37 @@ export const fundingApi = {
 };
 
 export const eligibilityLabels: Record<Eligibility, string> = {
-  ELIGIBLE: "Éligible",
-  INELIGIBLE: "Inéligible",
-  NEEDS_REVIEW: "À vérifier",
+  ELIGIBLE: "Eligible",
+  INELIGIBLE: "Not eligible",
+  NEEDS_REVIEW: "To check",
 };
 
 export const callLabels: Record<CallStatus, string> = {
-  OPEN: "Ouvert",
-  CLOSED: "Clôturé",
-  UPCOMING: "À venir",
-  UNKNOWN: "Statut inconnu",
+  OPEN: "Open",
+  CLOSED: "Closed",
+  UPCOMING: "Upcoming",
+  UNKNOWN: "Status unknown",
 };
 
 export function fundingDate(value: string) {
-  return new Intl.DateTimeFormat("fr-FR", {
+  return new Intl.DateTimeFormat("en-GB", {
     dateStyle: "medium", timeStyle: "short", timeZone: "UTC",
   }).format(new Date(value)) + " UTC";
 }
 
 export function fundingError(error: unknown) {
-  if (!(error instanceof FundingApiError)) return "Le service de financement est inaccessible.";
+  if (!(error instanceof FundingApiError)) return "The funding service cannot be reached.";
   switch (error.message) {
-    case "invalid_funding_eligibility_profile": return "Vérifiez le format des réponses, notamment les codes pays à deux lettres.";
-    case "funding_evidence_stale": return "Les preuves ont dépassé leur durée de réutilisation. Lancez une nouvelle recherche pour les actualiser.";
-    case "funding_evidence_unavailable": return "Ce dossier ne contient pas de preuves réutilisables.";
-    case "funding_project_not_found": return "Ce projet n’est pas disponible dans la base locale.";
+    case "invalid_funding_eligibility_profile": return "Check the format of the answers, two-letter country codes in particular.";
+    case "funding_evidence_stale": return "The evidence is too old to be reused. Start a new search to update it.";
+    case "funding_evidence_unavailable": return "This file has no reusable evidence.";
+    case "funding_project_not_found": return "This project is not in the local database.";
     case "funding_queue_full":
-    case "funding_queue_busy": return "La file de recherche est occupée. Réessayez dans quelques instants.";
+    case "funding_queue_busy": return "The search queue is busy. Try again in a moment.";
     default:
-      if (error.status === 403) return "L’accès au service de financement local est refusé.";
-      if (error.status === 404) return "Cette évaluation ou cette recherche n’est plus disponible.";
-      return "Le service de financement n’a pas répondu. Vérifiez l’API locale et réessayez.";
+      if (error.status === 403) return "Access to the local funding service is refused.";
+      if (error.status === 404) return "This assessment or search is no longer available.";
+      return "The funding service did not answer. Check the local API and try again.";
   }
 }
 
@@ -146,19 +146,19 @@ export function officialLink(raw: string | null, page?: number | null) {
 }
 
 const jobErrors: Record<string, string> = {
-  MODEL_UNAVAILABLE: "le modèle local Ollama est indisponible",
-  ANALYSIS_TIMEOUT: "l’analyse a dépassé sa durée maximale",
-  SEARCH_UNAVAILABLE: "le moteur de recherche local est indisponible",
-  FUNDING_COLLECTION_FAILED: "la collecte des sources a échoué",
-  FUNDING_ENGINE_BUSY: "le moteur d’analyse est occupé",
-  FUNDING_ENGINE_UNAVAILABLE: "le moteur d’analyse est injoignable",
-  FUNDING_ENGINE_TIMEOUT: "le moteur d’analyse n’a pas répondu à temps",
-  FUNDING_ENGINE_RUN_EXPIRED: "le résultat de l’analyse a expiré",
-  FUNDING_RUN_INTERRUPTED: "la recherche a été interrompue",
-  FUNDING_JOB_FAILED: "la recherche a échoué",
+  MODEL_UNAVAILABLE: "the local Ollama model is not available",
+  ANALYSIS_TIMEOUT: "the analysis went over its time limit",
+  SEARCH_UNAVAILABLE: "the local search engine is not available",
+  FUNDING_COLLECTION_FAILED: "collecting the sources failed",
+  FUNDING_ENGINE_BUSY: "the analysis engine is busy",
+  FUNDING_ENGINE_UNAVAILABLE: "the analysis engine cannot be reached",
+  FUNDING_ENGINE_TIMEOUT: "the analysis engine did not answer in time",
+  FUNDING_ENGINE_RUN_EXPIRED: "the result of the analysis has expired",
+  FUNDING_RUN_INTERRUPTED: "the search was interrupted",
+  FUNDING_JOB_FAILED: "the search failed",
 };
 
 export function fundingJobError(code: string | null | undefined) {
   if (!code) return "";
-  return " · " + (jobErrors[code] ?? "erreur technique (" + code + ")");
+  return " · " + (jobErrors[code] ?? "technical error (" + code + ")");
 }

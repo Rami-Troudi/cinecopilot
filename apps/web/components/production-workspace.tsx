@@ -16,10 +16,10 @@ import {
 import { useWorkspace } from "./workspace-provider";
 
 const sections = [
-  { key: "crew", label: "Équipe", icon: Users },
-  { key: "visits", label: "Calendrier", icon: CalendarDays },
+  { key: "crew", label: "Team", icon: Users },
+  { key: "visits", label: "Calendar", icon: CalendarDays },
   { key: "tickets", label: "Tickets", icon: Ticket },
-  { key: "reports", label: "Rapports", icon: ClipboardList },
+  { key: "reports", label: "Reports", icon: ClipboardList },
 ] as const;
 
 export function ProductionWorkspace() {
@@ -28,7 +28,7 @@ export function ProductionWorkspace() {
     <ProjectProduction key={`${project.id}:${importVersion}`} />
   ) : (
     <p className="page-content" role="status">
-      Chargement de la production…
+      Loading production…
     </p>
   );
 }
@@ -61,7 +61,9 @@ function ProjectProduction() {
       setError("");
     } catch (issue) {
       setError(
-        issue instanceof Error ? issue.message : "L’enregistrement a échoué.",
+        issue instanceof Error
+          ? issue.message
+          : "The record could not be saved.",
       );
     }
   }
@@ -75,10 +77,10 @@ function ProjectProduction() {
             <p>{project.title}</p>
           </div>
           <Link className="button" href="/projets">
-            Fiche du projet
+            Project profile
           </Link>
         </header>
-        <nav aria-label="Sections de production" className="production-nav">
+        <nav aria-label="Production sections" className="production-nav">
           {sections.map(({ key, label, icon: Icon }) => (
             <button
               key={key}
